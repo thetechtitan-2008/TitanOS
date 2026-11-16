@@ -1,4 +1,4 @@
-# TitanOS desktop: lightweight, usable and maintainable Debian packages.
+# TitanOS Debian 13 XFCE desktop packages.
 live-boot
 live-config
 systemd-sysv
@@ -30,3 +30,6 @@ mate-polkit
 udisks2
 xdg-user-dirs
 file-roller
+python3
+python3-gi
+gir1.2-gtk-3.0

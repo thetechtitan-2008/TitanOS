@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Welcome to TitanOS
+GenericName=TitanOS Welcome
+Comment=Explore TitanOS and launch essential applications
+Exec=/usr/bin/python3 /usr/local/share/titanos/welcome.py
+Icon=titanos
+Terminal=false
+Categories=System;Utility;
+StartupNotify=true

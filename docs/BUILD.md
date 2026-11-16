@@ -1,36 +1,48 @@
-# Build and test instructions
+# Build and test TitanOS
 
-This project is developed in Debian 13 via WSL2. Work from the **Linux** filesystem `/home/thetechtitan/my-os`, which is on the D: drive in this setup.
+Use Debian 13 inside WSL2; the project is in `/home/thetechtitan/my-os` (backed by the D: drive).
 
-## Configure (normal Debian user)
+## Initial configuration
+
 ```bash
 cd ~/my-os
 bash scripts/doctor.sh
+bash scripts/verify-packages.sh
 bash scripts/configure.sh
 ```
 
-## Build image (requires privileged Linux environment)
-The real `lb build` stage installs packages into a chroot, mounts pseudo-filesystems, and requires Linux privileges. Run this **manually in your own Debian terminal** if your remote agent disallows privileged commands:
-
+## First build
 ```bash
 cd ~/my-os
 sudo bash scripts/build.sh
 ```
 
-Never run against Windows drives or partitions. The script operates in the project directory. Build logs go into `.buildlogs/` and are not committed to Git.
+## Subsequent Alpha 0.2 rebuild (current next step)
 
-## Check image
+First close the old QEMU VM to free memory. The script preserves the first ISO and its checksum under `releases/alpha-0.1/`, then runs `lb clean --all` and creates a fresh ISO using your updated configuration.
+
 ```bash
-ls -lh *.iso
-sha256sum -c *.iso.sha256
+cd ~/my-os
+sudo bash scripts/rebuild.sh
 ```
 
-## Graphical boot in a virtual machine
+This requires privileged Linux access for chroot, mounts, and image building; remote-agent policy intentionally blocks privileged operations. The build stays under this dedicated Linux project folder. Do not run these commands from Windows directories.
+
+## Verify image
+
+```bash
+sha256sum -c titanos-amd64.hybrid.iso.sha256
+ls -lh titanos-amd64.hybrid.iso
+```
+
+## Test live ISO
+
 ```bash
 bash scripts/test-qemu.sh
 ```
 
-If WSLg does not display QEMU properly, run QEMU on the Windows host against a copy of the ISO or use an alternate Linux VM. `qemu-system-x86_64` uses a disposable virtual machine and reads the ISO; this script does **not** use your laptop's physical disk.
+For slow nested virtualization, see [performance notes](PERFORMANCE.md).
 
 ## Release gates
-A real ISO file alone does not prove it boots. Record visual BIOS and UEFI boot results, login, basic apps, network, and persistence limitations separately. Installer and physical hardware boot are later milestones.
+
+An ISO file alone does not establish a complete OS release. Verify BIOS boot, UEFI boot, desktop, browser connectivity, terminal, file manager, settings, and eventual installation to a disposable VM disk. Do not flash a USB or install to physical hardware before virtual tests pass.

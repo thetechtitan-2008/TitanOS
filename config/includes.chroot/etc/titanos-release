@@ -1,5 +1,5 @@
 NAME="TitanOS"
-VERSION="0.1-alpha"
+VERSION="0.2-alpha"
 BASE="Debian GNU/Linux 13 (trixie)"
 ARCHITECTURE="amd64"
-STATUS="Development build; test in a VM before real hardware"
+STATUS="Experimental live distribution; use a VM before testing on hardware"
