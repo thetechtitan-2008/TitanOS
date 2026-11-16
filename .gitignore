@@ -1,11 +1,11 @@
-# live-build generated content
+# Debian live-build generated content
 .build/
+.buildlogs/
 build/
 cache/
 chroot/
 binary/
 source/
-.buildlogs/
 *.iso
 *.img
 *.qcow2
@@ -14,9 +14,12 @@ source/
 *.tar
 *.tar.gz
 *.sha256
-# Debian live-build stages
 binary.*
 chroot.*
+# live-build generated indexes, checksums, and output listings
+*.contents
+*.files
+*.packages
 # Local temp
 *.log
 *.tmp

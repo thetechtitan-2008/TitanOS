@@ -1,16 +1,28 @@
-# Actual verification log
+# TitanOS verification log — 2026-11-16
 
-- [x] Remote access to DESKTOP-AJV725L established.
-- [x] Debian 13 (trixie) x86_64 detected under WSL2.
-- [x] live-build, debootstrap, xorriso, mksquashfs and QEMU executables located.
-- [x] Existing Git repository at /home/thetechtitan/my-os found, initially without commits.
-- [x] live-build configuration successfully generated as an unprivileged user.
-- [ ] Linux package installation / live ISO build completed.
-- [ ] ISO checksum generated.
-- [ ] BIOS QEMU boot verified.
-- [ ] UEFI QEMU boot verified.
-- [ ] Graphical desktop login verified.
-- [ ] Internet, terminal, sound and file manager verified.
-- [ ] Installer integration and install-to-VM verified.
+## Host environment
+- [x] Remote connection to DESKTOP-AJV725L established
+- [x] Debian 13 (trixie), x86_64 running in WSL2
+- [x] Build tools (live-build, debootstrap, xorriso, mksquashfs and QEMU) detected
+- [x] Project repository saved in Debian on D:
 
-**Do not report unverified tests as passing.** Project scope remains contained to its Debian environment on D:.
+## Alpha ISO
+- [x] Live-build reports "Build completed successfully"
+- [x] Produced `titanos-amd64.hybrid.iso` (approximately 1.6 GB)
+- [x] `sha256sum -c titanos-amd64.hybrid.iso.sha256` returned **OK**
+- [x] `file` identifies the image as a bootable ISO 9660 hybrid image
+- [x] `xorriso -report_el_torito plain` reports BIOS ISOLINUX and UEFI GRUB entries
+- [ ] BIOS boot successfully reaches a desktop in QEMU — **not yet confirmed**
+- [ ] UEFI boot successfully reaches a desktop in QEMU — **not yet confirmed**
+- [ ] Login and desktop appear
+- [ ] Browser, terminal, file manager and connectivity verified
+- [ ] Live image install to a disposable VM disk verified
+- [ ] Real hardware / USB verified
+
+## QEMU
+A disposable BIOS VM was launched with QEMU `-m 1536 -smp 2 -cdrom titanos-amd64.hybrid.iso -boot d -display gtk -accel tcg`, **without any guest hard drive**. The process starting is not evidence the guest finished booting; visual confirmation is still required.
+
+## Limitations
+- The first release is Debian-based, not a newly engineered kernel.
+- The initial release is a live-only image; an installer has not been integrated.
+- Keep Windows partitions untouched. Test inside QEMU before considering USB.
