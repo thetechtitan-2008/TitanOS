@@ -1,0 +1,23 @@
+# live-build generated content
+.build/
+build/
+cache/
+chroot/
+binary/
+source/
+.buildlogs/
+*.iso
+*.img
+*.qcow2
+*.vmdk
+*.vdi
+*.tar
+*.tar.gz
+*.sha256
+# Debian live-build stages
+binary.*
+chroot.*
+# Local temp
+*.log
+*.tmp
+.DS_Store

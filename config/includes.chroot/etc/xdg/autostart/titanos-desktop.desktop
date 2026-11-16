@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TitanOS Desktop Setup
+Comment=Apply TitanOS wallpaper and session defaults
+Exec=sh /usr/local/share/titanos/apply-desktop.sh
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
