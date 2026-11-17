@@ -1,5 +1,24 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## PAUSED — latest rebuild completed, 17 November 2026
+This section supersedes the older next steps below.
+User requested an immediate safe checkpoint because credits are low.
+Screenshot confirms build completed successfully at approximately 08:14 UTC.
+Current ISO: /home/thetechtitan/my-os/titanos-amd64.hybrid.iso (about 1.6 GB).
+Current checksum file was read from the laptop and matches the screenshot:
+493a73351f11a71e033a002b5a1c8274add8a14d824081c7e85dc11753596441
+The ISO was NOT independently rehashed in this short preservation turn.
+Source implementation remains commit 581b2f0; user has now rebuilt after it.
+No VM was found running. No new tests, features or builds were started.
+Next: verify this NEW ISO checksum and boot it in BIOS KVM mode; check the
+wallpaper fix in a fresh session. Do NOT rebuild again before testing.
+Prior BIOS success applies to the previous ISO, not this new build.
+UEFI kernel failure and keyboard issues remain unresolved; installer absent.
+All prior evidence, source, ISOs and archives remain on the laptop.
+Resume by reading this file and checking current state.
+No automatic continuation after credit reset is configured.
+
+
 ## Latest continuation — 17 November 2026
 THIS SECTION SUPERSEDES conflicting status and next-step statements below.
 The earlier checkpoint is retained as historical context.
