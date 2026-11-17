@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Isolated live VM: no physical disk or host-folder passthrough.
+# Isolated live VM; never attach physical Windows/Linux drives.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -16,7 +16,7 @@ if [[ "$MODE" == auto ]]; then
   if [[ -r /dev/kvm && -w /dev/kvm ]]; then MODE=kvm; else MODE=tcg; fi
 fi
 if [[ "$MODE" == kvm && ! -w /dev/kvm ]]; then
-  echo "KVM is not accessible to this user. Ask the host administrator to grant kvm group access." >&2
+  echo "KVM is not accessible to this user; do not weaken /dev/kvm permissions." >&2
   exit 1
 fi
 umask 077
@@ -36,7 +36,28 @@ if [[ "${TITANOS_VM_FIRMWARE:-bios}" == uefi ]]; then
   ARGS+=(-drive "if=pflash,format=raw,readonly=on,file=$CODE"
     -drive "if=pflash,format=raw,file=$ROOT/.vm-state/uefi-vars.fd")
 fi
+
+# Explicit opt-in for experimental installer testing. The only guest hard disk
+# is a sparse QCOW2 stored INSIDE the ignored project .vm-state/ folder.
+INSTALL_TEST="${TITANOS_VM_INSTALL_TEST:-0}"
+case "$INSTALL_TEST" in
+  0) echo "No guest hard drive attached." ;;
+  1)
+    command -v qemu-img >/dev/null || { echo "qemu-img is missing" >&2; exit 1; }
+    DISK="$ROOT/.vm-state/titanos-install-test.qcow2"
+    [[ ! -L "$DISK" ]] || { echo "Refusing symlink virtual disk" >&2; exit 1; }
+    if [[ ! -e "$DISK" ]]; then
+      qemu-img create -f qcow2 "$DISK" 24G
+    fi
+    [[ -f "$DISK" ]] || { echo "Unsafe/invalid installer test file" >&2; exit 1; }
+    qemu-img info "$DISK" | grep -q 'file format: qcow2' ||
+      { echo "Test disk is not QCOW2, refusing to attach" >&2; exit 1; }
+    ARGS+=(-drive "file=$DISK,format=qcow2,if=virtio")
+    echo "INSTALLER TEST: ONLY disposable virtual disk attached: $DISK"
+    ;;
+  *) echo "TITANOS_VM_INSTALL_TEST must be 0 or 1" >&2; exit 1 ;;
+esac
+
 echo "ISO: $ISO | Acceleration: $MODE | RAM: $RAM MB | vCPUs: $CPUS"
-[[ "$MODE" != tcg ]] || echo "Software emulation is slow; this is not a native performance benchmark."
-echo "No guest hard drive is attached."
+[[ "$MODE" != tcg ]] || echo "Software emulation is slow; not a native performance benchmark."
 exec qemu-system-x86_64 "${ARGS[@]}"

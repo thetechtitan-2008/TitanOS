@@ -1,5 +1,43 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## NEWEST checkpoint — 18 November 2026, resumed via Chat mode
+
+THIS SECTION IS AUTHORITATIVE AND OVERRIDES OLDER NEXT-STEP INSTRUCTIONS BELOW.
+
+### Completed and verified in this continuation
+- Restored an intermittently unresponsive WSL2 session using `wsl.exe --terminate Debian` only; Windows remained running, Debian and Git recovered with a clean worktree.
+- Reproduced the pre-existing **UEFI + KVM kernel trace** on the current, checksum-verified Alpha 0.3 ISO. Saved screenshot: `docs/evidence/uefi-kvm-repeat-kernel-trace-20261118.png`.
+- Compared with **UEFI + TCG**, KVM disabled: the exact same ISO progressed to a TitanOS-branded graphical screen instead of showing that kernel trace. Saved `docs/evidence/uefi-tcg-graphical-screen-20261118.png`. A usable desktop was NOT confirmed in this software-emulated test. UEFI KVM issue remains open; cause unproven.
+- Both test VMs were stopped safely through QMP. No physical disks were attached.
+- Created **private** GitHub source backup at `https://github.com/thetechtitan-2008/TitanOS`; initial source successfully pushed. Existing generated ISOs are intentionally ignored by Git and remain on D:.
+- Added experimental Debian 13 installer packages `calamares` and `calamares-settings-debian` to `config/package-lists/titan-installer.list.chroot`, for the NEXT ISO only.
+- Extended `scripts/test-qemu.sh` with `TITANOS_VM_INSTALL_TEST=1` to attach ONLY a project-local QCOW2 guest disk. Tested launch successfully: `~/my-os/.vm-state/titanos-install-test.qcow2`, 24 GiB **virtual** size and approximately 196 KiB actual allocated space; QMP confirmed KVM running with guest disk attached. Stopped the VM via QMP; no actual installer was run.
+- Expanded `scripts/verify-packages.sh` to validate all live-build package lists. All package candidates resolved. Shell syntax checks, `tests/rebuild-flow.sh`, and Git whitespace check PASSED.
+- Updated README and installer test documentation. All changes to be committed and pushed as a new checkpoint.
+
+### Important limitations
+- Existing `titanos-amd64.hybrid.iso` remains Alpha 0.3 and **does not include** the latest wallpaper automation correction or Calamares packages.
+- The installer is source-integrated but **has not been built into an ISO, launched, used to install, or boot-tested**.
+- UEFI + KVM boot crashes in the existing ISO. UEFI + TCG reached a branded graphical screen, not yet a fully validated desktop.
+- Network/DNS, audio, shortcut usability, display resizing, clean rebuild, installed-system startup, physical hardware and security review remain unverified.
+- **No finished-release claim**. This is an experimental live Linux distribution derived from Debian 13.
+
+### Required user-authorized privileged action
+Remote Desktop Commander blocks privileged build commands. The assistant must NOT circumvent that rule. The user should run in their own VS Code Debian terminal, with test VMs stopped:
+
+    cd ~/my-os
+    sudo bash scripts/rebuild.sh
+
+This archives the previous ISO, cleans generated stages, reconfigures, and builds the new image with wallpaper fix + installer packages. **Do not run until source changes are committed and all current VM testing is stopped.**
+
+### Then the agent can continue
+1. Verify output, checksum and archive retention. Keep the latest working ISO as fallback.
+2. Fresh BIOS + KVM boot; confirm first-login wallpaper without manual changes, panel, dock, welcome app and menu.
+3. Check network/DNS, audio, shortcuts and resolutions.
+4. Boot with installer test flag on **project-local QCOW2 only** and evaluate Calamares; never attach physical disks.
+5. Distinguish the UEFI-KVM regression from UEFI-TCG and test an installed VM in BIOS and UEFI modes.
+6. Review update/security behavior and licensing, then document release criteria and version.
+
 ## Latest result — 18 November 2026 (India time)
 This section supersedes all older status/next-step sections below.
 - Resumed from 2d77f22. Independently verified current ISO checksum:

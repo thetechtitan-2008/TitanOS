@@ -1,0 +1,5 @@
+# Experimental native installer for TitanOS (Debian 13).
+# Debian's tested Calamares settings provide the live-session installer.
+# No installer actions execute during ISO creation or VM boot.
+calamares
+calamares-settings-debian
