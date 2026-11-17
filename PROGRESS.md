@@ -1,5 +1,68 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## Latest continuation — 17 November 2026
+THIS SECTION SUPERSEDES conflicting status and next-step statements below.
+The earlier checkpoint is retained as historical context.
+
+### Confirmed this session
+- Existing Alpha 0.3 ISO booted to the Xfce desktop twice in BIOS mode.
+- QMP query-kvm reported enabled=true and present=true.
+- Welcome app main page rendered at 1280x800; top panel and centered dock visible.
+- Welcome app Your files button opened Thunar and displayed the live user's home folders.
+- LightDM login screen displayed the actual Titan nebula wallpaper.
+- Desktop itself displayed Xfce's default wallpaper: earlier branding success claims were too broad.
+- UEFI/OVMF loaded the GRUB menu but then displayed a kernel trace in
+  change_page_attr_set_clr / set_memory_rw / module loading. UEFI desktop FAILED.
+  This does not establish the cause or prove failure on physical UEFI hardware.
+- No physical drives were attached or modified.
+- Test VM stopped with QMP quit at the end of this session.
+
+### Source changes (NOT in the existing ISO)
+- apply-desktop.sh now waits for real xfdesktop backdrop properties instead of
+  inventing monitor paths and potentially marking premature setup complete.
+  This addresses a concrete code flaw; actual guest wallpaper correction is NOT verified.
+- tests/desktop-startup.py covers delayed properties, preserved user setup and
+  failure without a completion marker.
+- vm-monitor.pl supports powerdown and quit. Powerdown opened Xfce's logout UI,
+  so do not assume it shuts the guest down automatically.
+- Evidence saved in docs/evidence/: BIOS desktop, application check and UEFI trace.
+
+### Validation and limitations
+- Rebuild regression test passed on the laptop.
+- Shell syntax, Perl syntax and git diff --check passed on the laptop.
+- Wallpaper regression test passed against exact retrieved source in the agent's
+  Linux validation environment. Host WSL has no python3 command, so that test
+  could not run directly there. Do not mistake guest Python for host Python.
+- Remote QMP keyboard shortcuts were unreliable. Alt+F2, Ctrl+Alt+T and
+  Super+Return did not open a terminal in observed screenshots.
+  Root cause remains unknown; do not mark shortcuts or terminal checks passed.
+- Browser networking, audio, settings pages, persistence of preferences, further
+  resolutions, installer, installed boot and hardware support remain unverified.
+- No new ISO was built. Original ISO and archives remain preserved.
+- Repository is still local only; no remote backup has been configured.
+
+### Next steps
+1. User closes any remaining test window, opens VS Code Debian terminal and runs:
+       cd ~/my-os
+       sudo bash scripts/rebuild.sh
+   This is needed to include the wallpaper source fix. Remote sudo remains blocked.
+2. Agent checks build result/checksum, then starts BIOS KVM test:
+       TITANOS_VM_ACCEL=kvm bash scripts/test-qemu.sh
+3. Confirm wallpaper on a fresh session and inspect actual guest startup state.
+   Do not claim the proposed fix works until observed.
+4. Diagnose guest keyboard input, then test welcome pages, terminal, Firefox
+   networking and settings. Preserve evidence.
+5. Investigate UEFI kernel fault separately, collecting complete kernel output;
+   compare firmware/CPU configuration before changing the distribution.
+6. Installer work and real-hardware tests remain later milestones.
+7. Save and commit the next checkpoint after each meaningful stage.
+User asked to finish the current safe step and pause when credits are low.
+Remaining ChatGPT credits are not visible to the agent, and automatic resume
+after a reset is not configured or guaranteed.
+
+---
+## Previous checkpoint (historical)
+
 Updated: 17 November 2026 (India time).
 Project directory: /home/thetechtitan/my-os
 Device: DESKTOP-AJV725L; Debian 13 in WSL2, stored on the user's D: drive.

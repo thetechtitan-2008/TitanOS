@@ -34,7 +34,11 @@ if ($action eq "status") {
         $root . '/.vm-state/screen.png","format":"png"}}');
 } elsif ($action eq "enter") {
     execute('{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"ret"}]}}');
+} elsif ($action eq "powerdown") {
+    execute('{"execute":"system_powerdown"}');
+} elsif ($action eq "quit") {
+    execute('{"execute":"quit"}');
 } else {
-    die "Use status, screenshot or enter\n";
+    die "Use status, screenshot, enter, powerdown or quit\n";
 }
 alarm 0;

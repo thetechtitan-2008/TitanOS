@@ -37,15 +37,9 @@ while [ "$attempt" -lt 15 ]; do
                 applied=true
             fi
         done
-    else
-        monitors="$(xrandr --query 2>/dev/null | awk '/ connected/{print $1}')"
-        for monitor in $monitors; do
-            prefix="/backdrop/screen0/monitor$monitor/workspace0"
-            if set_setting xfce4-desktop "$prefix/last-image" string "$WALLPAPER"; then
-                set_setting xfce4-desktop "$prefix/image-style" int 5
-                applied=true
-            fi
-        done
+    # Wait for xfdesktop to publish its real monitor/workspace properties.
+    # Inventing a monitor path can succeed before xfdesktop starts, then get
+    # replaced by its defaults while incorrectly recording setup as complete.
     fi
     if [ "$applied" = true ]; then
         xfdesktop --reload >/dev/null 2>&1 || true
