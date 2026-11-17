@@ -13,7 +13,7 @@ THIS SECTION IS AUTHORITATIVE AND OVERRIDES OLDER NEXT-STEP INSTRUCTIONS BELOW.
 - Added experimental Debian 13 installer packages `calamares` and `calamares-settings-debian` to `config/package-lists/titan-installer.list.chroot`, for the NEXT ISO only.
 - Extended `scripts/test-qemu.sh` with `TITANOS_VM_INSTALL_TEST=1` to attach ONLY a project-local QCOW2 guest disk. Tested launch successfully: `~/my-os/.vm-state/titanos-install-test.qcow2`, 24 GiB **virtual** size and approximately 196 KiB actual allocated space; QMP confirmed KVM running with guest disk attached. Stopped the VM via QMP; no actual installer was run.
 - Expanded `scripts/verify-packages.sh` to validate all live-build package lists. All package candidates resolved. Shell syntax checks, `tests/rebuild-flow.sh`, and Git whitespace check PASSED.
-- Updated README and installer test documentation. All changes to be committed and pushed as a new checkpoint.
+- Updated README, installer and UEFI diagnosis notes. All source and evidence in this continuation were committed and pushed to the private GitHub repository on main.
 
 ### Important limitations
 - Existing `titanos-amd64.hybrid.iso` remains Alpha 0.3 and **does not include** the latest wallpaper automation correction or Calamares packages.
