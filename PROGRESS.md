@@ -1,5 +1,17 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## LATEST LIVE REVIEW — 18 November 2026 (supersedes all older next-step notes)
+
+- Remote connected to DESKTOP-AJV725L; current Git branch main was clean and tracking private GitHub.
+- Inspected current `titanos-amd64.hybrid.iso`, approximately 1.6 GB. Independently verified SHA-256 via `sha256sum -c`: **OK**.
+- The CURRENT ISO's package manifest already contains `calamares 3.3.14-1` and `calamares-settings-debian 13.0.13-1`. Therefore the previous note claiming installer packages were only source changes is OUTDATED for this image. **Installer functionality is still untested.**
+- Launched **current** ISO in isolated BIOS + KVM QEMU (1536 MB RAM, 2 vCPUs, no guest hard drive); QMP confirmed `enabled=true` and `present=true` for KVM.
+- Independently captured graphical desktop: TitanOS wallpaper, top panel, Titan applications menu, centered dock and live user label are visible. Evidence: `docs/evidence/latest-bios-desktop-20261118.png`.
+- The boot showed a kernel module-loading trace transiently but subsequently reached the desktop. Not a full kernel stability validation.
+- VM remains open for the USER TO EXPLORE. It has **no writable guest disk**, so it cannot install an OS to Windows storage. To release the grabbed cursor, use Ctrl+Alt+G in QEMU.
+- **Do not rebuild just to view the OS again.** The immediate next work is application/network tests and a separate Calamares installer trial on the isolated project-local QCOW2 disk. Shut down the current VM before starting the separate installer VM.
+- Earlier notes about a pending privileged rebuild are historic; only rebuild after a specific source change or failed test warrants it.
+
 ## NEWEST checkpoint — 18 November 2026, resumed via Chat mode
 
 THIS SECTION IS AUTHORITATIVE AND OVERRIDES OLDER NEXT-STEP INSTRUCTIONS BELOW.
