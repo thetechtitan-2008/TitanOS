@@ -27,3 +27,6 @@ chroot.*
 
 # Disposable VM monitoring and firmware state
 .vm-state/
+
+# Generated ISO archives (may be root-owned)
+releases/

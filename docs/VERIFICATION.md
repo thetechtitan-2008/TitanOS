@@ -44,3 +44,6 @@ This entry supersedes earlier incomplete state descriptions where applicable.
 - Shell syntax, Git whitespace and rebuild regression checks pass.
 - Rebuild regression checks cover clean/configure/build order, distinct archives across two runs, and checksum failure aborting before cleaning while retaining the current ISO.
 - Alpha 0.3 ISO rebuild, complete UI integration and UEFI boot remain unverified.
+
+## 2026-11-17 — preservation checkpoint after Alpha 0.3 build
+Alpha 0.3 build succeeded; its SHA-256 verification returned OK. User membership in kvm and read/write access to /dev/kvm are confirmed. No QEMU process was found. Alpha 0.3 graphical boot and actual KVM initialization remain unverified. See ../PROGRESS.md for the current hash, exact next steps, limitations and resume instructions.

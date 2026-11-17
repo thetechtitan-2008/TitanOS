@@ -5,9 +5,9 @@ An independent, experimental x86_64 live desktop based on Debian GNU/Linux 13, X
 ## Current state
 
 - **Alpha 0.2 ISO:** built, checksum verified, and booted to the graphical desktop in BIOS QEMU. Titan wallpaper, dark styling and live-user branding are visible.
-- **Alpha 0.3 source:** desktop layout, native welcome/settings hub, first-login defaults, shortcuts, terminal styling and build fixes prepared. Rebuild and boot verification are still required.
+- **Alpha 0.3 source:** desktop layout, native welcome/settings hub, first-login defaults, shortcuts, terminal styling and build fixes prepared. The Alpha 0.3 ISO has now been built and its checksum verified; desktop boot verification remains pending. Read PROGRESS.md before continuing.
 - **Installer:** not included. This is not a finished daily-use release.
-- **Performance:** the test VM uses slow TCG software emulation. KVM exists on the development host but is not accessible to the current user.
+- **Performance:** the test VM uses slow TCG software emulation. KVM group and device access now work; actual KVM initialization remains untested.
 
 ## Build and test
 

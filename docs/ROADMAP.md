@@ -15,7 +15,7 @@
 - [x] Implemented native welcome/settings hub, guide and shortcuts.
 - [x] Apply initial defaults once, preserving later preferences.
 - [x] Rebuild order/archive regression checks and source syntax checks.
-- [ ] Rebuild Alpha 0.3 ISO.
+- [x] Rebuild Alpha 0.3 ISO and verify its checksum.
 - [ ] Verify first-login integration, settings launchers and shortcuts.
 - [ ] Validate 1366x768 and 1920x1080 layouts.
 
