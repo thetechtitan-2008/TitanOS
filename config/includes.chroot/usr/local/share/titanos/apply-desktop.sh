@@ -29,17 +29,23 @@ set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>space' string xfce
 
 attempt=0
 while [ "$attempt" -lt 15 ]; do
-    properties="$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/(last-image|image-path)$' || true)"
+    # Xfce 4.20 ignores the legacy monitor0/image-path defaults. Use the
+    # connected XRandR output name and an explicit workspace, even if the
+    # modern property has not yet been stored by xfdesktop.
+    outputs="$(xrandr --query 2>/dev/null)" || outputs=""
+    screen="$(printf '%s\n' "$outputs" | awk '/^Screen [0-9]+:/{gsub(":", "", $2); print $2; exit}')"
+    monitors="$(printf '%s\n' "$outputs" | awk '$2 == "connected" {print $1}')"
     applied=false
-    if [ -n "$properties" ]; then
-        for property in $properties; do
-            if set_setting xfce4-desktop "$property" string "$WALLPAPER"; then
-                applied=true
-            fi
+    if [ -n "$screen" ] && [ -n "$monitors" ]; then
+        applied=true
+        for monitor in $monitors; do
+            # The default desktop above creates two workspaces.
+            for workspace in 0 1; do
+                prefix="/backdrop/screen$screen/monitor$monitor/workspace$workspace"
+                set_setting xfce4-desktop "$prefix/last-image" string "$WALLPAPER" || applied=false
+                set_setting xfce4-desktop "$prefix/image-style" int 5 || applied=false
+            done
         done
-    # Wait for xfdesktop to publish its real monitor/workspace properties.
-    # Inventing a monitor path can succeed before xfdesktop starts, then get
-    # replaced by its defaults while incorrectly recording setup as complete.
     fi
     if [ "$applied" = true ]; then
         xfdesktop --reload >/dev/null 2>&1 || true

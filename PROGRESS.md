@@ -1,5 +1,49 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## Latest result — 18 November 2026 (India time)
+This section supersedes all older status/next-step sections below.
+- Resumed from 2d77f22. Independently verified current ISO checksum:
+  493a73351f11a71e033a002b5a1c8274add8a14d824081c7e85dc11753596441 (OK).
+- Current ISO boots to BIOS Xfce desktop; QMP confirms KVM enabled.
+- Previous wallpaper fix did NOT resolve the visible wallpaper.
+- Diagnosed inside guest: desktop-v3 marker existed and legacy monitor0/monitor1
+  image-path/last-image properties held Titan paths, but visible wallpaper was Xfce.
+- xrandr identified active output Virtual-1. Creating
+  /backdrop/screen0/monitorVirtual-1/workspace0/last-image with the Titan SVG
+  immediately changed the actual desktop wallpaper. Observed directly.
+- Welcome app terminal launcher opens a functional terminal. QMP typing dropped
+  the first character; a leading space allowed commands to execute correctly.
+  This is an input-automation limitation, not evidence of broken guest commands.
+- Absolute QMP mouse events work. Old relative mouse helper was unsuitable
+  because QEMU reports the active mouse as absolute vmmouse.
+- Updated apply-desktop.sh to enumerate connected XRandR outputs and set modern
+  per-output/per-workspace wallpaper and image-style properties for workspaces 0/1.
+  Legacy properties no longer qualify as successful setup.
+- Existing completion markers still preserve preferences. Failed/no-display
+  setup remains retryable without writing a completion marker.
+- Expanded tests cover delayed output discovery, two connected displays,
+  disconnected output exclusion, both workspaces, unchanged preferences and
+  failed writes. Tests PASSED in agent Linux environment using exact source.
+  Host WSL still lacks python3. Rebuild regression, shell syntax and whitespace
+  checks passed on the laptop.
+- Evidence: docs/evidence/alpha03-confirmed-wallpaper-path.png and
+  docs/evidence/alpha03-corrected-desktop.png.
+- Source changes are NOT in the current ISO. Direct runtime property fix works;
+  complete automatic first-login behavior requires a rebuild and fresh boot.
+- VM stopped after evidence capture. No physical storage was attached or written.
+
+### Required next action
+User runs in VS Code Debian terminal:
+    cd ~/my-os
+    sudo bash scripts/rebuild.sh
+Remote access blocks privileged builds; do not bypass that restriction.
+After success, verify new checksum and test fresh BIOS KVM boot without manually
+changing wallpaper. Then test networking, shortcuts, settings and resolutions.
+UEFI kernel fault, audio, installed-system support and hardware checks remain
+unresolved/unverified. No installer exists. No claim of finished release.
+Keep saving checkpoints. Credits cannot be monitored; resume is not automatic.
+
+
 ## PAUSED — latest rebuild completed, 17 November 2026
 This section supersedes the older next steps below.
 User requested an immediate safe checkpoint because credits are low.
