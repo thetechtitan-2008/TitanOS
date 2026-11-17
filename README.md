@@ -1,21 +1,33 @@
-# TitanOS (working name)
+# TitanOS
 
-An experimental custom x86_64 live Linux distribution based on **Debian GNU/Linux 13 (Trixie)**, XFCE, and Debian Live Build.
+An independent, experimental x86_64 live desktop based on Debian GNU/Linux 13, Xfce and Debian live-build.
 
-## What exists
+## Current state
 
-- A reproducible Debian live-build configuration with a lightweight graphical desktop package set.
-- A custom dark desktop theme and an initial original SVG wallpaper.
-- Build, package validation, environment diagnosis and QEMU testing scripts.
-- **First ISO built successfully:** `titanos-amd64.hybrid.iso` (~1.6 GB).
-- ISO SHA-256 checksum verified; BIOS and UEFI boot entries identified.
+- **Alpha 0.2 ISO:** built, checksum verified, and booted to the graphical desktop in BIOS QEMU. Titan wallpaper, dark styling and live-user branding are visible.
+- **Alpha 0.3 source:** desktop layout, native welcome/settings hub, first-login defaults, shortcuts, terminal styling and build fixes prepared. Rebuild and boot verification are still required.
+- **Installer:** not included. This is not a finished daily-use release.
+- **Performance:** the test VM uses slow TCG software emulation. KVM exists on the development host but is not accessible to the current user.
 
-**Status:** Alpha — the ISO's actual graphical boot is **not yet verified**. No installer has been integrated yet.
+## Build and test
 
-## Next step
+Read [Alpha 0.3 notes](docs/ALPHA-0.3.md) for the current build, test evidence and remaining gates.
 
-Visually verify the live ISO in a disposable QEMU virtual machine, then test desktop usability and networking. Read [the build guide](docs/BUILD.md) and [verification log](docs/VERIFICATION.md).
+    cd ~/my-os
+    sudo bash scripts/rebuild.sh
 
-## Safety
+The rebuild script archives and verifies the current ISO, cleans generated stages, restores configuration, and starts the build. Preserve releases/ for fallback images.
 
-Builds and tests run in Debian WSL, not on Windows partitions. Do not write the image to a USB before virtual-machine verification.
+After building:
+
+    bash scripts/test-qemu.sh
+
+The live VM has no hard drive attached. Optional UEFI and explicit KVM modes are documented in the Alpha notes.
+
+## Source checks
+
+    bash tests/rebuild-flow.sh
+
+This regression test uses a temporary fake project and stub build commands; it does not build, mount or install anything.
+
+See [verification history](docs/VERIFICATION.md), [roadmap](docs/ROADMAP.md), and [build guide](docs/BUILD.md).

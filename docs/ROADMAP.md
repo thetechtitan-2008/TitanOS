@@ -1,34 +1,30 @@
-# TitanOS release plan
+# TitanOS release roadmap
 
-Working name: **TitanOS**. Product name and brand can be changed.
+## Foundation
+- [x] Debian 13 x86_64 live-build project and Git history.
+- [x] Successful Alpha 0.1 and Alpha 0.2 ISO builds.
+- [x] ISO checksum verification.
+- [x] BIOS QEMU graphical boot, live user and terminal verified.
+- [x] Alpha 0.2 Titan wallpaper and dark styling verified.
+- [ ] UEFI graphical boot.
+- [ ] Browser internet, DNS, audio and representative application workflows.
+- [ ] Usable KVM acceleration on the development host.
 
-## Goal
-A **real, independently bootable** Debian 13 x86_64 live desktop ISO, built reproducibly from source configuration, with a polished XFCE desktop, connectivity, browser, files, terminal, and a tested installation route.
+## Alpha 0.3 desktop
+- [x] Implemented top bar, searchable menu, dock and terminal palette in source.
+- [x] Implemented native welcome/settings hub, guide and shortcuts.
+- [x] Apply initial defaults once, preserving later preferences.
+- [x] Rebuild order/archive regression checks and source syntax checks.
+- [ ] Rebuild Alpha 0.3 ISO.
+- [ ] Verify first-login integration, settings launchers and shortcuts.
+- [ ] Validate 1366x768 and 1920x1080 layouts.
 
-## Phase 1 — First boot
-- [x] Identify WSL Debian host tools and project directory.
-- [x] Write the initial package and image configuration.
-- [ ] Run a successful live-build image build.
-- [ ] Boot the resulting ISO in QEMU in BIOS mode.
-- [ ] Boot the resulting ISO in UEFI mode.
-- [ ] Verify keyboard, mouse, login, file manager, terminal and network.
+## Installation and release
+- [ ] Integrate a suitable installer and review its disk-selection behavior.
+- [ ] Install exclusively to a disposable virtual disk, then reboot from it.
+- [ ] Test real hardware: Wi-Fi, audio, graphics, storage, suspend/resume.
+- [ ] Review update behavior, security defaults, licensing and accessibility.
+- [ ] Repeat the build from a clean supported Linux environment.
+- [ ] Publish release notes, checksums and exact tested limitations.
 
-## Phase 2 — Desktop polish
-- [ ] Confirm the custom wallpaper appears on live login.
-- [ ] Validate dark theme, icons, panel and fonts.
-- [ ] Add a welcome app, release info, branding and keyboard shortcuts.
-- [ ] Test usability at 1080p and 1366x768.
-
-## Phase 3 — Installability and hardware
-- [ ] Integrate and test a suitable installer (not yet included).
-- [ ] Install into a disposable QEMU virtual disk and reboot from it.
-- [ ] Test sound, storage, networking, suspend behaviour where supported.
-- [ ] Validate bootable USB on a noncritical machine (optional).
-
-## Phase 4 — Release readiness
-- [ ] Security updates and package licensing review.
-- [ ] Build on a clean Linux environment.
-- [ ] Generate checksums, publish release notes, document limitations.
-- [ ] Create a reproducible release tag.
-
-Never mark an item complete without relevant test evidence. No destructive Windows modifications.
+An implementation checkbox describes source work. Runtime gates remain open until observed.

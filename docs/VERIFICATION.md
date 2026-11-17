@@ -31,3 +31,16 @@ The first successful boot displays the default XFCE wallpaper, rather than Titan
 - Debian-based customization, not a newly engineered kernel
 - First release is live-only; no full installation workflow has yet been integrated
 - Do not modify Windows disks. Test exclusively in disposable virtual machines until release criteria pass
+
+## 2026-11-17 — Alpha 0.2 verification and Alpha 0.3 preparation
+This entry supersedes earlier incomplete state descriptions where applicable.
+- Alpha 0.2 SHA-256 verification returned OK.
+- QEMU QMP reports a running guest and KVM present but disabled.
+- Direct QEMU framebuffer observation confirms the graphical desktop, custom Titan wallpaper, dark styling and TitanOS Live User identity.
+- Terminal in the live session runs Python 3.13.5.
+- Host user lacks kvm group membership; /dev/kvm is root:kvm mode 0660.
+- Alpha 0.3 Python syntax and both GTK CSS files parse successfully.
+- Panel XML is well formed; configured plugin references resolve; launcher desktop files exist in the built package tree.
+- Shell syntax, Git whitespace and rebuild regression checks pass.
+- Rebuild regression checks cover clean/configure/build order, distinct archives across two runs, and checksum failure aborting before cleaning while retaining the current ISO.
+- Alpha 0.3 ISO rebuild, complete UI integration and UEFI boot remain unverified.

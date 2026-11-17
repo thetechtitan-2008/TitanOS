@@ -1,113 +1,227 @@
 #!/usr/bin/env python3
-"""TitanOS: simple native GTK welcome window for the Debian-based live system."""
+"""Native TitanOS welcome and settings hub. All actions open installed tools."""
 from __future__ import annotations
-
 import os
+from pathlib import Path
+import platform
+import shutil
 import subprocess
+import sys
 import gi
-
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, Gtk
+from gi.repository import Gdk, GLib, Gtk, Pango
 
-BRAND = "#69e4df"
-BASE = "#0c1324"
-MUTED = "#9baec5"
-CSS = """
-window { background-color: #0c1324; }
-label { color: #edf6ff; }
-.header { font-size: 31px; font-weight: 700; }
-.subtitle { font-size: 13px; color: #9baec5; }
-.version { font-size: 11px; color: #69e4df; }
-.section { font-size: 18px; font-weight: 700; }
-.launch { background-image: none; background-color: #1b2a42;
-          border: 1px solid #31425e; border-radius: 12px;
-          min-height: 60px; padding: 12px; box-shadow: none; }
-.launch:hover { background-color: #253752; }
-.launch label { color: #eaf3ff; font-size: 14px; font-weight: 600; }
-.footer { font-size: 11px; color: #9baec5; }
+CSS = b"""
+window.titan { background-color: #101827; color: #e7eef8; }
+.titan label { color: #e7eef8; }
+.titan .sidebar { background-color: #0b1220; padding: 24px 18px; }
+.titan .brand { font-size: 23px; font-weight: 700; letter-spacing: 2px; }
+.titan .eyebrow { color: #80ddd6; font-size: 11px; font-weight: 700; }
+.titan .hero { font-size: 32px; font-weight: 700; }
+.titan .muted { color: #a4b4c9; font-size: 12px; }
+.titan .section { font-size: 17px; font-weight: 700; }
+.titan .card { background-image: none; background-color: #19263a;
+ border: 1px solid #2b3c54; border-radius: 12px; padding: 17px;
+ box-shadow: none; }
+.titan .card:hover { background-color: #253b53; border-color: #5c979d; }
+.titan .card:focus { outline: 2px solid #80ddd6; outline-offset: -3px; }
+.titan .card-title { font-size: 14px; font-weight: 700; }
+.titan .notice { background-color: #182d3a; border-radius: 10px; padding: 16px; }
+.titan .nav { background-image: none; background-color: transparent;
+ border: none; box-shadow: none; padding: 10px 12px; border-radius: 8px; }
+.titan .nav:checked { background-color: #243c50; }
+.titan .nav:hover { background-color: #1c2c40; }
+.titan .facts { background-color: #172337; border-radius: 12px; padding: 18px; }
 """
 
-def launch(argv: list[str]) -> None:
-    """Launch an installed application without invoking a shell."""
-    try:
-        subprocess.Popen(argv, start_new_session=True)
-    except (OSError, ValueError) as exc:
-        dialog = Gtk.MessageDialog(
-            message_type=Gtk.MessageType.ERROR,
-            buttons=Gtk.ButtonsType.CLOSE,
-            text="Could not open application",
-        )
-        dialog.format_secondary_text(str(exc))
-        dialog.run()
-        dialog.destroy()
-
-def label(text: str, style: str = "", xalign: float = 0.0) -> Gtk.Label:
-    element = Gtk.Label(label=text, xalign=xalign)
+def text(value: str, style: str = "", wrap: bool = True) -> Gtk.Label:
+    widget = Gtk.Label(label=value, xalign=0)
+    widget.set_line_wrap(wrap)
+    widget.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
     if style:
-        element.get_style_context().add_class(style)
-    return element
+        widget.get_style_context().add_class(style)
+    return widget
+
+def box(spacing: int = 12) -> Gtk.Box:
+    return Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
+
+def release() -> str:
+    try:
+        for line in Path("/etc/titanos-release").read_text().splitlines():
+            if line.startswith("VERSION="):
+                return line.split("=", 1)[1].strip('"')
+    except OSError:
+        pass
+    return "Development"
 
 class Welcome(Gtk.Window):
     def __init__(self) -> None:
-        super().__init__(title="Welcome to TitanOS")
-        self.set_default_size(760, 505)
+        super().__init__(title="TitanOS • Welcome")
+        self.get_style_context().add_class("titan")
+        self.set_default_size(900, 610)
+        self.set_size_request(680, 460)
         self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_border_width(0)
-        self.set_resizable(True)
         self.connect("destroy", Gtk.main_quit)
-
         provider = Gtk.CssProvider()
-        provider.load_from_data(CSS.encode("utf-8"))
+        provider.load_from_data(CSS)
         Gtk.StyleContext.add_provider_for_screen(
-            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-        )
-
-        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=22)
-        root.set_border_width(36)
+            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.add(root)
+        side = box(12)
+        side.set_size_request(180, -1)
+        side.get_style_context().add_class("sidebar")
+        root.pack_start(side, False, False, 0)
+        logo = Gtk.Image.new_from_icon_name("titanos", Gtk.IconSize.DIALOG)
+        logo.set_pixel_size(48)
+        logo.set_halign(Gtk.Align.START)
+        side.pack_start(logo, False, False, 0)
+        side.pack_start(text("TITAN", "brand"), False, False, 0)
+        side.pack_start(text("A space of your own.", "muted"), False, False, 0)
+        side.pack_start(Gtk.Separator(), False, False, 12)
+        self.stack = Gtk.Stack()
+        self.stack.set_transition_type(Gtk.StackTransitionType.NONE)
+        root.pack_start(self.stack, True, True, 0)
+        self.buttons = {}
+        self._selecting = False
+        for name, title, page in (
+            ("start", "Get started", self.start_page()),
+            ("personalize", "Make it yours", self.personalize_page()),
+            ("system", "Your system", self.system_page()),
+        ):
+            scroll = Gtk.ScrolledWindow()
+            scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+            scroll.add(page)
+            self.stack.add_named(scroll, name)
+            button = Gtk.ToggleButton(label=title)
+            button.get_style_context().add_class("nav")
+            button.connect("clicked", self.select_page, name)
+            side.pack_start(button, False, False, 0)
+            self.buttons[name] = button
+        self.buttons["start"].set_active(True)
+        self.stack.set_visible_child_name("start")
+        side.pack_end(text("Debian foundation\nTitanOS " + release(), "muted"), False, False, 0)
 
-        head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
-        root.pack_start(head, False, False, 0)
-        image_path = "/usr/share/icons/hicolor/scalable/apps/titanos.svg"
-        if os.path.isfile(image_path):
-            image = Gtk.Image.new_from_file(image_path)
-            image.set_pixel_size(84)
-            head.pack_start(image, False, False, 0)
+    def select_page(self, button: Gtk.ToggleButton, name: str) -> None:
+        if self._selecting:
+            return
+        self._selecting = True
+        self.stack.set_visible_child_name(name)
+        for key, other in self.buttons.items():
+            other.set_active(key == name)
+        self._selecting = False
 
-        head_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        head.pack_start(head_text, True, True, 0)
-        head_text.pack_start(label("TITAN OS", "header"), False, False, 0)
-        head_text.pack_start(label("A new desktop. Built on the freedom of Debian.", "subtitle"), False, False, 0)
-        head_text.pack_start(label("ALPHA 0.2  •  EXPERIMENTAL LIVE EDITION", "version"), False, False, 2)
+    def launch(self, argv: list[str]) -> None:
+        try:
+            subprocess.Popen(argv, start_new_session=True)
+        except (OSError, ValueError) as exc:
+            dialog = Gtk.MessageDialog(transient_for=self, modal=True,
+                message_type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.CLOSE,
+                text="This application could not be opened")
+            dialog.format_secondary_text(str(exc))
+            dialog.run()
+            dialog.destroy()
 
-        root.pack_start(Gtk.Separator(), False, False, 4)
-        root.pack_start(label("Make yourself at home", "section"), False, False, 0)
+    def page(self, eyebrow: str, title: str, subtitle: str) -> Gtk.Box:
+        page = box(18)
+        page.set_border_width(30)
+        page.pack_start(text(eyebrow, "eyebrow"), False, False, 0)
+        page.pack_start(text(title, "hero"), False, False, 0)
+        page.pack_start(text(subtitle, "muted"), False, False, 0)
+        return page
 
-        grid = Gtk.Grid(column_spacing=14, row_spacing=14)
-        root.pack_start(grid, False, False, 4)
-        apps = [
-            ("Files", "Browse and organize your documents", ["thunar"]),
-            ("Web browser", "Open Firefox ESR", ["firefox-esr"]),
-            ("Terminal", "Work with Linux commands", ["xfce4-terminal"]),
-            ("Settings", "Customize your desktop", ["xfce4-settings-manager"]),
-        ]
-        for index, (title, desc, command) in enumerate(apps):
+    def cards(self, entries: list[tuple]) -> Gtk.Grid:
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.set_column_homogeneous(True)
+        for index, (title, description, icon, argv) in enumerate(entries):
             button = Gtk.Button()
-            button.get_style_context().add_class("launch")
-            contents = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
-            contents.pack_start(label(title), False, False, 0)
-            contents.pack_start(label(desc, "subtitle"), False, False, 0)
-            button.add(contents)
+            button.get_style_context().add_class("card")
+            content = box(8)
+            image = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.LARGE_TOOLBAR)
+            image.set_halign(Gtk.Align.START)
+            content.pack_start(image, False, False, 0)
+            content.pack_start(text(title, "card-title"), False, False, 0)
+            desc = text(description, "muted")
+            desc.set_max_width_chars(25)
+            content.pack_start(desc, False, False, 0)
+            button.add(content)
             button.set_hexpand(True)
-            button.connect("clicked", lambda _button, argv=command: launch(argv))
+            button.set_tooltip_text(description)
+            if shutil.which(argv[0]):
+                button.connect("clicked", lambda _button, cmd=argv: self.launch(cmd))
+            else:
+                button.set_sensitive(False)
+                button.set_tooltip_text("Not installed in this build")
             grid.attach(button, index % 2, index // 2, 1, 1)
+        return grid
 
-        root.pack_end(
-            label("TitanOS is an independent, Debian-based experimental distribution.", "footer"),
-            False, False, 0
-        )
+    def start_page(self) -> Gtk.Box:
+        page = self.page("WELCOME HOME", "Room to do more.",
+            "A calm desktop for the things you want to create, discover and make your own.")
+        page.pack_start(self.cards([
+            ("Your files", "Browse, organize and create.", "system-file-manager", ["thunar"]),
+            ("Explore the web", "Open Firefox ESR.", "web-browser", ["firefox-esr"]),
+            ("Open a terminal", "The full power of Linux.", "utilities-terminal", ["xfce4-terminal"]),
+            ("Desktop guide", "Shortcuts and live-session tips.", "help-browser",
+             ["xdg-open", "/usr/share/doc/titanos/guide.html"]),
+        ]), False, False, 4)
+        notice = box(5)
+        notice.get_style_context().add_class("notice")
+        notice.pack_start(text("You are trying the live edition.", "card-title"), False, False, 0)
+        notice.pack_start(text("Changes in this live session are temporary. Save important files to a separate drive before ending the session. An installer is not included yet.", "muted"), False, False, 0)
+        page.pack_start(notice, False, False, 0)
+        return page
+
+    def personalize_page(self) -> Gtk.Box:
+        page = self.page("YOUR DESKTOP, YOUR WAY", "Make it yours.",
+                         "Open the actual settings. Your choices stay yours for this session.")
+        page.pack_start(self.cards([
+            ("Appearance", "Themes, icons and fonts.", "preferences-desktop-theme", ["xfce4-appearance-settings"]),
+            ("Wallpaper", "Choose your backdrop.", "preferences-desktop-wallpaper", ["xfdesktop-settings"]),
+            ("Display", "Resolution and monitors.", "preferences-desktop-display", ["xfce4-display-settings"]),
+            ("Sound", "Outputs, inputs and volume.", "multimedia-volume-control", ["pavucontrol"]),
+            ("Connections", "Manage network connections.", "network-workgroup", ["nm-connection-editor"]),
+            ("All settings", "Everything in one place.", "preferences-system", ["xfce4-settings-manager"]),
+        ]), False, False, 0)
+        return page
+
+    def system_page(self) -> Gtk.Box:
+        page = self.page("BUILT ON DEBIAN", "Know your system.",
+                         "Information read from this running session.")
+        facts = Gtk.Grid(column_spacing=20, row_spacing=16)
+        facts.get_style_context().add_class("facts")
+        memory = "Unavailable"
+        try:
+            for line in Path("/proc/meminfo").read_text().splitlines():
+                if line.startswith("MemTotal:"):
+                    memory = f"{int(line.split()[1]) / 1048576:.1f} GiB"
+        except (OSError, ValueError):
+            pass
+        values = [("Edition", "TitanOS " + release()), ("Foundation", "Debian GNU/Linux 13"),
+                  ("Kernel", platform.release()), ("Architecture", platform.machine()),
+                  ("Guest memory", memory), ("Session", os.environ.get("XDG_CURRENT_DESKTOP", "Unknown"))]
+        for row, (name, value) in enumerate(values):
+            facts.attach(text(name, "muted"), 0, row, 1, 1)
+            label = text(value)
+            label.set_selectable(True)
+            label.set_max_width_chars(38)
+            facts.attach(label, 1, row, 1, 1)
+        page.pack_start(facts, False, False, 0)
+        page.pack_start(text("Built with Debian, Linux, Xfce and open-source software. This is an independent experimental distribution.", "muted"), False, False, 0)
+        page.pack_start(text("A virtual machine using software emulation can be much slower than native hardware. VM speed alone does not measure desktop performance.", "muted"), False, False, 0)
+        return page
 
 if __name__ == "__main__":
+    state = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / "titanos"
+    if "--first-run" in sys.argv:
+        if (state / "welcome-seen").exists():
+            raise SystemExit(0)
     window = Welcome()
     window.show_all()
+    if "--first-run" in sys.argv:
+        try:
+            state.mkdir(parents=True, exist_ok=True)
+            (state / "welcome-seen").touch()
+        except OSError:
+            pass
     Gtk.main()

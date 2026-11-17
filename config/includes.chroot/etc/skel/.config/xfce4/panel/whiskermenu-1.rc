@@ -1,0 +1,11 @@
+button-title=Titan
+button-icon=titanos
+show-button-title=true
+show-button-icon=true
+show-button-arrow=false
+launcher-show-name=true
+launcher-show-description=true
+view-mode=0
+menu-width=540
+menu-height=540
+favorites=titanos-welcome.desktop,xfce4-file-manager.desktop,xfce4-web-browser.desktop,xfce4-terminal-emulator.desktop,xfce-settings-manager.desktop

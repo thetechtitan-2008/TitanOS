@@ -1,0 +1,8 @@
+/* TitanOS: restrained panel styling on top of Arc-Dark. */
+.xfce4-panel { background-color: #111a2b; color: #e6edf7; }
+.xfce4-panel button { border-radius: 7px; margin: 2px; }
+.xfce4-panel button:hover { background-image: none; background-color: #293b53; }
+.xfce4-panel button:checked { background-image: none; background-color: #33516a; }
+#whiskermenu-button { padding: 0 12px; font-weight: bold; }
+#XfcePanelWindow-2 { border-radius: 16px; border: 1px solid #31425b; padding: 5px 10px; }
+tooltip { border-radius: 8px; }

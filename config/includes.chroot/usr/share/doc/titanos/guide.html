@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TitanOS • Desktop guide</title>
+<style>
+body{margin:0;background:#101827;color:#e7eef8;font:17px/1.7 system-ui,sans-serif}
+main{max-width:850px;margin:auto;padding:65px 28px}small{color:#80ddd6;letter-spacing:3px}
+h1{font-size:clamp(36px,7vw,64px);line-height:1.1;margin:24px 0}h2{margin-top:42px}
+p{color:#b7c6d8}section{background:#19263a;border:1px solid #2b3c54;border-radius:16px;padding:24px;margin:25px 0}
+table{width:100%;border-collapse:collapse}td{padding:13px 0;border-bottom:1px solid #304059}
+kbd{background:#293a52;padding:4px 8px;border-radius:5px;font:14px monospace}
+a{color:#80ddd6}.note{border-left:3px solid #80ddd6;padding-left:20px}
+</style><main><small>TITAN OS / DESKTOP GUIDE</small>
+<h1>A space of your own.</h1><p>Your quick guide to the TitanOS live desktop.</p>
+<section><h2 style="margin-top:0">Find your way around</h2>
+<p>Open <strong>Titan</strong> at the top left to search applications. The top bar also holds running windows, networking, sound, battery status and the clock. Move the pointer to the bottom edge to reveal the dock.</p>
+<p>The dock opens Welcome, Files, Firefox, Terminal, Text Editor and Settings. Right-click a panel to customize its layout.</p></section>
+<h2>A few useful shortcuts</h2><table>
+<tr><td><kbd>Super</kbd> + <kbd>E</kbd></td><td>Open Files</td></tr>
+<tr><td><kbd>Super</kbd> + <kbd>Enter</kbd></td><td>Open Terminal</td></tr>
+<tr><td><kbd>Super</kbd> + <kbd>Space</kbd></td><td>Find an application</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>Tab</kbd></td><td>Switch windows</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>F4</kbd></td><td>Close the current window</td></tr></table>
+<p>Super is usually the key carrying the Windows logo. A host operating system or VM may intercept some shortcuts.</p>
+<h2>Make it yours</h2><p>Open Welcome → Make it yours for appearance, wallpaper, display, sound and network tools. TitanOS applies its initial defaults once, so it does not overwrite your later choices on every login.</p>
+<h2>Connect</h2><p>Use the network icon in the top bar. QEMU's virtual wired connection can provide internet through the host; it does not prove Wi-Fi hardware compatibility. Real Wi-Fi and audio still require hardware testing.</p>
+<h2>Keep your work safe</h2><p class="note">This alpha is a live system. Files and settings in the session are temporary unless explicitly saved to another drive. No installer is included. Do not use this build as the only place you keep important work.</p>
+<h2>Testing in QEMU</h2><p>Software emulation is slow. The host launcher reports whether it uses KVM hardware acceleration or TCG software emulation. Press Ctrl + Alt + G if QEMU captures your pointer.</p>
+<h2>Built in the open</h2><p>TitanOS uses Debian GNU/Linux 13, Linux, Xfce, Firefox ESR and many other open-source projects. Package copyright and license files are available under /usr/share/doc. TitanOS is an independent customization, not an official Debian release.</p>
+<p><a href="https://www.debian.org/doc/">Debian documentation</a> · <a href="https://docs.xfce.org/">Xfce documentation</a></p>
+</main></html>

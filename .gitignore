@@ -24,3 +24,6 @@ chroot.*
 *.log
 *.tmp
 .DS_Store
+
+# Disposable VM monitoring and firmware state
+.vm-state/
