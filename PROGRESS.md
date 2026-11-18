@@ -1,5 +1,30 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## LATEST — Stage 1 cinematic QA: wallpaper & greeter verified; gallery crash fixed in source (18 November 2026)
+
+**This section supersedes older status below. Stage 1 is NOT fully signed off until a new ISO contains the fixed CSS and icons and its gallery is tested.**
+
+- Independently verified the **current** 1.6 GiB TitanOS Alpha 0.4 ISO on the user's Windows/Debian WSL laptop: `sha256sum -c titanos-amd64.hybrid.iso.sha256` returned **OK**. ISO file was dated **2026-11-18 17:41 UTC**.
+- Extracted `usr/share/backgrounds/titanos/cinematic-blackhole.png` directly from its `binary/live/filesystem.squashfs`: SHA-256 `d56ee8294a70923b196397ead02085f56b8f250e17439029a7aac40dde92cda9` **exactly matches** the original source 3840×2160 image.
+- Confirmed LightDM greeter configuration inside SquashFS points to the same original PNG; confirmed Cosmic Canvas launcher and 0.4 release marker are packaged.
+- Booted newest ISO in **BIOS + KVM** with 1536 MiB and 1 vCPU, **NO guest hard drive attached**. Verified actual cosmic BIOS menu, cinematic black-hole desktop background and GTK Orbit Hub on first login.
+- Inside Orbit Hub, clicking Cosmic Canvas **initially failed**. Reproduced traceback by running the source inside a guest terminal: `Gtk.CssProvider.load_from_data` raised a `GLib.Error` due to GTK3 rejecting `font-weight: 750`.
+- Demonstrated temporary **read-only runtime correction in the VM** by executing the packaged app through `sed 's/750/700/' ... | python3 -` without modifying the ISO. Gallery launched successfully and rendered PNG previews for Cinematic Singularity, Cosmic Binary, Accretion Disk and Warped Horizons. Clicking Cosmic Binary changed the wallpaper; clicking Cinematic Singularity restored the original black-hole wallpaper. Clicking `Import my own image` opened GTK's image file chooser. Actual image import was not completed.
+- Switched from Xfce's user menu to the **LightDM login greeter**, which visually displayed the same original 4K cosmic artwork with a login form. User/password reauthentication was **not** confirmed in this test.
+- Local evidence: `docs/evidence/cosmos04-cinematic-first-boot-20261118.png`, `cosmos04-cinematic-clean-desktop-20261118.png`, and `cosmos04-cinematic-login-greeter-20261118.png`. These were saved on the development computer **but not pushed to GitHub** before the remote device stopped responding.
+- Stopped QEMU **cleanly through QMP**. There was no virtual installation disk attached; Windows disks and roommate external SSD were not touched.
+- Added real source fixes to PR #3: valid `font-weight: 700`, defensive GTK styling fallback to prevent a single CSS error from crashing Cosmic Canvas, explicit GTK/GdkPixbuf introspection versions, and **seven additional original Titan Cosmos icons** (help, appearance, wallpaper, display, audio, Wi-Fi and performance).
+- Added a new GitHub Actions headless GTK3 CSS parser test; latest commit passed automated checks. See `https://github.com/thetechtitan-2008/TitanOS/pull/3`. This test detects CSS errors but does not replace GUI runtime verification.
+- Remote Desktop Commander later stopped responding (last seen several minutes prior). Some local `edit_block` calls were still pending and local image evidence / uncommitted changes might exist. The assistant therefore saved verified source corrections through GitHub instead. **Do not blindly `git pull` or `git reset` locally until reviewing `git status` and `git diff` after reconnecting**, then reconcile GitHub PR #3 with any local edits.
+- The currently bootable ISO **still includes the failing CSS**; a source-only PR does not update a previously built ISO. Do not claim full Stage 1 is completed before one further locally authorized build and fresh gallery launch.
+
+### Exact remaining Stage 1 acceptance
+1. Reconnect Desktop Commander / reopen VS Code Debian WSL. Review local changes and reconcile with GitHub `feature/cinematic-wallpapers-and-installer-guard` safely. Preserve existing ISO, archives and evidence.
+2. Verify GitHub CI on PR #3, use the reviewed source including the CSS fix and icon pack. Run `bash tests/rebuild-flow.sh`, `bash scripts/verify-packages.sh` if dependencies changed.
+3. In the owner's **own** Debian terminal (privileged root actions cannot be invoked remotely), and only with no VM/build active: `cd ~/my-os && sudo bash scripts/rebuild.sh`.
+4. Check new ISO checksum, boot BIOS+UEFI, inspect 4K cinematic desktop and LightDM greeter, launch Cosmic Canvas **directly from Orbit Hub**, test changing wallpapers without command-line patching, ensure the additional icons render. Preserve the previous ISO.
+5. Only once successful: mark Stage 1 complete and proceed to **Stage 2: experimental Calamares installation to disposable project-local QCOW2**, requiring human confirmation of all privileged partition/installer actions. Never use a physical SSD for this experiment.
+
 ## MOST RECENT CHECKPOINT — wallpaper import verified, new ISO predates artwork (18 Nov 2026)
 
 - User confirmed saving the generated cinematic wallpaper and running previously advised manual commands.
