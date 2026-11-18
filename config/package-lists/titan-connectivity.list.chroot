@@ -1,0 +1,16 @@
+# TitanOS connectivity: actual drivers and management tools for real hardware.
+# Wireless NICs are NOT exposed to our default QEMU live test VM.
+# Debian 13 non-free-firmware archive area must remain enabled in live-build.
+bluez
+blueman
+bluez-firmware
+rfkill
+wpasupplicant
+wireless-regdb
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-mediatek
+pciutils
+usbutils
