@@ -12,11 +12,14 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, GdkPixbuf, Gtk
+gi.require_version("Gdk", "3.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gdk, GdkPixbuf, Gtk, GLib
 
 SYSTEM = Path("/usr/share/backgrounds/titanos")
 CUSTOM = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "titanos/wallpapers"
@@ -32,8 +35,8 @@ BUILTINS = [
 
 CSS = """
 window, .cosmos { background-color: #090d1c; color: #ebf1ff; }
-.header-title { font-size: 29px; font-weight: 750; color: #ecf4ff; }
-.eyebrow { color: #65d8de; font-weight: 700; letter-spacing: 2px; }
+.header-title { font-size: 29px; font-weight: 700; color: #ecf4ff; }
+.eyebrow { color: #65d8de; font-weight: 700;  }
 .subtitle { color: #9daccc; font-size: 12px; }
 .wallpaper-card {
   background-color: #141d35;
@@ -113,12 +116,17 @@ class Canvas(Gtk.Window):
         self.set_border_width(0)
         self.set_icon_name("titanos")
         style = Gtk.CssProvider()
-        style.load_from_data(CSS.encode("utf-8"))
-        screen = Gdk.Screen.get_default()
-        if screen:
-            Gtk.StyleContext.add_provider_for_screen(
-                screen, style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-            )
+        try:
+            style.load_from_data(CSS.encode("utf-8"))
+        except GLib.Error as exc:
+            # A theme error must not prevent the wallpaper picker from opening.
+            print(f"TitanOS: falling back to GTK styling: {exc}", file=sys.stderr)
+        else:
+            screen = Gdk.Screen.get_default()
+            if screen:
+                Gtk.StyleContext.add_provider_for_screen(
+                    screen, style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+                )
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=15)
         outer.set_border_width(25)
         outer.get_style_context().add_class("cosmos")
