@@ -1,5 +1,24 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## CONNECTED SESSION — 18 November 2026 (latest; supersedes older instructions)
+
+- Reconnected Desktop Commander successfully to Windows laptop `DESKTOP-AJV725L`. Debian WSL2 project located at `/home/thetechtitan/my-os` backed by D:; no QEMU VM or build running at the start of this review; original ISO preserved.
+- Local Git `main` was clean at `d879d6a`. Fetched `origin/feature/cosmic-connectivity-performance` and created a separate local `review/cosmic` branch without changing `main`.
+- Validated package lists on actual host. Initial missing firmware packages were caused by WSL host APT indexing only Debian `main`, not `non-free-firmware`. Updated `scripts/verify-packages.sh` to verify missing firmware package names directly against Debian 13's official HTTPS `non-free-firmware` index without changing system APT sources.
+- Result: all desktop, Calamares, BlueZ/Blueman, wireless firmware, and XFCE Task Manager candidates verified. Shell syntax, `tests/rebuild-flow.sh` regression and whitespace checks PASSED.
+- Read-only Windows inspection found HP Laptop 15s-fq2xxx, Intel i5-1135G7 (4-core/8-thread), ~8 GB physical RAM; wireless is Realtek RTL8822CE 802.11ac PCIe, Bluetooth is Realtek Bluetooth 5. `firmware-realtek` is included in the branch. This does **not** establish Linux hardware compatibility until physical live testing.
+- WSL guest has approximately 3.7 GiB RAM allocated; previous software-emulated QEMU slowness cannot be used as native performance results.
+- Review branch contains cosmic singularity SVG wallpaper, Titan-Cosmos icons, upgraded GTK Orbit Hub, local performance diagnosis, Wi-Fi/Bluetooth utilities and source CI. New changes remain SOURCE ONLY until ISO rebuild.
+- IMPORTANT: the Linux builder requires privileged root operations and remote policy blocks elevation. Do not bypass. User must run any approved `sudo bash scripts/rebuild.sh` in their own Debian terminal. Do not rebuild if an existing QEMU VM/build remains active.
+- UEFI + KVM kernel fault and unverified Calamares installation remain independent release blockers; never attach a real/Windows disk.
+
+### Immediate remaining steps
+1. Finish review branch validation and push package-verifier/hardware documentation updates to the private GitHub draft PR #1.
+2. Ensure GitHub CI passes. Keep existing `main` and ISO intact until graphical runtime testing of updated source, using `review/cosmic` branch.
+3. User performs privileged rebuild locally after requested authorization; assistant checks output checksum and BIOS/KVM graphical boot.
+4. Validate cosmic icons, wallpapers, Orbit Hub, actual wired-network connectivity, app launches and performance diagnostic output; do NOT confuse the emulated e1000 device with physical Wi-Fi/Bluetooth.
+5. Test Calamares on the project-local disposable QCOW2 target and diagnose UEFI failures separately. Defer real hardware tests until after controlled VM results.
+
 ## Source-only continuation — 18 November 2026 (Desktop Commander OFFLINE)
 
 **Latest status:** The authorized Windows laptop `DESKTOP-AJV725L` is currently offline to Desktop Commander. No changes were made to the laptop or previously built ISO in this continuation. The last local QEMU process and current Windows session cannot be checked remotely until connection is restored.

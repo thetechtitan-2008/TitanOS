@@ -8,6 +8,14 @@ The `titan-connectivity.list.chroot` package list adds BlueZ, the Blueman GTK ma
 
 NetworkManager and its GUI applet were already included. Bluetooth must be tested on a physical adapter or an explicitly attached disposable USB adapter (not on the host by default).
 
+### Development laptop hardware (Windows read-only inspection, 18 November 2026)
+- HP Laptop 15s-fq2xxx, Intel Core i5-1135G7 (4 cores / 8 logical processors), approximately 8 GB physical RAM.
+- Wi-Fi: **Realtek RTL8822CE 802.11ac PCIe Adapter**, reported up in Windows.
+- Bluetooth: **Realtek Bluetooth 5 Adapter**, reported OK in Windows.
+- Debian's **firmware-realtek** package provides the relevant Realtek Wi-Fi/Bluetooth firmware family. Actual Linux hardware enumeration, driver loading, pairing and connectivity remain to be tested on a safe physical live boot.
+- Host WSL currently exposes approximately 3.7 GiB of RAM. Our VM tests use 1536 MB guest RAM, so benchmarking must account for this nested resource limit. Do not change WSL memory allocation blindly.
+- Debian WSL host APT indexes only `main`. The updated `scripts/verify-packages.sh` resolves the common packages locally and independently checks missing firmware package names against Debian 13's HTTPS `non-free-firmware` package index, without changing system APT configuration. This validates package **availability**, not device functionality or an ISO build.
+
 ## Test checklist (do not mark as passing until observed)
 - [ ] In QEMU: `nmcli device status` reports the virtual Ethernet device.
 - [ ] In QEMU: Firefox loads `https://www.debian.org` and DNS resolves.
