@@ -1,5 +1,30 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## Newest source work — cinematic wallpapers, safer installer and live credentials (18 Nov 2026)
+
+**Read this first. This section overrides older next-step instructions below.**
+
+- The user reported a PolicyKit/installer login dialog for the live account `titan` and complained the previous vector wallpaper was not as dramatic as an earlier illustration.
+- Verified the **exact Debian Live user-setup component shipped in `chroot/usr/lib/live/config/0030-user-setup`** explicitly states the default live password is `live`. This is not the user's Windows PIN or WSL developer password. Incorrect credential dialogs may still require separate keyboard/layout or PolicyKit investigation; do not bypass authentication.
+- Generated an original high-detail cinematic black-hole/nebula PNG in the current ChatGPT conversation. It is in the ChatGPT working sandbox, **not** installed in the user's Windows/WSL project or current ISO. It must be locally downloaded and imported by the file owner; see `docs/COSMIC-WALLPAPERS.md`.
+- Created isolated branch `feature/cinematic-wallpapers-and-installer-guard`, leaving last verified `main` at `f3e4267` and checksum-verified Alpha 0.4 ISO unmodified. The current ISO SHA256 remains `f70f62d0ec50af677a7af10b3ce6ced5ab8dddf15b77d7b84e513503e4734443`.
+- Added three licensed/attributed, 1920×1080 NASA Goddard black-hole visualizations to the next build's wallpaper gallery, alongside the original `nebula.svg`. The **source** default is `nasa-binary-cosmos.png` until original generated `cinematic-blackhole.png` is imported; original generated art takes precedence if present at build time. LightDM source default uses the included NASA image.
+- Added native GTK3 **Cosmic Canvas**, with image previews, an offline wallpaper selector and owner-selected PNG/JPEG/WebP/SVG import to `~/.local/share/titanos/wallpapers`. It modifies only the running user's Xfce desktop settings and uses no continuous GPU wallpaper animation.
+- Added `scripts/import-cinematic-wallpaper.sh` to safely copy an explicitly selected genuine PNG into the source tree for future builds. **This command does not affect the existing ISO or Windows disks.**
+- Added native GTK3 **Installer Lab** that offers Calamares only after a read-only safety probe sees a QEMU/KVM virtual guest with exactly **one /dev/vda disk, 16–128 GiB**; refuses non-VMs and extra disks. It does not elevate or write partitions itself; Calamares independently requests human authentication and target confirmation. Regression mocks include non-VM, unexpected disk, extra disk and malformed output.
+- Updated Orbit Hub with Cosmic Canvas and Installer Lab shortcuts; added original gallery icon, corrected on-disk desktop guide (live password, Wi-Fi virtualization limitation, experimental installer), attribution docs and GitHub source checks.
+- None of these **new source features** is in the last verified ISO yet. No root build was performed through remote tools, no Calamares installation occurred, and **no external SSD or Windows partition was touched**.
+- Remaining: CI source validation, human-authorized rebuild after importing the original generated PNG, BIOS/UEFI graphic regression, actual installer-to-QCOW2 and boot-from-disk, audio/Firefox HTTPS and physical wireless testing, memory/performance tuning and stability.
+- **No background agent remains active after this chat response.** The work done in this response is immediate and checkpointed; no later automatic completion is promised.
+
+### Next actions when returning to the laptop
+1. Review source branch / PR and CI. Source files, not working ISO, are the subject of these changes.
+2. Download the original generated PNG from ChatGPT; import it with `bash scripts/import-cinematic-wallpaper.sh <real PNG path>` or copy it into `config/includes.chroot/usr/share/backgrounds/titanos/cinematic-blackhole.png`. Do not assume the generated picture is already on the laptop.
+3. When no QEMU VM is active and the source is reviewed, manually authorize `sudo bash scripts/rebuild.sh` in the Debian WSL terminal; remote security policy blocks root builds.
+4. Verify ISO checksum and boot menus; launch Cosmic Canvas and test wallpaper import/selector; confirm Installer Lab refuses a guest with no disk.
+5. Later, inside a QEMU VM with only the isolated project-local QCOW2 and human approval, authenticate as `titan` with default live password `live`, explicitly inspect the selected install target and conduct an installer test. Do **not** connect roommate's external SSD during that test.
+6. Save install evidence and test independent boot via `scripts/test-installed-qemu.sh`. Don't declare release-readiness until all acceptance criteria pass.
+
 ## LATEST VERIFIED — Cosmos 0.4 development ISO runtime testing (18 Nov 2026)
 
 **This section supersedes all older directions to rebuild or re-test boot menus.**

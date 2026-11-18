@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as tmp:
     wallpaper.touch()
     script = root / "apply.sh"
     script.write_text(source.replace(
-        "WALLPAPER=/usr/share/backgrounds/titanos/nebula.svg",
+        "WALLPAPER=/usr/share/backgrounds/titanos/cinematic-blackhole.png",
         f"WALLPAPER={wallpaper}"))
     mock = commands / "xfconf-query"
     mock.write_text("""#!/usr/bin/env python3

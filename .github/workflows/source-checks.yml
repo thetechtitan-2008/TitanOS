@@ -23,5 +23,7 @@ jobs:
         run: python3 tests/validate-assets.py
       - name: Wallpaper startup regression
         run: python3 tests/desktop-startup.py
+      - name: Installer Lab safety regression
+        run: python3 tests/test-installer-probe.py
       - name: Rebuild ordering regression (stubs only; no privileged build)
         run: bash tests/rebuild-flow.sh

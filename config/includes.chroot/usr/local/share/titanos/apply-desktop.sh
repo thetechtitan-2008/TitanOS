@@ -3,7 +3,8 @@
 set -u
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/titanos"
 MARKER="$STATE/desktop-v3"
-WALLPAPER=/usr/share/backgrounds/titanos/nebula.svg
+WALLPAPER=/usr/share/backgrounds/titanos/cinematic-blackhole.png
+[ -r "$WALLPAPER" ] || WALLPAPER=/usr/share/backgrounds/titanos/nasa-binary-cosmos.png
 [ -f "$MARKER" ] && exit 0
 [ -r "$WALLPAPER" ] || exit 1
 command -v xfconf-query >/dev/null 2>&1 || exit 1

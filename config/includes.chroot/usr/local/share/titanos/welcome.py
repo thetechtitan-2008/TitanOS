@@ -232,7 +232,8 @@ class Welcome(Gtk.Window):
                          "Open the actual settings. Your choices stay yours for this session.")
         page.pack_start(self.cards([
             ("Appearance", "Themes, icons and fonts.", "preferences-desktop-theme", ["xfce4-appearance-settings"]),
-            ("Wallpaper", "Choose your backdrop.", "preferences-desktop-wallpaper", ["xfdesktop-settings"]),
+            ("Cosmic Canvas", "Original space wallpapers and your own images.", "titanos-cosmic-wallpapers", ["/usr/bin/python3", "/usr/local/share/titanos/cosmic_wallpapers.py"]),
+            ("Wallpaper settings", "Scaling and desktop display settings.", "preferences-desktop-wallpaper", ["xfdesktop-settings"]),
             ("Display", "Resolution and monitors.", "preferences-desktop-display", ["xfce4-display-settings"]),
             ("Sound", "Outputs, inputs and volume.", "multimedia-volume-control", ["pavucontrol"]),
             ("Wi-Fi and internet", "Manage wired and wireless connections.", "network-wireless", ["nm-connection-editor"]),
@@ -264,6 +265,10 @@ class Welcome(Gtk.Window):
             label.set_max_width_chars(38)
             facts.attach(label, 1, row, 1, 1)
         page.pack_start(facts, False, False, 0)
+        page.pack_start(self.cards([
+            ("Installer Lab", "Only for one disposable QEMU virtual disk.", "titanos", ["/usr/bin/python3", "/usr/local/share/titanos/installer_lab.py"]),
+            ("Cosmic Canvas", "Choose your universe and your own imagery.", "titanos-cosmic-wallpapers", ["/usr/bin/python3", "/usr/local/share/titanos/cosmic_wallpapers.py"]),
+        ]), False, False, 8)
         page.pack_start(text("Built with Debian, Linux, Xfce and open-source software. This is an independent experimental distribution.", "muted"), False, False, 0)
         page.pack_start(text("A virtual machine using software emulation can be much slower than native hardware. VM speed alone does not measure desktop performance.", "muted"), False, False, 0)
         return page

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Cosmic Canvas
+GenericName=TitanOS Wallpaper Studio
+Comment=Choose black holes, nebulae, and your own cinematic wallpaper
+Exec=/usr/bin/python3 /usr/local/share/titanos/cosmic_wallpapers.py
+Icon=titanos-cosmic-wallpapers
+Terminal=false
+Categories=Settings;DesktopSettings;Graphics;
+Keywords=titan;cosmos;wallpaper;nebula;galaxy;space;black hole;
+StartupNotify=true
