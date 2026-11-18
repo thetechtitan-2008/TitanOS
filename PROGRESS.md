@@ -1,5 +1,26 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## Source-only continuation — 18 November 2026 (Desktop Commander OFFLINE)
+
+**Latest status:** The authorized Windows laptop `DESKTOP-AJV725L` is currently offline to Desktop Commander. No changes were made to the laptop or previously built ISO in this continuation. The last local QEMU process and current Windows session cannot be checked remotely until connection is restored.
+
+- Created isolated GitHub draft PR #1 from `feature/cosmic-connectivity-performance` against `main`. The previous working `main` commit remains `d879d6a`.
+- Added a lightweight black-hole/nebula wallpaper and Titan-Cosmos icon theme, with Papirus fallback. Polished the GTK Orbit Hub styling and added real Bluetooth, Wi-Fi/network and task-manager launchers.
+- Added a Debian 13 hardware package list with BlueZ/Blueman and widely used Wi-Fi firmware families. `non-free-firmware` was already enabled in live-build configuration.
+- Added XFCE Task Manager and a read-only local performance/network diagnostic accessible from the applications menu.
+- Added `tests/validate-assets.py` and GitHub Actions checks; GitHub source checks reported **success** for the feature branch. Firmware package candidates still need verification on the actual Debian WSL host.
+- No new ISO was built, no guest hardware/Wi-Fi was exercised, and no speed improvements were measured. The current ISO cannot display these source changes until a new build.
+- `docs/OFFLINE-CONTINUATION.md`, `docs/CONNECTIVITY-AND-PERFORMANCE.md` and `docs/COSMIC-DESIGN.md` contain the continuation instructions, feature scope and acceptance criteria.
+
+### Exact safe resume steps
+1. Reconnect Desktop Commander or open the laptop VS Code Debian WSL session. Inspect `git status`, running VMs and the current commit **before changing anything**.
+2. Review and merge draft PR #1 only after CI/review are satisfactory. Preserve the last tested ISO.
+3. On a clean local main branch: `git pull --ff-only` and `bash scripts/verify-packages.sh`. Resolve package candidates if missing.
+4. Only after all running VMs stop, the USER performs the privileged build: `sudo bash scripts/rebuild.sh` (do not bypass the remote elevation policy).
+5. Verify checksum, BIOS KVM boot, wallpaper/icon fallback, Orbit Hub launchers, guest networking, performance diagnostics; then hardware Wi-Fi/Bluetooth on supported adapters.
+6. Keep UEFI KVM fault and untested installer as independent release blockers. No physical disk operations without a separate safety review.
+
+
 ## LATEST LIVE REVIEW — 18 November 2026 (supersedes all older next-step notes)
 
 - Remote connected to DESKTOP-AJV725L; current Git branch main was clean and tracking private GitHub.
