@@ -7,6 +7,7 @@ Windows host: HP Laptop 15s-fq2xxx; Intel i5-1135G7, 8 GiB physical RAM. Windows
 The latest TitanOS Cosmos 1.6-GB ISO has successfully reached graphical desktops under BIOS/KVM and UEFI/KVM. **However**, repeated QEMU test sessions have intermittently coincided with Windows-side `Wsl/Service/WSAETIMEDOUT` errors, including:
 - UEFI + KVM + an emulated HD Audio device (2048 MB guest), and
 - BIOS + KVM + a project-local disposable QCOW2 install target (2048 MB guest).
+- BIOS + KVM live Alpha 0.4, 1536 MB RAM / 1 vCPU, **after the Firefox launcher was clicked in the otherwise working graphical desktop**. A subsequent WSL command returned `Wsl/Service/WSAETIMEDOUT` before any browser HTTPS result could be verified. The test is **inconclusive**, not proof of a Firefox-specific bug.
 
 In each incident, new `wsl.exe -d Debian --exec ...` commands temporarily stalled. Terminating **Debian only** with `wsl.exe --terminate Debian` eventually recovered the environment. After recovery Git was clean, previous ISOs and the 24-GiB sparse QCOW2 were intact, and no QEMU test remained running.
 
