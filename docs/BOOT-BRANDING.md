@@ -16,11 +16,11 @@ Debian live-build overlays `config/bootloaders/syslinux_common` and `config/boot
 
 ## Required acceptance tests after locally approved rebuild
 
-- [ ] Rebuild produces a checksum-verified new ISO; previously booting ISO is archived and preserved.
-- [ ] BIOS menu shows the custom splash and TitanOS entry labels; normal/live-failsafe menu entries actually boot.
-- [ ] UEFI GRUB menu shows the custom image/theme, not the previous Debian yellow background; normal live entry boots.
+- [x] Rebuild produced a checksum-verified new Cosmos 0.4 ISO; previous release archives preserved.
+- [x] BIOS menu shows the custom splash and TitanOS entries; **normal** live entry reached the 0.4 graphical desktop. Failsafe entry has not been independently boot-tested.
+- [x] UEFI GRUB menu shows the cosmic splash/theme; normal live entry reached the 0.4 graphical desktop. Dynamically generated label still reads “Live system (amd64)”.
 - [ ] Screen stays legible at common virtual resolutions, with boot labels and selectable entries not obscured.
-- [ ] Test new 0.4 development release marker inside the running guest.
-- [ ] No EFI fallback file, kernel/initrd path or accessibility warning was accidentally removed.
+- [x] The 0.4 Alpha (development) marker appears in the running guest's welcome hub.
+- [ ] Both BIOS and UEFI normal live entries boot; deeper fallback/accessibility review remains open.
 
 No static source validation is equivalent to an actual BIOS/EFI boot test. If the next ISO's boot menu is blank or unreadable, revert the theme and re-test.

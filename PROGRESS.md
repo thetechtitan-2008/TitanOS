@@ -1,5 +1,26 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## LATEST VERIFIED — Cosmos 0.4 development ISO runtime testing (18 Nov 2026)
+
+**This section supersedes all older directions to rebuild or re-test boot menus.**
+
+- The user completed the root-authorized source rebuild in the VS Code Debian WSL terminal: `~/my-os/titanos-amd64.hybrid.iso`, 1.6 GiB, ISO file timestamp 2026-11-18 11:56 (Debian system clock). The latest screenshot showed a successful live-build and checksum.
+- The agent independently executed `bash scripts/release-check.sh` after build: ISO SHA-256 verification **OK**, El Torito **BIOS and UEFI** boot records present, and expected package manifest entries verified.
+- Booted the **current 0.4 ISO** in BIOS + KVM (1536 MB, 1 vCPU, **no guest hard disk**) and saw original **TitanOS COSMOS** splash, custom BIOS boot entries, and successful **graphical desktop** with wallpaper and working GTK welcome hub identifying `TitanOS 0.4 Alpha (development)`. Evidence: `docs/evidence/cosmos04-bios-boot-menu-20261118.png` and `cosmos04-bios-desktop-20261118.png`.
+- Tested Orbit Hub **Wi-Fi and internet** launcher inside BIOS guest. With only QEMU virtual Ethernet, the new informational dialog **“No Wi-Fi adapter found in this session”** rendered correctly and explained why nearby networks cannot appear in QEMU. Evidence `docs/evidence/cosmos04-wifi-dialog-20261118.png`. This does **not** establish physical Wi-Fi support.
+- Stopped the BIOS VM via QMP and booted the **same current ISO** in OVMF **UEFI + KVM** (1536 MB, 1 vCPU, **no guest hard disk**). The GRUB menu displayed the custom TitanOS cosmic image and themed heading; selecting the normal live entry successfully reached the 0.4 **graphical desktop and welcome hub**. Evidence `docs/evidence/cosmos04-uefi-grub-menu-20261118.png` and `cosmos04-uefi-desktop-20261118.png`.
+- Both BIOS and UEFI boots continued after the previously observed **kernel module-loading warning/trace**; do **not** claim the underlying issue is fixed. Investigate relevant Debian kernel regression and repeated stability.
+- The UEFI GRUB dynamically generated live entry text still says **“Live system (amd64)”**, whereas BIOS uses “Start TitanOS Cosmos Live”. Consider adjusting future source, but do not jeopardize working boot entries.
+- The active 0.4 ISO is **not installed on any disk**. Calamares and installed-system boot, HTTPS browser, audio, physical Realtek Wi-Fi/Bluetooth, and SSD/USB hardware validation remain unfinished. The roommate’s external SSD was not connected or written.
+- New BIOS/UEFI screenshots are staged for Git checkpoint; working ISO and previous archives remain on D:. The source branch is `feature/hardware-ux-and-installer-entry`; next step is reviewed merge into main once CI passes, not another immediate rebuild.
+
+### Current priority order
+1. Preserve and cite 0.4 boot/desktop screenshots and SHA-verified ISO; do not overwrite by rebuilding without a concrete change.
+2. Safely verify browser HTTPS and audio using virtual test devices, or a more stable non-WSL VM if nested KVM timeouts recur.
+3. **Highest release blocker:** Run experimental Calamares against the existing **disposable, project-local 24 GiB QCOW2** with local user authorization, and verify independent BIOS and UEFI installed boots. Never touch Windows or roommate SSD.
+4. Continue kernel warning / WSL reliability investigation, performance measurements and physical hardware checks in controlled environments.
+5. Merge the source branch after automated GitHub checks and review. A merged source milestone does not imply a stable public release.
+
 ## Newest source milestone — 18 November 2026: COSMOS BOOT IDENTITY + WIRELESS UX
 
 - Current working ISO on D: and `main` are **unchanged**, last checksum-verified Cosmos Alpha 0.3 BIOS + UEFI live boots remain preserved.
