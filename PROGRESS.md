@@ -1,5 +1,65 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## LATEST VERIFIED — Cosmos 0.4 development ISO runtime testing (18 Nov 2026)
+
+**This section supersedes all older directions to rebuild or re-test boot menus.**
+
+- The user completed the root-authorized source rebuild in the VS Code Debian WSL terminal: `~/my-os/titanos-amd64.hybrid.iso`, 1.6 GiB, ISO file timestamp 2026-11-18 11:56 (Debian system clock). The latest screenshot showed a successful live-build and checksum.
+- The agent independently executed `bash scripts/release-check.sh` after build: ISO SHA-256 verification **OK**, El Torito **BIOS and UEFI** boot records present, and expected package manifest entries verified.
+- Booted the **current 0.4 ISO** in BIOS + KVM (1536 MB, 1 vCPU, **no guest hard disk**) and saw original **TitanOS COSMOS** splash, custom BIOS boot entries, and successful **graphical desktop** with wallpaper and working GTK welcome hub identifying `TitanOS 0.4 Alpha (development)`. Evidence: `docs/evidence/cosmos04-bios-boot-menu-20261118.png` and `cosmos04-bios-desktop-20261118.png`.
+- Tested Orbit Hub **Wi-Fi and internet** launcher inside BIOS guest. With only QEMU virtual Ethernet, the new informational dialog **“No Wi-Fi adapter found in this session”** rendered correctly and explained why nearby networks cannot appear in QEMU. Evidence `docs/evidence/cosmos04-wifi-dialog-20261118.png`. This does **not** establish physical Wi-Fi support.
+- Stopped the BIOS VM via QMP and booted the **same current ISO** in OVMF **UEFI + KVM** (1536 MB, 1 vCPU, **no guest hard disk**). The GRUB menu displayed the custom TitanOS cosmic image and themed heading; selecting the normal live entry successfully reached the 0.4 **graphical desktop and welcome hub**. Evidence `docs/evidence/cosmos04-uefi-grub-menu-20261118.png` and `cosmos04-uefi-desktop-20261118.png`.
+- Both BIOS and UEFI boots continued after the previously observed **kernel module-loading warning/trace**; do **not** claim the underlying issue is fixed. Investigate relevant Debian kernel regression and repeated stability.
+- The UEFI GRUB dynamically generated live entry text still says **“Live system (amd64)”**, whereas BIOS uses “Start TitanOS Cosmos Live”. Consider adjusting future source, but do not jeopardize working boot entries.
+- The active 0.4 ISO is **not installed on any disk**. Calamares and installed-system boot, HTTPS browser, audio, physical Realtek Wi-Fi/Bluetooth, and SSD/USB hardware validation remain unfinished. The roommate’s external SSD was not connected or written.
+- New BIOS/UEFI screenshots are staged for Git checkpoint; working ISO and previous archives remain on D:. The source branch is `feature/hardware-ux-and-installer-entry`; next step is reviewed merge into main once CI passes, not another immediate rebuild.
+
+### Current priority order
+1. Preserve and cite 0.4 boot/desktop screenshots and SHA-verified ISO; do not overwrite by rebuilding without a concrete change.
+2. Safely verify browser HTTPS and audio using virtual test devices, or a more stable non-WSL VM if nested KVM timeouts recur.
+3. **Highest release blocker:** Run experimental Calamares against the existing **disposable, project-local 24 GiB QCOW2** with local user authorization, and verify independent BIOS and UEFI installed boots. Never touch Windows or roommate SSD.
+4. Continue kernel warning / WSL reliability investigation, performance measurements and physical hardware checks in controlled environments.
+5. Merge the source branch after automated GitHub checks and review. A merged source milestone does not imply a stable public release.
+
+## Newest source milestone — 18 November 2026: COSMOS BOOT IDENTITY + WIRELESS UX
+
+- Current working ISO on D: and `main` are **unchanged**, last checksum-verified Cosmos Alpha 0.3 BIOS + UEFI live boots remain preserved.
+- Continued isolated branch `feature/hardware-ux-and-installer-entry` after the previous stable commit `f73fb83`; this next set of changes will be included only in a future user-authorized ISO rebuild.
+- Added original `config/bootloaders/splash.svg` (800×600 cosmic black-hole artwork) compatible with live-build's BIOS and UEFI splash-generation pipeline; no kernel, GRUB or syslinux binaries were replaced.
+- Added Debian live-build override templates in `config/bootloaders/syslinux_common` for **TitanOS Cosmos** BIOS live boot menu, and `config/bootloaders/grub-pc` GRUB theme for EFI splash/title. Preserved live/failsafe kernel/initrd placeholders; EFI kernel labels still depend on live-build.
+- Updated next-build release marker to **0.4 Alpha (development)**. Previous ISO is still `0.3 Alpha` and still shows the old Debian boot splash until rebuilt.
+- Improved `Orbit Hub`: when `nmcli` detects no Wi-Fi adapter, it explains that QEMU normally presents virtual Ethernet and then opens network settings; Bluetooth's missing-controller information was prepared earlier.
+- Expanded source static validation to inspect the bootloader SVG and ensure essential Syslinux boot placeholders and EFI theme files are present. Shell syntax and rebuild-order tests pass locally; GitHub CI passed for commit `86f0b3e` on the updated branch.
+- Added read-only `scripts/release-check.sh` and successfully verified the current ISO's SHA-256, BIOS and UEFI El Torito catalog entries, and its required package manifest. This is **static artifact integrity**, not a new guest boot or proof of installation.
+- Added read-only Windows `scripts/inspect-external-storage.ps1` for eventual SSD identification; confirmed its syntax with PowerShell's parser. The SSD remains unconnected and no storage modifications are authorized.
+- Documented expected boot theme and acceptance criteria in `docs/BOOT-BRANDING.md`. None of this new theme has been boot-tested yet.
+- No VM/build active at the start of this source change. The disposable QCOW2 remained blank after the previous test. No external SSD or Windows disk was used.
+- **Blockers remain:** remote agent cannot perform privileged ISO rebuild or Calamares installation; WSL + nested KVM intermittently times out; installed-system boot, physical Wi-Fi/Bluetooth, audio and HTTPS browser validation are unverified.
+
+### Resume checklist
+1. Commit/push branch, ensure GitHub asset checks succeed, keep `main` + current ISO unchanged until review.
+2. When the user authorizes a new privileged rebuild locally, preserve current working ISO, rebuild source on reviewed branch and verify ISO checksum.
+3. Boot both BIOS and UEFI VM modes; check original splash, menu entry usability, 0.4 marker, Wi-Fi/BT explanatory dialogs and fallback launchers.
+4. Test Calamares **only** to the project-local disposable QCOW2 with direct local user authorization; then boot it via `scripts/test-installed-qemu.sh`. Do not use roommate's SSD.
+5. Track WSL timeouts and Debian kernel memory warning separately. Never weaken host/kernel security to hide symptoms.
+
+## Latest checkpoint — 18 November 2026: external SSD deferred, VM reliability & installer UX
+
+- **Do not write to roommate's external SSD.** It has not been connected or identified in Windows. File contents, backup status and owner consent remain unknown; no formatting, flashing or partition changes authorized. See `docs/EXTERNAL-SSD-SAFETY.md`.
+- Saved previously uncommitted work in commit `4cd7ffa` on GitHub `main`: UEFI/KVM Cosmos desktop screenshots for **1 and 2 vCPUs**, revised UEFI investigations, safe installed-QCOW2 launcher, audio test switch and SSD safety notes.
+- Verified actual source of kernel warning is **not conclusively identified**, but Debian kernel 6.12.117 has a confirmed upstream `CPA detected W^X violation` regression (Debian #1153990), consistent with TitanOS's observed call trace. Do not disable kernel memory protection or claim stable UEFI installation.
+- Ran UEFI/KVM audio detection test (2048 MB, silent host backend) and BIOS/KVM live ISO with project-local 24-GiB sparse installer QCOW2 (2048 MB); both coincided with **Wsl/Service/WSAETIMEDOUT** before completing new guest verification. Neither test installed to disk or accessed physical drives.
+- Recovered by terminating Debian WSL **only** after ensuring no unsaved builds were active. Post-recovery `git status` clean, no QEMU running; the QCOW2 remains **196 KiB allocated**, confirming no installation or meaningful disk writes occurred.
+- Windows host verified: WSL **3.0.5.0**, kernel **6.18.58.1-1**, Windows build **26200.9974**. See `docs/WSL-VM-STABILITY.md` for reproducible symptoms, official links and conservative troubleshooting. No host security/virtualization/WSL memory settings modified.
+- New isolated `feature/hardware-ux-and-installer-entry` source branch: Bluetooth tile explains lack of a controller rather than presenting a generic VM error when a controller probe succeeds with no devices. Introduces menu launcher `Install TitanOS (Experimental)` that calls the existing Debian Calamares wrapper only after user interaction, plus explicit QCOW2 backing-file/symlink safety checks in VM scripts. **Not in the current ISO.**
+- Remaining release gates: Calamares install to the *disposable* virtual QCOW2 with local user authorization; independent BIOS/UEFI installed-system boot; repeat UEFI boot stability, audio/HTTPS checks; physical RTL8822CE Wi-Fi/Realtek Bluetooth testing from approved live USB; accessibility/performance and boot branding.
+
+### Safe next steps
+1. Commit/push this feature branch, run GitHub source CI, keep `main` and the current checksum-verified Cosmos ISO intact until a reviewed merge/rebuild.
+2. Do **not** blindly restart nested KVM tests on a host prone to WSL service timeouts. Consider a separately approved Windows-native VM workflow or slow `TITANOS_VM_ACCEL=tcg` comparison; don't disable Windows security settings.
+3. If the roommate's SSD is offered, first confirm its contents, independently verified backup and owner's permission. Use read-only inventory before selecting a device. Prefer a separate disposable USB flash drive for the first live boot.
+4. Installation remains **unverified**. Do not attempt on real storage until an empty virtual test disk install has succeeded with explicitly authorized installer privileges.
+
 ## LATEST — 18 November 2026: external-SSD safety and UEFI investigation
 
 - User's roommate has an **external SSD**, but read-only Windows `Get-Disk` returned only the internal 512-GB SK hynix NVMe. External SSD is **not connected**. No disk was mounted, formatted, flashed, partitioned or written. A cautious procedure is documented in `docs/EXTERNAL-SSD-SAFETY.md`. Ownership, contents and backups must be confirmed before using the device.

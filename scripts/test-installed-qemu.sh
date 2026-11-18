@@ -5,6 +5,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 DISK="$ROOT/.vm-state/titanos-install-test.qcow2"
+[[ -d "$ROOT/.vm-state" && ! -L "$ROOT/.vm-state" ]] || {
+  echo "Missing or unsafe VM state directory" >&2; exit 1
+}
 [[ -f "$DISK" && ! -L "$DISK" ]] || {
   echo "Missing or unsafe disposable test disk: $DISK" >&2
   echo "First create it using TITANOS_VM_INSTALL_TEST=1 bash scripts/test-qemu.sh" >&2
@@ -14,6 +17,9 @@ qemu-img info "$DISK" | grep -q 'file format: qcow2' || {
   echo "Refusing non-QCOW2 test disk" >&2
   exit 1
 }
+if qemu-img info "$DISK" | grep -q '^backing file:'; then
+  echo "Refusing QCOW2 with an external backing file" >&2; exit 1
+fi
 RAM="${TITANOS_VM_RAM_MB:-2048}"
 CPUS="${TITANOS_VM_CPUS:-2}"
 [[ "$RAM" =~ ^[0-9]+$ && "$CPUS" =~ ^[0-9]+$ ]] || exit 1
