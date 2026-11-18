@@ -1,5 +1,22 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## Latest checkpoint — 18 November 2026: external SSD deferred, VM reliability & installer UX
+
+- **Do not write to roommate's external SSD.** It has not been connected or identified in Windows. File contents, backup status and owner consent remain unknown; no formatting, flashing or partition changes authorized. See `docs/EXTERNAL-SSD-SAFETY.md`.
+- Saved previously uncommitted work in commit `4cd7ffa` on GitHub `main`: UEFI/KVM Cosmos desktop screenshots for **1 and 2 vCPUs**, revised UEFI investigations, safe installed-QCOW2 launcher, audio test switch and SSD safety notes.
+- Verified actual source of kernel warning is **not conclusively identified**, but Debian kernel 6.12.117 has a confirmed upstream `CPA detected W^X violation` regression (Debian #1153990), consistent with TitanOS's observed call trace. Do not disable kernel memory protection or claim stable UEFI installation.
+- Ran UEFI/KVM audio detection test (2048 MB, silent host backend) and BIOS/KVM live ISO with project-local 24-GiB sparse installer QCOW2 (2048 MB); both coincided with **Wsl/Service/WSAETIMEDOUT** before completing new guest verification. Neither test installed to disk or accessed physical drives.
+- Recovered by terminating Debian WSL **only** after ensuring no unsaved builds were active. Post-recovery `git status` clean, no QEMU running; the QCOW2 remains **196 KiB allocated**, confirming no installation or meaningful disk writes occurred.
+- Windows host verified: WSL **3.0.5.0**, kernel **6.18.58.1-1**, Windows build **26200.9974**. See `docs/WSL-VM-STABILITY.md` for reproducible symptoms, official links and conservative troubleshooting. No host security/virtualization/WSL memory settings modified.
+- New isolated `feature/hardware-ux-and-installer-entry` source branch: Bluetooth tile explains lack of a controller rather than presenting a generic VM error when a controller probe succeeds with no devices. Introduces menu launcher `Install TitanOS (Experimental)` that calls the existing Debian Calamares wrapper only after user interaction, plus explicit QCOW2 backing-file/symlink safety checks in VM scripts. **Not in the current ISO.**
+- Remaining release gates: Calamares install to the *disposable* virtual QCOW2 with local user authorization; independent BIOS/UEFI installed-system boot; repeat UEFI boot stability, audio/HTTPS checks; physical RTL8822CE Wi-Fi/Realtek Bluetooth testing from approved live USB; accessibility/performance and boot branding.
+
+### Safe next steps
+1. Commit/push this feature branch, run GitHub source CI, keep `main` and the current checksum-verified Cosmos ISO intact until a reviewed merge/rebuild.
+2. Do **not** blindly restart nested KVM tests on a host prone to WSL service timeouts. Consider a separately approved Windows-native VM workflow or slow `TITANOS_VM_ACCEL=tcg` comparison; don't disable Windows security settings.
+3. If the roommate's SSD is offered, first confirm its contents, independently verified backup and owner's permission. Use read-only inventory before selecting a device. Prefer a separate disposable USB flash drive for the first live boot.
+4. Installation remains **unverified**. Do not attempt on real storage until an empty virtual test disk install has succeeded with explicitly authorized installer privileges.
+
 ## LATEST — 18 November 2026: external-SSD safety and UEFI investigation
 
 - User's roommate has an **external SSD**, but read-only Windows `Get-Disk` returned only the internal 512-GB SK hynix NVMe. External SSD is **not connected**. No disk was mounted, formatted, flashed, partitioned or written. A cautious procedure is documented in `docs/EXTERNAL-SSD-SAFETY.md`. Ownership, contents and backups must be confirmed before using the device.

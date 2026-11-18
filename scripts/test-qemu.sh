@@ -32,6 +32,7 @@ if [[ "$MODE" == kvm && ! -w /dev/kvm ]]; then
   exit 1
 fi
 umask 077
+[[ ! -L .vm-state ]] || { echo "Refusing symlink VM state directory" >&2; exit 1; }
 mkdir -p .vm-state
 exec 9>.vm-state/vm.lock
 flock -n 9 || { echo "A TitanOS test VM is already running." >&2; exit 1; }
@@ -76,6 +77,9 @@ case "$INSTALL_TEST" in
     [[ -f "$DISK" ]] || { echo "Unsafe/invalid installer test file" >&2; exit 1; }
     qemu-img info "$DISK" | grep -q 'file format: qcow2' ||
       { echo "Test disk is not QCOW2, refusing to attach" >&2; exit 1; }
+    if qemu-img info "$DISK" | grep -q '^backing file:'; then
+      echo "Refusing QCOW2 with an external backing file" >&2; exit 1
+    fi
     ARGS+=(-drive "file=$DISK,format=qcow2,if=virtio")
     echo "INSTALLER TEST: ONLY disposable virtual disk attached: $DISK"
     ;;
@@ -84,4 +88,9 @@ esac
 
 echo "ISO: $ISO | Acceleration: $MODE | RAM: $RAM MB | vCPUs: $CPUS"
 [[ "$MODE" != tcg ]] || echo "Software emulation is slow; not a native performance benchmark."
+if [[ "$MODE" == kvm ]] && grep -qi microsoft /proc/version 2>/dev/null; then
+  echo "NOTICE: Nested KVM inside WSL2 has intermittently timed out on this laptop."
+  echo "Before testing, save work and read docs/WSL-VM-STABILITY.md."
+  echo "Use TITANOS_VM_ACCEL=tcg for a slower non-KVM diagnostic comparison."
+fi
 exec qemu-system-x86_64 "${ARGS[@]}"

@@ -112,6 +112,36 @@ class Welcome(Gtk.Window):
         self._selecting = False
 
     def launch(self, argv: list[str]) -> None:
+        # The normal QEMU guest exposes no physical Bluetooth controller.
+        # Explain that limitation in TitanOS rather than letting Blueman
+        # display an alarming generic BlueZ error.
+        if argv and argv[0] == "blueman-manager" and shutil.which("bluetoothctl"):
+            try:
+                check = subprocess.run(
+                    ["bluetoothctl", "list"], capture_output=True, text=True,
+                    timeout=3, check=False
+                )
+                if check.returncode == 0 and not any(
+                    line.startswith("Controller ") for line in check.stdout.splitlines()
+                ):
+                    dialog = Gtk.MessageDialog(
+                        transient_for=self, modal=True,
+                        message_type=Gtk.MessageType.INFO,
+                        buttons=Gtk.ButtonsType.CLOSE,
+                        text="No Bluetooth controller detected"
+                    )
+                    dialog.format_secondary_text(
+                        "Bluetooth management is installed, but this session has "
+                        "no available adapter. QEMU does not expose your Windows "
+                        "laptop's Bluetooth hardware automatically. On a physical "
+                        "computer, also check the wireless switch and BlueZ service."
+                    )
+                    dialog.run()
+                    dialog.destroy()
+                    return
+            except (OSError, subprocess.TimeoutExpired, ValueError):
+                # If probing fails, the normal Blueman diagnostics remain available.
+                pass
         try:
             subprocess.Popen(argv, start_new_session=True)
         except (OSError, ValueError) as exc:
