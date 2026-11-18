@@ -12,26 +12,26 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 CSS = b"""
-window.titan { background-color: #101827; color: #e7eef8; }
+window.titan { background-color: #070b18; color: #e7eef8; }
 .titan label { color: #e7eef8; }
-.titan .sidebar { background-color: #0b1220; padding: 24px 18px; }
-.titan .brand { font-size: 23px; font-weight: 700; letter-spacing: 2px; }
+.titan .sidebar { background-image: linear-gradient(140deg, #0c1230, #090b1c, #140c26); padding: 24px 18px; }
+.titan .brand { font-size: 23px; font-weight: 700; letter-spacing: 3px; }
 .titan .eyebrow { color: #80ddd6; font-size: 11px; font-weight: 700; }
 .titan .hero { font-size: 32px; font-weight: 700; }
 .titan .muted { color: #a4b4c9; font-size: 12px; }
 .titan .section { font-size: 17px; font-weight: 700; }
-.titan .card { background-image: none; background-color: #19263a;
- border: 1px solid #2b3c54; border-radius: 12px; padding: 17px;
+.titan .card { background-image: none; background-color: #151f39;
+ border: 1px solid #364065; border-radius: 12px; padding: 17px;
  box-shadow: none; }
-.titan .card:hover { background-color: #253b53; border-color: #5c979d; }
-.titan .card:focus { outline: 2px solid #80ddd6; outline-offset: -3px; }
+.titan .card:hover { background-color: #27304e; border-color: #9889ee; }
+.titan .card:focus { outline: 2px solid #8ee5f2; outline-offset: -3px; }
 .titan .card-title { font-size: 14px; font-weight: 700; }
-.titan .notice { background-color: #182d3a; border-radius: 10px; padding: 16px; }
+.titan .notice { background-color: #18213c; border-radius: 10px; padding: 16px; }
 .titan .nav { background-image: none; background-color: transparent;
  border: none; box-shadow: none; padding: 10px 12px; border-radius: 8px; }
-.titan .nav:checked { background-color: #243c50; }
-.titan .nav:hover { background-color: #1c2c40; }
-.titan .facts { background-color: #172337; border-radius: 12px; padding: 18px; }
+.titan .nav:checked { background-color: #30274f; }
+.titan .nav:hover { background-color: #1d2743; }
+.titan .facts { background-color: #17213c; border-radius: 12px; padding: 18px; }
 """
 
 def text(value: str, style: str = "", wrap: bool = True) -> Gtk.Label:
