@@ -2,7 +2,7 @@
 
 ## The correct distinction
 
-The dramatic black-hole image shown in the ChatGPT conversation is **original generated artwork**, not the previously installed `nebula.svg` source wallpaper. On 18 November 2026, the owner downloaded it to `C:\\Users\\HP\\Downloads\\cinematic-blackhole.png`; the assistant verified the 3840×2160 PNG and imported it to `config/includes.chroot/usr/share/backgrounds/titanos/cinematic-blackhole.png` in the WSL project. **The existing ISO was built before the import** and does not contain this exact artwork. A fresh locally authorized ISO build is required.
+The dramatic black-hole image shown in the ChatGPT conversation is **original generated artwork**, not the previously installed `nebula.svg` source wallpaper. On 18 November 2026, the owner downloaded it to `C:\\Users\\HP\\Downloads\\cinematic-blackhole.png`; the assistant verified the 3840×2160 PNG and imported it to `config/includes.chroot/usr/share/backgrounds/titanos/cinematic-blackhole.png` in the WSL project. **A newer ISO was built after the import** and the assistant verified the exact artwork's SHA-256 inside the image; both the desktop and LightDM greeter were visibly tested in QEMU.
 
 The source branch now includes a lightweight GTK3 program, **Cosmic Canvas**, allowing a live-session user to choose images without privileges, and to import their own image from a file already accessible inside the Linux desktop. It stores user imports under `~/.local/share/titanos/wallpapers` and changes only per-user Xfce wallpaper settings. Those settings are ephemeral in a non-persistent live ISO.
 
@@ -26,13 +26,13 @@ Preserve these creator credits in any redistributed release and do not suggest N
 
 ## Initial desktop and login screen
 
-The next source build now defaults to the **original 3840×2160 `cinematic-blackhole.png`** on the Xfce desktop, with `nasa-binary-cosmos.png` as the desktop fallback if the original file is absent. The LightDM login greeter is also configured to display the same original artwork. The previously built ISO still carries the NASA wallpaper because its build predates the import.
+The **current built 0.4 Alpha ISO** uses the original 3840×2160 `cinematic-blackhole.png` on the Xfce desktop and LightDM greeter. The assistant verified a matching image SHA-256 from its SquashFS, a successful BIOS/KVM first graphical boot, and an actual switch to the LightDM greeter showing this wallpaper. The desktop has `nasa-binary-cosmos.png` as source fallback if the original file is missing in a future build.
 
 This design uses **static images**. There is no constantly running video wallpaper, animation engine or network telemetry.
 
-## Import the generated, more dramatic black-hole wallpaper
+## Importing or updating the original wallpaper
 
-When the project owner returns to the laptop:
+The project's original cinematic PNG **has already been imported and packaged**. To replace it in a future release:
 
 1. Download the original black-hole PNG from the current ChatGPT response to Windows.
 2. Find that file's exact path from the Debian WSL terminal (Windows drives mount below `/mnt/c/` on a typical WSL setup).
@@ -47,9 +47,11 @@ The original generated image is not sourced from NASA, and must not be described
 - [x] Three NASA wallpaper files downloaded and verified as 1920×1080 PNGs.
 - [x] Cosmic Canvas source and desktop launcher staged.
 - [x] Updated desktop-default logic and guide.
-- [ ] GitHub Python and desktop asset checks pass for these changes.
-- [ ] GTK app, image previews, file import and wallpaper application tested in the next booted ISO.
+- [x] GitHub Python, XML/desktop asset, GTK3 CSS parsing and installer-guard checks passed in PR #3.
+- [x] Temporarily corrected Cosmic Canvas launched in the 0.4 VM; previews rendered, selecting Cosmic Binary changed the wallpaper, restoring Cinematic Singularity worked, and the image-import file picker opened. **The running ISO still has the bad CSS and needs a rebuilt copy of the correction.**
 - [x] Original generated artwork downloaded and imported into the WSL project; image SHA-256 `d56ee8294a70923b196397ead02085f56b8f250e17439029a7aac40dde92cda9`, 3840×2160.
-- [ ] A **new** ISO built after the image import and verified for graphical desktop and login-greeter artwork.
-- [ ] Verify wallpaper appearance at common screen aspect ratios and login greeter.
+- [x] ISO rebuilt after the image import, image hash inside SquashFS matched, and desktop/login greeter artwork visually verified in BIOS/KVM.
+- [x] Verified default desktop and login greeter at QEMU 1280×800.
+- [ ] Additional screen ratios (1366×768, 1920×1080, multi-monitor) need future testing.
 - [ ] Assess memory footprint and keyboard access for low-spec machines.
+- [ ] **Package CSS crash fix and additional original icons in a new ISO**, then verify Cosmic Canvas launch directly from Orbit Hub without temporary runtime patching.
