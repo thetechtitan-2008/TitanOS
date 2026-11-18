@@ -27,6 +27,15 @@ TitanOS is based on Debian/Linux rather than a kernel or desktop environment imp
 - [Third-party attributions and release licensing](docs/ATTRIBUTION.md)
 - Source backed up on [private GitHub](https://github.com/thetechtitan-2008/TitanOS). Large ISOs, build caches and QEMU disk images live on the developer PC only.
 
+## Read-only ISO preflight
+
+```bash
+cd ~/my-os
+bash scripts/release-check.sh
+```
+
+This verifies the current ISO checksum, El Torito BIOS and UEFI boot entries, and required package manifest records without writing, mounting or modifying any disk. It does **not** prove successful installation or physical driver compatibility.
+
 ## Safe live preview
 
 ```bash
