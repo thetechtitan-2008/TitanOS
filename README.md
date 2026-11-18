@@ -6,7 +6,7 @@ TitanOS is based on Debian/Linux rather than a kernel or desktop environment imp
 
 ## Actual verified state (November 18, 2026)
 
-- Latest live ISO: `titanos-amd64.hybrid.iso`, approximately 1.6 GB; SHA256 `f70f62d0ec50af677a7af10b3ce6ced5ab8dddf15b77d7b84e513503e4734443`, verified. This is the boot-tested **0.4 Alpha** build.
+- Latest live ISO: `titanos-amd64.hybrid.iso`, approximately 1.6 GiB. Verified its matching SHA-256 checksum on November 18, 2026 after the original 4K wallpaper was imported; both BIOS and UEFI boot catalog entries are present. The ISO is not stored in GitHub. The displayed version marker is **0.4 Alpha (development)**.
 - **BIOS + KVM:** graphical desktop, native GTK welcome app, black-hole/nebula wallpaper, custom Cosmos icon theme, top panel and centered dock verified.
 - **UEFI + KVM:** graphical desktop and welcome app successfully reached with **1 and 2 vCPUs** at 2 GiB guest RAM. Older tests showed a boot-time kernel memory-permission warning; kernel 6.12.117 has matching upstream Debian bug reports. This is not proof that UEFI installation or boot is stable on actual hardware.
 - Guest network manager and DNS resolved successfully; GTK Network Connections launched.
@@ -29,9 +29,13 @@ TitanOS is based on Debian/Linux rather than a kernel or desktop environment imp
 - [Third-party attributions and release licensing](docs/ATTRIBUTION.md)
 - Source backed up on [private GitHub](https://github.com/thetechtitan-2008/TitanOS). Large ISOs, build caches and QEMU disk images live on the developer PC only.
 
-## Next source milestone — not yet included in the ISO
+## Stage 1 — cinematic desktop verified; final CSS/icon patch pending packaging
 
-The isolated development branch `feature/cinematic-wallpapers-and-installer-guard` adds Cosmic Canvas (an offline high-resolution space wallpaper gallery with image import), real NASA simulation alternatives, clearer live authentication documentation, and Installer Lab (a read-only QEMU/virtio disk safety gate). **None of those new features is in the 0.4 ISO until a future, locally authorized build.** The original generated 3840×2160 black-hole PNG has now been imported into the source at `config/includes.chroot/usr/share/backgrounds/titanos/cinematic-blackhole.png`. The existing ISO predates that import; it needs another locally authorized rebuild for the image to appear by default.
+The current 0.4 Alpha ISO **already contains** the exact generated 3840×2160 black-hole PNG, the LightDM greeter pointing to the same image, the Cosmic Canvas app, and NASA visualization alternatives. The assistant independently verified the wallpaper hash inside the live image and visually confirmed both the desktop and login screen in BIOS/KVM QEMU.
+
+**Found and reproduced:** Cosmic Canvas originally failed to launch because GTK3 rejects `font-weight: 750` in its CSS. The development branch fixes this, adds a defensive GTK-style fallback, seven additional original icons, and headless GTK CSS regression tests. A temporarily corrected gallery was tested in the running VM: previews rendered, Cosmic Binary wallpaper selection applied, Cinematic Singularity restored the original image, and the file import chooser opened.
+
+**The corrected gallery and new icons still need one locally authorized rebuild**. Until then, the current ISO includes the broken gallery stylesheet even though its 4K wallpaper works. The experimental Installer Lab is present but not yet validated through an actual install; that belongs to Stage 2.
 
 The live-session account is `titan` and Debian live-config's default credential is `live`; the installed user needs a new, user-chosen credential. Do not confuse the live password with your Windows or WSL developer password.
 
