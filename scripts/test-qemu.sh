@@ -6,7 +6,19 @@ cd "$ROOT"
 ISO="${1:-$ROOT/titanos-amd64.hybrid.iso}"
 [[ -f "$ISO" ]] || { echo "ISO not found: $ISO" >&2; exit 1; }
 command -v qemu-system-x86_64 >/dev/null
-RAM="${TITANOS_VM_RAM_MB:-1536}"
+# Choose guest RAM conservatively from currently available WSL memory.
+# The 1.5-GiB guest was already memory-constrained with the desktop open.
+# Allow an explicit TITANOS_VM_RAM_MB override for reproducible benchmarks.
+if [[ -n "${TITANOS_VM_RAM_MB:-}" ]]; then
+  RAM="$TITANOS_VM_RAM_MB"
+else
+  available_kb="$(awk '/^MemAvailable:/ {print $2; exit}' /proc/meminfo)"
+  if [[ "$available_kb" =~ ^[0-9]+$ ]] && (( available_kb >= 3145728 )); then
+    RAM=2048
+  else
+    RAM=1536
+  fi
+fi
 CPUS="${TITANOS_VM_CPUS:-2}"
 [[ "$RAM" =~ ^[0-9]+$ && "$CPUS" =~ ^[0-9]+$ ]] || exit 1
 (( RAM >= 1024 && CPUS >= 1 )) || exit 1

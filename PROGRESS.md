@@ -12,6 +12,16 @@
 - IMPORTANT: the Linux builder requires privileged root operations and remote policy blocks elevation. Do not bypass. User must run any approved `sudo bash scripts/rebuild.sh` in their own Debian terminal. Do not rebuild if an existing QEMU VM/build remains active.
 - UEFI + KVM kernel fault and unverified Calamares installation remain independent release blockers; never attach a real/Windows disk.
 
+### Runtime checks on the existing Alpha 0.3 ISO (not Cosmos build)
+- Booted existing ISO in BIOS + KVM with a **24 GiB sparse project-local QCOW2 test disk** and no physical/host disks attached. QEMU reached the TitanOS live desktop and welcome hub.
+- Inside the guest terminal, `command -v calamares` resolved to `/usr/bin/calamares` (installer **present**, not yet installed to disk). The Debian launcher `calamares-install-debian` uses `sudo` / `pkexec`; remote security policy prevents automated privilege escalation. Do not circumvent.
+- `nmcli device status` reports `ens3` as **connected** (virtual Ethernet). `getent hosts debian.org` returned DNS addresses, so guest name resolution works.
+- Guest `free -h` at 1536 MB VM RAM showed ~1.1 GiB used and only ~333 MiB available, with no swap. This explains memory pressure and may make Firefox/UI sluggish; a fair app performance benchmark is still outstanding.
+- Screenshot evidence: `docs/evidence/alpha03-network-dns-memory-installer.png`.
+- Updated QEMU test launcher: when available WSL RAM is >=3 GiB, defaults to 2048 MB instead of 1536 MB; explicit `TITANOS_VM_RAM_MB` still overrides. Does not change WSL allocation or Windows settings.
+- **Retested successfully** in BIOS + KVM without a guest disk using the new 2048 MB default; reached the same live desktop. `free -h` showed ~1.1 GiB used and **846 MiB available**, compared with **333 MiB available** at 1536 MB. This is ~513 MiB extra memory headroom, NOT a measured boot or FPS speedup. Evidence: `docs/evidence/alpha03-kvm-2gb-memory.png`. Stopped VM with QMP after screenshot.
+- No Calamares installation performed, no physical drive modified. New Wi-Fi/Bluetooth support is not testable in the QEMU Ethernet-only environment.
+
 ### Immediate remaining steps
 1. Finish review branch validation and push package-verifier/hardware documentation updates to the private GitHub draft PR #1.
 2. Ensure GitHub CI passes. Keep existing `main` and ISO intact until graphical runtime testing of updated source, using `review/cosmic` branch.
