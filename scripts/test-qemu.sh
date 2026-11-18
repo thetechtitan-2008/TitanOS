@@ -40,6 +40,18 @@ ARGS=(-name "TitanOS Live Test" -m "$RAM" -smp "$CPUS" -cdrom "$ISO"
   -qmp "unix:$ROOT/.vm-state/qmp.sock,server=on,wait=off")
 if [[ "$MODE" == kvm ]]; then ARGS+=(-accel kvm -cpu host)
 else ARGS+=(-accel tcg,thread=multi); fi
+
+# Optionally emulate a modern HD Audio controller to validate guest detection.
+# The 'none' backend deliberately does not access laptop microphone/speakers.
+case "${TITANOS_VM_AUDIO:-0}" in
+  0) ;;
+  1)
+    ARGS+=(-audiodev none,id=titan-audio -device ich9-intel-hda
+      -device hda-duplex,audiodev=titan-audio)
+    echo "Virtual HD Audio device attached (silent host backend; hardware detection test only)."
+    ;;
+  *) echo "TITANOS_VM_AUDIO must be 0 or 1" >&2; exit 1 ;;
+esac
 if [[ "${TITANOS_VM_FIRMWARE:-bios}" == uefi ]]; then
   CODE=/usr/share/OVMF/OVMF_CODE_4M.fd
   VARS=/usr/share/OVMF/OVMF_VARS_4M.fd

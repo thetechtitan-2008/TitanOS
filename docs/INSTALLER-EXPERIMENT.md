@@ -1,33 +1,40 @@
-# TitanOS experimental installer integration
+# TitanOS Calamares installer: experimental only
 
-## What has been added
-Debian 13 provides the native Calamares graphical installer and the Debian-maintained `calamares-settings-debian` integration. Their packages are listed in `config/package-lists/titan-installer.list.chroot` for the **next** Alpha build.
+## Included in the current Cosmos ISO
 
-This adds an **experimental installer candidate**; it does NOT prove that installation, bootloader configuration or installed-system boot is functional. The existing ISO was built before these files changed.
+The verified November 18, 2026 ISO package manifest includes `calamares` and `calamares-settings-debian`. Inside the live guest, `command -v calamares` resolved to `/usr/bin/calamares`, and the Debian `Install Debian` launcher exists.
 
-Debian's settings initially use Debian branding. Do not relabel it as fully independent or production ready until the installation flow and credits are reviewed.
+**No installation to a disk has been performed or verified.** Calamares' Debian launcher calls `pkexec` and `sudo`; those privileged actions require direct, separate user authorization. Do not work around Desktop Commander privilege restrictions. Debian branding and installation credits also need review.
 
-## How to test safely
-**Do not run installer tests on a physical drive.** First build a new ISO using the documented privileged build process. Then use this exact command:
+## Safe test
+
+1. Stop other QEMU VMs. Use the project's VM launcher in **BIOS mode** first (UEFI install as a separate release test):
 
 ```bash
 cd ~/my-os
-TITANOS_VM_ACCEL=kvm TITANOS_VM_INSTALL_TEST=1 bash scripts/test-qemu.sh
+TITANOS_VM_INSTALL_TEST=1 TITANOS_VM_RAM_MB=2048 TITANOS_VM_ACCEL=kvm bash scripts/test-qemu.sh
 ```
 
-The test launcher creates or reuses ONLY `~/my-os/.vm-state/titanos-install-test.qcow2`, a sparse 24-GB virtual disk. Never pass a Windows disk, real `/dev/sdX` device, existing data drive, or host folder to QEMU.
+2. The ONLY attached guest disk is `~/my-os/.vm-state/titanos-install-test.qcow2`, a sparse 24-GiB virtual image. The host Windows NVMe disk and roommate's USB SSD are NEVER attached.
+3. The user personally launches `Install Debian` inside the VM and authorizes the required privileged operations locally. The installer target MUST be the 24-GiB **VirtIO** disk only, and partitioning needs to be reviewed before committing.
+4. Record whether locale, user setup, partitioning, copy phase, bootloader and completion succeed.
+5. After shutdown, boot the virtual disk **without the ISO**:
 
-Install TitanOS onto the **empty disposable virtual disk only**. Verify you can shut down the VM, reboot without the ISO (a separate safe VM command to be created after installer success), log in, and run apps.
+```bash
+bash scripts/test-installed-qemu.sh
+```
 
-## Acceptance criteria
-- [ ] Calamares launches from the live desktop
-- [ ] Target selection lists ONLY the isolated virtual disk
-- [ ] Locale, user account and partitioning operations complete
-- [ ] The installer reports success and logs no fatal errors
-- [ ] Installed system boots from the virtual disk independently of the ISO
-- [ ] Graphical desktop, user login, networking and package updates work
-- [ ] Shutdown/reboot and second boot work
-- [ ] UEFI install and encrypted install are evaluated separately
-- [ ] Branding and licensing notices reviewed
+6. Confirm independent boot, account login, UI, networking, updates and reboot. UEFI installation needs an independent controlled procedure and proper OVMF var persistence; don't infer success from BIOS alone.
 
-The installer is experimental and must not be advertised as tested until all required checks pass.
+## Acceptance checklist
+
+- [ ] Calamares launches and can obtain permission through normal user consent
+- [ ] Installer sees only the approved 24-GiB disposable VirtIO QCOW2 disk
+- [ ] Installation completes without fatal errors
+- [ ] Installed system boots without the ISO
+- [ ] Installed system login, UI and internet work
+- [ ] Reboot and second boot work
+- [ ] UEFI bootloader/EFI partition testing complete separately
+- [ ] Licensing/attribution and branded installer reviewed
+
+Never boot/install from a physical SSD during these virtual tests.

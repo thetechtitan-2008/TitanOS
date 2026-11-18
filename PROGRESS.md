@@ -1,5 +1,26 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## LATEST — 18 November 2026: external-SSD safety and UEFI investigation
+
+- User's roommate has an **external SSD**, but read-only Windows `Get-Disk` returned only the internal 512-GB SK hynix NVMe. External SSD is **not connected**. No disk was mounted, formatted, flashed, partitioned or written. A cautious procedure is documented in `docs/EXTERNAL-SSD-SAFETY.md`. Ownership, contents and backups must be confirmed before using the device.
+- Safely stopped the previous BIOS test VM via QMP. Brief WSL service timeout occurred, then recovered without rebooting Windows or changing system settings.
+- **New UEFI milestone:** The verified Cosmos ISO booted to the graphical desktop and GTK welcome hub with **OVMF UEFI + KVM + 2048 MB** at both **1 vCPU** and **2 vCPUs**. Saved screenshots `docs/evidence/cosmos-uefi-kvm-1vcpu-desktop-20261118.png` and `cosmos-uefi-kvm-2vcpu-desktop-20261118.png`. Both VMs subsequently stopped using QMP; no guest drive was attached.
+- Earlier UEFI/KVM module call trace likely corresponds to **reported upstream Debian Linux 6.12.117 CPA W^X regression**: https://bugs.debian.org/1153990 and https://bugs.debian.org/1154054 . Matching `change_page_attr_set_clr` / `set_memory_rw` / `module_finalize` stack is public. Root cause specific to TitanOS not yet conclusively established; do NOT disable kernel memory protections.
+- **Updated status:** UEFI *live graphical boot* is verified, but **installed UEFI boot, repeated stability tests, physical UEFI boot and hardware support** remain unverified.
+- Added `scripts/test-installed-qemu.sh`, a restricted launcher that boots **only** the project-local disposable 24-GiB QCOW2 with **no ISO and no physical disk attached**; intended for validating a successfully completed Calamares install later. Installation itself remains untested and needs normal user authorization for privileged actions.
+- Revised README, installer and UEFI notes to remove superseded claims that firmware/Calamares were still source-only, or that UEFI graphical boot was blocked.
+- Added opt-in `TITANOS_VM_AUDIO=1` to the live QEMU launcher: emulates an Intel HDA duplex audio device with a deliberately silent backend (no access to physical speakers/mic). Confirmed QEMU accepted the setting and the live desktop booted, but a repeat WSL service timeout prevented guest ALSA device inspection. **Actual sound/audio remains unverified.**
+- Restored Debian WSL after timeouts by terminating only that distro; no VM was left running, Git/source files were intact. Confirmed shell syntax, Git whitespace and rebuild-flow regression tests passed. Don't assume that stopping WSL fixes the underlying intermittent service issue.
+- No user or agent action is permitted on the roommate's external SSD until its model, size, data state, backups and owner's consent are verified.
+
+### Remaining engineering priorities
+1. Authorized Calamares install to the **disposable QCOW2**, then independent installed-system boot and authentication tests.
+2. Follow Debian 6.12.117 W^X bug, investigate any remaining boot warnings and repeat UEFI KVM boots without assuming the warning is harmless.
+3. Test HTTPS browsing, audio, shortcuts, resolutions and usability; measure memory/latency at 2-GiB guest RAM.
+4. Test actual Realtek RTL8822CE Wi-Fi and Realtek Bluetooth 5 only after safe live-USB preparation with explicit device consent.
+5. Keep new custom design lightweight; improve system-version labeling, installer branding and software licensing review before public release.
+6. Commit and push source/docs/evidence checkpoint, maintain main worktree clean and preserve ISO archives.
+
 ## NEWEST: Cosmos ISO freshly built and tested — 18 November 2026
 
 This section overrides older assertions about what is included in the current ISO.

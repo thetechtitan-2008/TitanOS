@@ -1,55 +1,57 @@
-# TitanOS / OAS
+# TitanOS — Cosmos Edition (experimental alpha)
 
-**Status: experimental Debian 13 (Trixie) x86_64 live desktop distribution — not a release-ready operating system.**
+**A Debian 13 (Trixie) x86_64 live distribution with an original cosmic Xfce desktop, custom icons and GTK Orbit Hub. Not ready for installation to a personal computer.**
 
-TitanOS uses Debian's kernel and package ecosystem, Xfce, a native GTK welcome hub, custom desktop branding, and a reproducible Debian live-build configuration.
+TitanOS is based on Debian/Linux rather than a kernel or desktop environment implemented from scratch.
 
-## Current validated milestone
+## Actual verified state (November 18, 2026)
 
-- The existing Alpha 0.3 ISO has a verified SHA-256 checksum and reaches a graphical Xfce desktop under BIOS + KVM in QEMU.
-- The original TitanOS live application and file-manager launcher have been exercised in the VM.
-- An XRandR-based wallpaper correction was observed working when applied manually in the guest. The **automatic version remains source-only** and requires a fresh build and boot test.
-- The existing ISO reaches a Titan-branded graphical screen with UEFI + **TCG** emulation, but a complete desktop was **not yet established**.
-- UEFI + KVM triggers a kernel trace during module loading. It remains a blocker.
+- Latest live ISO: `titanos-amd64.hybrid.iso`, approximately 1.6 GB; SHA256 `2c4f4ddfa4bd1e40b090aef1f1e39b24a362485a281b921666ed249aaacd4733`, verified.
+- **BIOS + KVM:** graphical desktop, native GTK welcome app, black-hole/nebula wallpaper, custom Cosmos icon theme, top panel and centered dock verified.
+- **UEFI + KVM:** graphical desktop and welcome app successfully reached with **1 and 2 vCPUs** at 2 GiB guest RAM. Older tests showed a boot-time kernel memory-permission warning; kernel 6.12.117 has matching upstream Debian bug reports. This is not proof that UEFI installation or boot is stable on actual hardware.
+- Guest network manager and DNS resolved successfully; GTK Network Connections launched.
+- Bluetooth and XFCE Task Manager apps launched, but **Bluetooth device and physical Wi-Fi functionality were not tested** because the default QEMU VM provides only virtual Ethernet.
+- Read-only TitanOS Diagnostics launched; systemd startup baseline measured ~16.2 seconds in BIOS+KVM in one run.
+- Calamares **packages and launcher are present in the current ISO**. Installing to and booting from a disposable QCOW2 disk remains unverified.
+- The default 1536 MB test VM is memory-constrained when multiple apps launch; test with 2048 MB when WSL host memory permits.
 
-## New work not present in the existing ISO
+## Project and evidence
+- Full current checkpoint: [PROGRESS.md](PROGRESS.md)
+- [Cosmic design system](docs/COSMIC-DESIGN.md)
+- [Connectivity and performance](docs/CONNECTIVITY-AND-PERFORMANCE.md)
+- [UEFI/boot warning investigation](docs/UEFI-DIAGNOSIS.md)
+- [Experimental installer](docs/INSTALLER-EXPERIMENT.md)
+- [External SSD safety](docs/EXTERNAL-SSD-SAFETY.md)
+- Source backed up on [private GitHub](https://github.com/thetechtitan-2008/TitanOS). Large ISOs, build caches and QEMU disk images live on the developer PC only.
 
-- Experimental Calamares installer packages (`calamares`, `calamares-settings-debian`) added to the next build's package lists.
-- A safe QEMU installer-test option using a **project-local, disposable QCOW2 disk**, never the actual Windows drives.
-- Package availability, shell syntax and build regression tests passed.
-- Full installer functionality, reboot from disk, EFI install and USB boot have **not been verified**.
+## Safe live preview
 
-## Backup and checkpoints
+```bash
+cd ~/my-os
+TITANOS_VM_ACCEL=kvm TITANOS_VM_RAM_MB=2048 bash scripts/test-qemu.sh
+```
 
-- Read **[PROGRESS.md](PROGRESS.md)** first. It supersedes older docs.
-- The source Git repository is backed up to a private GitHub repo: https://github.com/thetechtitan-2008/TitanOS .
-- The ISO, build caches and old release archives live only on the development computer (under Debian WSL on D:) and are ignored by Git.
-- Preserve the previous ISO and archive files as long as the next build isn't verified.
+This attaches the ISO read-only and **no guest hard drive**. To see UEFI mode:
 
-## Build the next ISO
+```bash
+TITANOS_VM_FIRMWARE=uefi TITANOS_VM_ACCEL=kvm TITANOS_VM_RAM_MB=2048 bash scripts/test-qemu.sh
+```
 
-In the VS Code **Debian WSL** terminal (privileged build requires the user to approve locally):
+## Future installation test — virtual disk only
+
+```bash
+TITANOS_VM_INSTALL_TEST=1 TITANOS_VM_ACCEL=kvm TITANOS_VM_RAM_MB=2048 bash scripts/test-qemu.sh
+```
+
+Only `~/my-os/.vm-state/titanos-install-test.qcow2` is added as a guest hard drive. **Installer actions need local user authorization**; do not attempt root elevation through the remote agent. After a successful installer test, use `bash scripts/test-installed-qemu.sh` to boot exclusively from this QCOW2 (without attaching an ISO or physical disk).
+
+## Building a revised ISO
+
+Only after a source change and when no QEMU VM/build is running, the laptop user may authorize privileged operations in their own Debian WSL terminal:
 
 ```bash
 cd ~/my-os
 sudo bash scripts/rebuild.sh
 ```
 
-The rebuild script verifies the archive, cleans generated stages, reconfigures, then builds the next ISO. Do not run it twice while a build is active.
-
-## Test without touching physical storage
-
-```bash
-cd ~/my-os
-TITANOS_VM_ACCEL=kvm bash scripts/test-qemu.sh
-```
-
-For experimental installer testing *after rebuilding*:
-
-```bash
-TITANOS_VM_ACCEL=kvm TITANOS_VM_INSTALL_TEST=1 bash scripts/test-qemu.sh
-```
-
-The installer test uses **only** `~/my-os/.vm-state/titanos-install-test.qcow2` as a guest hard drive. **Never install onto a physical drive** before all release gates pass.
-
-Read [installer notes](docs/INSTALLER-EXPERIMENT.md), [verification notes](docs/VERIFICATION.md), [roadmap](docs/ROADMAP.md), and [build guide](docs/BUILD.md).
+Preserve the last tested ISO and archives. **Do not flash or install to the roommate's external SSD until its contents are backed up, device identity is verified, and explicit separate permission is provided.**
