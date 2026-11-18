@@ -1,9 +1,9 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=Welcome to TitanOS
-GenericName=TitanOS Welcome
-Comment=Explore TitanOS and launch essential applications
+Name=TitanOS Orbit Hub
+GenericName=TitanOS Welcome and Control Center
+Comment=Explore and customize your cosmic desktop
 Exec=/usr/bin/python3 /usr/local/share/titanos/welcome.py
 Icon=titanos
 Terminal=false

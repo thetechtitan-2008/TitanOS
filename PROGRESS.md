@@ -1,5 +1,81 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## NEWEST: Cosmos ISO freshly built and tested — 18 November 2026
+
+This section overrides older assertions about what is included in the current ISO.
+
+- User completed privileged ISO rebuild in VS Code Debian WSL. **New ISO** `~/my-os/titanos-amd64.hybrid.iso`, approximately 1.6 GB, Debian live-build timestamp 2026-11-18 06:53 UTC.
+- Independently checked checksum: `2c4f4ddfa4bd1e40b090aef1f1e39b24a362485a281b921666ed249aaacd4733`; `sha256sum -c` returned **OK**.
+- Package manifest includes **calamares**, **calamares-settings-debian**, **blueman**, **firmware-realtek**, and **xfce4-taskmanager**. Package presence is not proof of functional installation or physical Wi-Fi/Bluetooth support.
+- Booted the NEW ISO with BIOS + QEMU/KVM, 1536 MB guest RAM, two vCPUs, **no guest hard drive**. QMP confirmed KVM acceleration enabled. A kernel module-related trace appeared transiently during boot, but guest reached a functional graphical desktop. Kernel trace remains an unresolved stability issue.
+- Confirmed visual **Titan-Cosmos** theme and branded black-hole/nebula wallpaper on first boot; no runtime manual wallpaper correction needed. Original icons visible for TitanOS, files, browser, terminal and other applications.
+- Confirmed native Orbit Hub / welcome app reads **WELCOME ABOARD: Your universe. Your rules.**, `Make it yours` page displays Wi-Fi, Bluetooth, Performance and settings tiles.
+- Clicked Wi-Fi & Internet: GNOME Network Connections GUI launched and showed Ethernet connection. QEMU only exposes **emulated Ethernet**, not Windows laptop's physical Wi-Fi.
+- Clicked Bluetooth: Blueman manager launched, later reported `Connection to BlueZ failed` / no Bluetooth adapter detected or service unavailable. Expected possible limitation in this VM; **not evidence of actual hardware pairing**.
+- Clicked Performance: XFCE Task Manager launched, observed about **93% memory** (1.3 GiB / 1.4 GiB) with multiple app windows/processes open in the 1536 MB guest. Performance remains memory-constrained; no FPS/interactive latency benchmarks claimed.
+- Launched TitanOS Diagnostics via searchable application menu. Script ran and reported systemd startup `3.850s kernel + 12.310s userspace = 16.161s` for this VM, slow services including `ldconfig` and `live-config`, connected `ens3` Ethernet, and no exposed Bluetooth adapter. This is a specific BIOS/KVM boot baseline, **not native-hardware boot time**.
+- Evidence saved: `docs/evidence/cosmos-first-bios-boot-20261118.png`, `cosmos-hub-performance-memory-20261118.png`, `cosmos-diagnostics-boot-network-20261118.png`.
+- All tests used a live ISO with **no guest hard drive attached**, no physical drive or Windows partition was accessed.
+
+### Remaining critical work
+1. Improve VM memory headroom: if host resources permit, test explicitly with `TITANOS_VM_RAM_MB=2048` (previous Alpha 0.3 at 2 GB showed ~846 MiB guest memory available with welcome app + terminal). Avoid increasing memory blindly on 3.7 GiB WSL allocation.
+2. Verify Firefox HTTPS networking (DNS/virtual Ethernet previously verified). Check audio, shortcuts and multiple resolutions.
+3. **Calamares** is included but installation onto the approved isolated 24 GB QCOW2 remains untested; installer needs privileged actions and must not be automated through remote escalation workarounds.
+4. **UEFI + KVM kernel fault** remains unresolved, and the boot-time module trace should be investigated rather than dismissed.
+5. Real **Realtek RTL8822CE Wi-Fi and Realtek Bluetooth 5** require a separate safe physical live-hardware test. QEMU e1000 cannot show them.
+6. Future releases should update release/version label, provide original boot-menu branding and clarify LGPL/GPL/attribution as required; the new artwork does not constitute a rewritten kernel/window manager.
+7. Review PR #1 and merge once happy with results, preserving the previous ISO archives. Generated ISO is not tracked by Git; preserve it on D:.
+
+## CONNECTED SESSION — 18 November 2026 (latest; supersedes older instructions)
+
+- Reconnected Desktop Commander successfully to Windows laptop `DESKTOP-AJV725L`. Debian WSL2 project located at `/home/thetechtitan/my-os` backed by D:; no QEMU VM or build running at the start of this review; original ISO preserved.
+- Local Git `main` was clean at `d879d6a`. Fetched `origin/feature/cosmic-connectivity-performance` and created a separate local `review/cosmic` branch without changing `main`.
+- Validated package lists on actual host. Initial missing firmware packages were caused by WSL host APT indexing only Debian `main`, not `non-free-firmware`. Updated `scripts/verify-packages.sh` to verify missing firmware package names directly against Debian 13's official HTTPS `non-free-firmware` index without changing system APT sources.
+- Result: all desktop, Calamares, BlueZ/Blueman, wireless firmware, and XFCE Task Manager candidates verified. Shell syntax, `tests/rebuild-flow.sh` regression and whitespace checks PASSED.
+- Read-only Windows inspection found HP Laptop 15s-fq2xxx, Intel i5-1135G7 (4-core/8-thread), ~8 GB physical RAM; wireless is Realtek RTL8822CE 802.11ac PCIe, Bluetooth is Realtek Bluetooth 5. `firmware-realtek` is included in the branch. This does **not** establish Linux hardware compatibility until physical live testing.
+- WSL guest has approximately 3.7 GiB RAM allocated; previous software-emulated QEMU slowness cannot be used as native performance results.
+- Review branch contains cosmic singularity SVG wallpaper, Titan-Cosmos icons, upgraded GTK Orbit Hub, local performance diagnosis, Wi-Fi/Bluetooth utilities and source CI. New changes remain SOURCE ONLY until ISO rebuild.
+- IMPORTANT: the Linux builder requires privileged root operations and remote policy blocks elevation. Do not bypass. User must run any approved `sudo bash scripts/rebuild.sh` in their own Debian terminal. Do not rebuild if an existing QEMU VM/build remains active.
+- UEFI + KVM kernel fault and unverified Calamares installation remain independent release blockers; never attach a real/Windows disk.
+
+### Runtime checks on the existing Alpha 0.3 ISO (not Cosmos build)
+- Booted existing ISO in BIOS + KVM with a **24 GiB sparse project-local QCOW2 test disk** and no physical/host disks attached. QEMU reached the TitanOS live desktop and welcome hub.
+- Inside the guest terminal, `command -v calamares` resolved to `/usr/bin/calamares` (installer **present**, not yet installed to disk). The Debian launcher `calamares-install-debian` uses `sudo` / `pkexec`; remote security policy prevents automated privilege escalation. Do not circumvent.
+- `nmcli device status` reports `ens3` as **connected** (virtual Ethernet). `getent hosts debian.org` returned DNS addresses, so guest name resolution works.
+- Guest `free -h` at 1536 MB VM RAM showed ~1.1 GiB used and only ~333 MiB available, with no swap. This explains memory pressure and may make Firefox/UI sluggish; a fair app performance benchmark is still outstanding.
+- Screenshot evidence: `docs/evidence/alpha03-network-dns-memory-installer.png`.
+- Updated QEMU test launcher: when available WSL RAM is >=3 GiB, defaults to 2048 MB instead of 1536 MB; explicit `TITANOS_VM_RAM_MB` still overrides. Does not change WSL allocation or Windows settings.
+- **Retested successfully** in BIOS + KVM without a guest disk using the new 2048 MB default; reached the same live desktop. `free -h` showed ~1.1 GiB used and **846 MiB available**, compared with **333 MiB available** at 1536 MB. This is ~513 MiB extra memory headroom, NOT a measured boot or FPS speedup. Evidence: `docs/evidence/alpha03-kvm-2gb-memory.png`. Stopped VM with QMP after screenshot.
+- No Calamares installation performed, no physical drive modified. New Wi-Fi/Bluetooth support is not testable in the QEMU Ethernet-only environment.
+
+### Immediate remaining steps
+1. Finish review branch validation and push package-verifier/hardware documentation updates to the private GitHub draft PR #1.
+2. Ensure GitHub CI passes. Keep existing `main` and ISO intact until graphical runtime testing of updated source, using `review/cosmic` branch.
+3. User performs privileged rebuild locally after requested authorization; assistant checks output checksum and BIOS/KVM graphical boot.
+4. Validate cosmic icons, wallpapers, Orbit Hub, actual wired-network connectivity, app launches and performance diagnostic output; do NOT confuse the emulated e1000 device with physical Wi-Fi/Bluetooth.
+5. Test Calamares on the project-local disposable QCOW2 target and diagnose UEFI failures separately. Defer real hardware tests until after controlled VM results.
+
+## Source-only continuation — 18 November 2026 (Desktop Commander OFFLINE)
+
+**Latest status:** The authorized Windows laptop `DESKTOP-AJV725L` is currently offline to Desktop Commander. No changes were made to the laptop or previously built ISO in this continuation. The last local QEMU process and current Windows session cannot be checked remotely until connection is restored.
+
+- Created isolated GitHub draft PR #1 from `feature/cosmic-connectivity-performance` against `main`. The previous working `main` commit remains `d879d6a`.
+- Added a lightweight black-hole/nebula wallpaper and Titan-Cosmos icon theme, with Papirus fallback. Polished the GTK Orbit Hub styling and added real Bluetooth, Wi-Fi/network and task-manager launchers.
+- Added a Debian 13 hardware package list with BlueZ/Blueman and widely used Wi-Fi firmware families. `non-free-firmware` was already enabled in live-build configuration.
+- Added XFCE Task Manager and a read-only local performance/network diagnostic accessible from the applications menu.
+- Added `tests/validate-assets.py` and GitHub Actions checks; GitHub source checks reported **success** for the feature branch. Firmware package candidates still need verification on the actual Debian WSL host.
+- No new ISO was built, no guest hardware/Wi-Fi was exercised, and no speed improvements were measured. The current ISO cannot display these source changes until a new build.
+- `docs/OFFLINE-CONTINUATION.md`, `docs/CONNECTIVITY-AND-PERFORMANCE.md` and `docs/COSMIC-DESIGN.md` contain the continuation instructions, feature scope and acceptance criteria.
+
+### Exact safe resume steps
+1. Reconnect Desktop Commander or open the laptop VS Code Debian WSL session. Inspect `git status`, running VMs and the current commit **before changing anything**.
+2. Review and merge draft PR #1 only after CI/review are satisfactory. Preserve the last tested ISO.
+3. On a clean local main branch: `git pull --ff-only` and `bash scripts/verify-packages.sh`. Resolve package candidates if missing.
+4. Only after all running VMs stop, the USER performs the privileged build: `sudo bash scripts/rebuild.sh` (do not bypass the remote elevation policy).
+5. Verify checksum, BIOS KVM boot, wallpaper/icon fallback, Orbit Hub launchers, guest networking, performance diagnostics; then hardware Wi-Fi/Bluetooth on supported adapters.
+6. Keep UEFI KVM fault and untested installer as independent release blockers. No physical disk operations without a separate safety review.
+
+
 ## LATEST LIVE REVIEW — 18 November 2026 (supersedes all older next-step notes)
 
 - Remote connected to DESKTOP-AJV725L; current Git branch main was clean and tracking private GitHub.

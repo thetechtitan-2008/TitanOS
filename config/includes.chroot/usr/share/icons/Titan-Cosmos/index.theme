@@ -1,0 +1,27 @@
+[Icon Theme]
+Name=TitanOS Cosmos
+Comment=Original interstellar icon family for TitanOS with Papirus fallback
+Inherits=Papirus-Dark,hicolor
+Directories=scalable/apps,scalable/places,scalable/status
+Example=titanos
+
+[scalable/apps]
+Size=48
+Context=Applications
+Type=Scalable
+MinSize=16
+MaxSize=256
+
+[scalable/places]
+Size=48
+Context=Places
+Type=Scalable
+MinSize=16
+MaxSize=256
+
+[scalable/status]
+Size=48
+Context=Status
+Type=Scalable
+MinSize=16
+MaxSize=256
