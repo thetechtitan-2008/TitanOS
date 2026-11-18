@@ -4,7 +4,7 @@ Type=Application
 Name=TitanOS Diagnostics
 GenericName=Performance and hardware information
 Comment=Read-only CPU, RAM, boot and networking report
-Exec=xfce4-terminal --hold --command=/usr/local/share/titanos/diagnose-system.sh
+Exec=xfce4-terminal --hold --execute /bin/sh /usr/local/share/titanos/diagnose-system.sh
 Icon=titanos-diagnostics
 Terminal=false
 Categories=System;Utility;
