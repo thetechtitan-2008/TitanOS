@@ -112,6 +112,31 @@ class Welcome(Gtk.Window):
         self._selecting = False
 
     def launch(self, argv: list[str]) -> None:
+        if argv and argv[0] == "nm-connection-editor" and shutil.which("nmcli"):
+            try:
+                devices = subprocess.run(
+                    ["nmcli", "-t", "-f", "TYPE", "device", "status"],
+                    capture_output=True, text=True, timeout=3, check=False
+                )
+                if devices.returncode == 0 and not any(
+                    item.strip() == "wifi" for item in devices.stdout.splitlines()
+                ):
+                    dialog = Gtk.MessageDialog(
+                        transient_for=self, modal=True,
+                        message_type=Gtk.MessageType.INFO,
+                        buttons=Gtk.ButtonsType.CLOSE,
+                        text="No Wi-Fi adapter found in this session"
+                    )
+                    dialog.format_secondary_text(
+                        "Network settings will still open. QEMU usually exposes "
+                        "a virtual wired adapter instead of your laptop's Wi-Fi. "
+                        "On real hardware, check the wireless switch, chipset "
+                        "driver and firmware before expecting nearby networks."
+                    )
+                    dialog.run()
+                    dialog.destroy()
+            except (OSError, subprocess.TimeoutExpired, ValueError):
+                pass
         # The normal QEMU guest exposes no physical Bluetooth controller.
         # Explain that limitation in TitanOS rather than letting Blueman
         # display an alarming generic BlueZ error.

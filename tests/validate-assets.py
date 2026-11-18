@@ -12,7 +12,23 @@ ICONS = FILES / "usr/share/icons/Titan-Cosmos"
 
 for path in sorted(FILES.rglob("*.svg")):
     ET.parse(path)
-print("PASS: SVG artwork is well-formed XML")
+boot_splash = ROOT / "config/bootloaders/splash.svg"
+ET.parse(boot_splash)
+assert "TITAN OS" in boot_splash.read_text(encoding="utf-8")
+print("PASS: desktop and bootloader SVG artwork is well-formed XML")
+
+# The binary stage copies these overrides over Debian live-build templates.
+# Validate the placeholder names rather than hardcoding kernel/initrd filenames.
+boot = ROOT / "config/bootloaders"
+bios_menu = (boot / "syslinux_common/menu.cfg").read_text(encoding="utf-8")
+bios_live = (boot / "syslinux_common/live.cfg.in").read_text(encoding="utf-8")
+efi_theme = (boot / "grub-pc/live-theme/theme.txt").read_text(encoding="utf-8")
+assert "TitanOS" in bios_menu and "include live.cfg" in bios_menu
+assert "include stdmenu.cfg" in bios_menu
+assert all(token in bios_live for token in ("@FLAVOUR@", "@LINUX@", "@INITRD@", "@APPEND_LIVE@", "@APPEND_LIVE_FAILSAFE@"))
+assert "TitanOS" in efi_theme and "desktop-image:" in efi_theme
+assert (boot / "grub-pc/theme.cfg").is_file()
+print("PASS: BIOS and EFI bootloader branding templates preserve boot options")
 
 theme_path = ICONS / "index.theme"
 theme = configparser.ConfigParser(interpolation=None)

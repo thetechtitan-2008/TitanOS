@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+ <defs>
+  <linearGradient id="v" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0" stop-color="#03050d"/><stop offset=".56" stop-color="#0d1027"/><stop offset="1" stop-color="#130b22"/>
+  </linearGradient>
+  <radialGradient id="a"><stop offset=".29" stop-color="#090b21" stop-opacity="0"/><stop offset=".55" stop-color="#635acb" stop-opacity=".28"/><stop offset="1" stop-color="#282157" stop-opacity="0"/></radialGradient>
+  <linearGradient id="r" x1="0" y1="1" x2="1" y2="0">
+   <stop offset="0" stop-color="#33cbe1"/><stop offset=".48" stop-color="#8d79ee"/><stop offset=".78" stop-color="#f3b678"/><stop offset="1" stop-color="#c595fb"/>
+  </linearGradient>
+ </defs>
+ <rect width="800" height="600" fill="url(#v)"/>
+ <g fill="#d8eaff">
+  <circle cx="35" cy="35" r="1.4" opacity=".6"/><circle cx="104" cy="215" r="1.1" opacity=".34"/>
+  <circle cx="160" cy="77" r=".9" opacity=".46"/><circle cx="218" cy="246" r="1.3" opacity=".43"/>
+  <circle cx="273" cy="117" r=".8"/><circle cx="335" cy="69" r="1.1" opacity=".63"/>
+  <circle cx="411" cy="245" r=".8"/><circle cx="475" cy="51" r=".9" opacity=".61"/>
+  <circle cx="584" cy="127" r="1.3" opacity=".41"/><circle cx="734" cy="85" r="1"/>
+  <circle cx="675" cy="237" r=".8"/><circle cx="773" cy="360" r="1.1" opacity=".5"/>
+  <circle cx="415" cy="534" r=".8"/><circle cx="733" cy="542" r="1.4" opacity=".38"/>
+  <circle cx="53" cy="491" r=".9"/><circle cx="266" cy="561" r=".8" opacity=".5"/>
+ </g>
+ <ellipse cx="595" cy="205" rx="218" ry="195" fill="url(#a)"/>
+ <path d="M325 342Q490 256 762 98" fill="none" stroke="#7c55af" stroke-width="58" opacity=".08"/>
+ <ellipse cx="584" cy="216" rx="188" ry="49" transform="rotate(-23 584 216)" fill="none" stroke="#9265ce" stroke-width="25" opacity=".24"/>
+ <ellipse cx="584" cy="216" rx="188" ry="49" transform="rotate(-23 584 216)" fill="none" stroke="url(#r)" stroke-width="7" opacity=".83"/>
+ <circle cx="584" cy="216" r="88" fill="#010208"/>
+ <circle cx="584" cy="216" r="92" fill="none" stroke="#d29bf6" stroke-opacity=".7" stroke-width="3"/>
+ <circle cx="584" cy="216" r="101" fill="none" stroke="#8db2f4" stroke-opacity=".12" stroke-width="11"/>
+ <text x="48" y="110" font-family="DejaVu Sans,sans-serif" fill="#eff5ff" font-weight="bold" font-size="51" letter-spacing="6">TITAN OS</text>
+ <text x="52" y="143" font-family="DejaVu Sans,sans-serif" fill="#7fdbe5" font-size="13" letter-spacing="4">COSMOS  /  LIVE ALPHA</text>
+ <path d="M49 168h332" stroke="#7a67c7" stroke-width="1.3" opacity=".8"/>
+ <text x="52" y="570" font-family="DejaVu Sans,sans-serif" fill="#b8c9e4" font-size="12" letter-spacing="2">BEYOND THE ORDINARY</text>
+</svg>

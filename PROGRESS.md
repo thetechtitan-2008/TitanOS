@@ -1,5 +1,25 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## Newest source milestone — 18 November 2026: COSMOS BOOT IDENTITY + WIRELESS UX
+
+- Current working ISO on D: and `main` are **unchanged**, last checksum-verified Cosmos Alpha 0.3 BIOS + UEFI live boots remain preserved.
+- Continued isolated branch `feature/hardware-ux-and-installer-entry` after the previous stable commit `f73fb83`; this next set of changes will be included only in a future user-authorized ISO rebuild.
+- Added original `config/bootloaders/splash.svg` (800×600 cosmic black-hole artwork) compatible with live-build's BIOS and UEFI splash-generation pipeline; no kernel, GRUB or syslinux binaries were replaced.
+- Added Debian live-build override templates in `config/bootloaders/syslinux_common` for **TitanOS Cosmos** BIOS live boot menu, and `config/bootloaders/grub-pc` GRUB theme for EFI splash/title. Preserved live/failsafe kernel/initrd placeholders; EFI kernel labels still depend on live-build.
+- Updated next-build release marker to **0.4 Alpha (development)**. Previous ISO is still `0.3 Alpha` and still shows the old Debian boot splash until rebuilt.
+- Improved `Orbit Hub`: when `nmcli` detects no Wi-Fi adapter, it explains that QEMU normally presents virtual Ethernet and then opens network settings; Bluetooth's missing-controller information was prepared earlier.
+- Expanded source static validation to inspect the bootloader SVG and ensure essential Syslinux boot placeholders and EFI theme files are present. Shell syntax and rebuild-order tests pass locally; GitHub CI must pass on the updated branch.
+- Documented expected boot theme and acceptance criteria in `docs/BOOT-BRANDING.md`. None of this new theme has been boot-tested yet.
+- No VM/build active at the start of this source change. The disposable QCOW2 remained blank after the previous test. No external SSD or Windows disk was used.
+- **Blockers remain:** remote agent cannot perform privileged ISO rebuild or Calamares installation; WSL + nested KVM intermittently times out; installed-system boot, physical Wi-Fi/Bluetooth, audio and HTTPS browser validation are unverified.
+
+### Resume checklist
+1. Commit/push branch, ensure GitHub asset checks succeed, keep `main` + current ISO unchanged until review.
+2. When the user authorizes a new privileged rebuild locally, preserve current working ISO, rebuild source on reviewed branch and verify ISO checksum.
+3. Boot both BIOS and UEFI VM modes; check original splash, menu entry usability, 0.4 marker, Wi-Fi/BT explanatory dialogs and fallback launchers.
+4. Test Calamares **only** to the project-local disposable QCOW2 with direct local user authorization; then boot it via `scripts/test-installed-qemu.sh`. Do not use roommate's SSD.
+5. Track WSL timeouts and Debian kernel memory warning separately. Never weaken host/kernel security to hide symptoms.
+
 ## Latest checkpoint — 18 November 2026: external SSD deferred, VM reliability & installer UX
 
 - **Do not write to roommate's external SSD.** It has not been connected or identified in Windows. File contents, backup status and owner consent remain unknown; no formatting, flashing or partition changes authorized. See `docs/EXTERNAL-SSD-SAFETY.md`.

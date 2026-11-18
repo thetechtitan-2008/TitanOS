@@ -23,6 +23,8 @@ TitanOS is based on Debian/Linux rather than a kernel or desktop environment imp
 - [Experimental installer](docs/INSTALLER-EXPERIMENT.md)
 - [External SSD safety](docs/EXTERNAL-SSD-SAFETY.md)
 - [Intermittent WSL2 / nested-KVM service timeout investigation](docs/WSL-VM-STABILITY.md)
+- [Cosmos boot-menu and splash branding (next Alpha 0.4 source build)](docs/BOOT-BRANDING.md)
+- [Third-party attributions and release licensing](docs/ATTRIBUTION.md)
 - Source backed up on [private GitHub](https://github.com/thetechtitan-2008/TitanOS). Large ISOs, build caches and QEMU disk images live on the developer PC only.
 
 ## Safe live preview

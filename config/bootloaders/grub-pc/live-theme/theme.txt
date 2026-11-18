@@ -1,0 +1,45 @@
+desktop-image: "../splash.png"
+title-color: "#f3f5ff"
+title-font: "Unifont Regular 16"
+title-text: "TitanOS Cosmos — Live Boot"
+message-font: "Unifont Regular 16"
+terminal-font: "Unifont Regular 16"
+
++ label {
+    top = 100%-49
+    left = 0
+    width = 100%
+    height = 20
+    text = "@KEYMAP_SHORT@"
+    align = "center"
+    color = "#bed0e6"
+    font = "Unifont Regular 16"
+}
++ boot_menu {
+    left = 7%
+    width = 86%
+    top = 54%
+    height = 37%
+    item_color = "#b5c4e0"
+    item_font = "Unifont Regular 16"
+    selected_item_color = "#ffffff"
+    selected_item_font = "Unifont Regular 16"
+    item_height = 20
+    item_padding = 2
+    item_spacing = 4
+    icon_width = 0
+    item_icon_space = 0
+}
++ progress_bar {
+    id = "__timeout__"
+    left = 16%
+    top = 100%-77
+    height = 12
+    width = 68%
+    font = "Unifont Regular 16"
+    text_color = "#edf3ff"
+    fg_color = "#8c75e2"
+    bg_color = "#151b34"
+    border_color = "#8178b0"
+    text = "@TIMEOUT_NOTIFICATION_LONG@"
+}
