@@ -1,5 +1,31 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## NEWEST: Cosmos ISO freshly built and tested — 18 November 2026
+
+This section overrides older assertions about what is included in the current ISO.
+
+- User completed privileged ISO rebuild in VS Code Debian WSL. **New ISO** `~/my-os/titanos-amd64.hybrid.iso`, approximately 1.6 GB, Debian live-build timestamp 2026-11-18 06:53 UTC.
+- Independently checked checksum: `2c4f4ddfa4bd1e40b090aef1f1e39b24a362485a281b921666ed249aaacd4733`; `sha256sum -c` returned **OK**.
+- Package manifest includes **calamares**, **calamares-settings-debian**, **blueman**, **firmware-realtek**, and **xfce4-taskmanager**. Package presence is not proof of functional installation or physical Wi-Fi/Bluetooth support.
+- Booted the NEW ISO with BIOS + QEMU/KVM, 1536 MB guest RAM, two vCPUs, **no guest hard drive**. QMP confirmed KVM acceleration enabled. A kernel module-related trace appeared transiently during boot, but guest reached a functional graphical desktop. Kernel trace remains an unresolved stability issue.
+- Confirmed visual **Titan-Cosmos** theme and branded black-hole/nebula wallpaper on first boot; no runtime manual wallpaper correction needed. Original icons visible for TitanOS, files, browser, terminal and other applications.
+- Confirmed native Orbit Hub / welcome app reads **WELCOME ABOARD: Your universe. Your rules.**, `Make it yours` page displays Wi-Fi, Bluetooth, Performance and settings tiles.
+- Clicked Wi-Fi & Internet: GNOME Network Connections GUI launched and showed Ethernet connection. QEMU only exposes **emulated Ethernet**, not Windows laptop's physical Wi-Fi.
+- Clicked Bluetooth: Blueman manager launched, later reported `Connection to BlueZ failed` / no Bluetooth adapter detected or service unavailable. Expected possible limitation in this VM; **not evidence of actual hardware pairing**.
+- Clicked Performance: XFCE Task Manager launched, observed about **93% memory** (1.3 GiB / 1.4 GiB) with multiple app windows/processes open in the 1536 MB guest. Performance remains memory-constrained; no FPS/interactive latency benchmarks claimed.
+- Launched TitanOS Diagnostics via searchable application menu. Script ran and reported systemd startup `3.850s kernel + 12.310s userspace = 16.161s` for this VM, slow services including `ldconfig` and `live-config`, connected `ens3` Ethernet, and no exposed Bluetooth adapter. This is a specific BIOS/KVM boot baseline, **not native-hardware boot time**.
+- Evidence saved: `docs/evidence/cosmos-first-bios-boot-20261118.png`, `cosmos-hub-performance-memory-20261118.png`, `cosmos-diagnostics-boot-network-20261118.png`.
+- All tests used a live ISO with **no guest hard drive attached**, no physical drive or Windows partition was accessed.
+
+### Remaining critical work
+1. Improve VM memory headroom: if host resources permit, test explicitly with `TITANOS_VM_RAM_MB=2048` (previous Alpha 0.3 at 2 GB showed ~846 MiB guest memory available with welcome app + terminal). Avoid increasing memory blindly on 3.7 GiB WSL allocation.
+2. Verify Firefox HTTPS networking (DNS/virtual Ethernet previously verified). Check audio, shortcuts and multiple resolutions.
+3. **Calamares** is included but installation onto the approved isolated 24 GB QCOW2 remains untested; installer needs privileged actions and must not be automated through remote escalation workarounds.
+4. **UEFI + KVM kernel fault** remains unresolved, and the boot-time module trace should be investigated rather than dismissed.
+5. Real **Realtek RTL8822CE Wi-Fi and Realtek Bluetooth 5** require a separate safe physical live-hardware test. QEMU e1000 cannot show them.
+6. Future releases should update release/version label, provide original boot-menu branding and clarify LGPL/GPL/attribution as required; the new artwork does not constitute a rewritten kernel/window manager.
+7. Review PR #1 and merge once happy with results, preserving the previous ISO archives. Generated ISO is not tracked by Git; preserve it on D:.
+
 ## CONNECTED SESSION — 18 November 2026 (latest; supersedes older instructions)
 
 - Reconnected Desktop Commander successfully to Windows laptop `DESKTOP-AJV725L`. Debian WSL2 project located at `/home/thetechtitan/my-os` backed by D:; no QEMU VM or build running at the start of this review; original ISO preserved.
