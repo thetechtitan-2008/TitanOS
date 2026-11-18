@@ -1,5 +1,23 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## MOST RECENT CHECKPOINT — wallpaper import verified, new ISO predates artwork (18 Nov 2026)
+
+- User confirmed saving the generated cinematic wallpaper and running previously advised manual commands.
+- Verified Windows file `C:\\Users\\HP\\Downloads\\cinematic-blackhole.png`: 7,324,894 bytes, valid RGB PNG, **3840×2160**. Project source did NOT initially contain the file despite a later successful root ISO rebuild.
+- Verified `titanos-amd64.hybrid.iso` timestamp **2026-11-18 14:08 UTC**, roughly 1.6 GiB, and `sha256sum -c titanos-amd64.hybrid.iso.sha256` **OK**. The current `chroot/usr/share/backgrounds/titanos/` tree contained NASA images and `nebula.svg`, but **NOT** `cinematic-blackhole.png`: the current ISO cannot display the user's exact original image as the default.
+- Assistant imported the actual downloaded image into `config/includes.chroot/usr/share/backgrounds/titanos/cinematic-blackhole.png` via nonprivileged project script. Verified file signature and SHA-256 `d56ee8294a70923b196397ead02085f56b8f250e17439029a7aac40dde92cda9`; set standard nonexecutable file permissions.
+- The Xfce first-login default already prefers that path when present. Updated LightDM greeter's next-build background to the same original image; fixed wallpaper-import script to use mode 0644. Source documents updated with exact status.
+- This artwork needs **ONE further user-authorized privileged ISO rebuild**, after the source commit is saved. Do not claim it is in the currently bootable ISO or that a graphical check has passed.
+- No active QEMU VM or build was running at the start of this check. Windows/roommate's disks remain untouched. Source work is on isolated `feature/cinematic-wallpapers-and-installer-guard`, main retains last proven 0.4 runtime milestone.
+- GitHub automated Python/GTK source checks previously passed; re-run after pushing the PNG and greeter change. The Debian WSL host does not provide `python3` itself, so use GitHub CI for those static regressions instead of claiming local Python tests passed.
+- Outstanding release blockers remain: independent installer-to-project-local-QCOW2 boot, host WSL timeout behavior under nested KVM, real Wi-Fi and Bluetooth on the physical laptop, audio and Firefox HTTPS performance. Do not erase or flash roommate SSD.
+
+### Next minimal handoff
+1. Commit the imported original PNG plus greeter changes to the feature branch; verify GitHub CI.
+2. When the user is at VS Code Debian terminal, with no VM or build running: `cd ~/my-os && sudo bash scripts/rebuild.sh`. This archives the previous verified ISO and builds new source that now includes the saved original artwork. Never run this privilege-requiring command through blocked remote automation.
+3. Assistant verifies SHA-256 and BIOS/UEFI live boots; checks the real black-hole wallpaper, greeter, Cosmic Canvas and no-disk Installer Lab.
+4. Later arrange a carefully authorized Calamares install to the **project-local disposable QCOW2**, then independently boot it. No physical disk installation is approved.
+
 ## Newest source work — cinematic wallpapers, safer installer and live credentials (18 Nov 2026)
 
 **Read this first. This section overrides older next-step instructions below.**

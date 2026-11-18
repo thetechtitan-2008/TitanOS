@@ -31,7 +31,7 @@ TitanOS is based on Debian/Linux rather than a kernel or desktop environment imp
 
 ## Next source milestone — not yet included in the ISO
 
-The isolated development branch `feature/cinematic-wallpapers-and-installer-guard` adds Cosmic Canvas (an offline high-resolution space wallpaper gallery with image import), real NASA simulation alternatives, clearer live authentication documentation, and Installer Lab (a read-only QEMU/virtio disk safety gate). **None of those new features is in the 0.4 ISO until a future, locally authorized build.** The separate original generated black-hole PNG is available in this ChatGPT conversation; importing it into the project remains a manual step for the file owner.
+The isolated development branch `feature/cinematic-wallpapers-and-installer-guard` adds Cosmic Canvas (an offline high-resolution space wallpaper gallery with image import), real NASA simulation alternatives, clearer live authentication documentation, and Installer Lab (a read-only QEMU/virtio disk safety gate). **None of those new features is in the 0.4 ISO until a future, locally authorized build.** The original generated 3840×2160 black-hole PNG has now been imported into the source at `config/includes.chroot/usr/share/backgrounds/titanos/cinematic-blackhole.png`. The existing ISO predates that import; it needs another locally authorized rebuild for the image to appear by default.
 
 The live-session account is `titan` and Debian live-config's default credential is `live`; the installed user needs a new, user-chosen credential. Do not confuse the live password with your Windows or WSL developer password.
 

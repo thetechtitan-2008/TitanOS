@@ -27,6 +27,7 @@ DEST="$ROOT/config/includes.chroot/usr/share/backgrounds/titanos/cinematic-black
 mkdir -p "$(dirname "$DEST")"
 # Writes only to the tracked project's wallpaper source directory.
 cp -- "$SOURCE" "$DEST"
+chmod 0644 "$DEST"
 echo "Cinematic artwork imported into TitanOS source."
 sha256sum "$DEST"
 echo "Cosmic Canvas will list it, and new live sessions will select it by default."
