@@ -1,5 +1,17 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — WSL recovered, Stage 3 Plymouth splash verified on BIOS/TCG
+
+- User executed `wsl --shutdown` in Windows PowerShell; the command returned to a normal prompt. On resuming work, Debian WSL launched normally and had ~3.2 GiB available RAM, with no QEMU VM running. Project branch remained at `01224b5`, existing Stage 2 and Stage 3 QCOW2 files untouched.
+- Verified most recent ISO (built 11:23:50 UTC) passes `sha256sum -c titanos-amd64.hybrid.iso.sha256`. The generated `config/binary` now contains `boot=live components quiet splash` as intended by `scripts/configure.sh`; the rebuilt GRUB entry includes `quiet splash` and initramfs includes `usr/share/plymouth/themes/titanos/{titanos.script,titanos.plymouth,cinematic-blackhole.png}`. The generated `config/binary` change is tracked to keep source configuration consistent.
+- Avoided recurrent nested KVM freeze by running **diskless** BIOS software-emulated QEMU: `TITANOS_VM_INSTALL_TEST=0 TITANOS_VM_FIRMWARE=bios TITANOS_VM_RAM_MB=1536 TITANOS_VM_CPUS=1 TITANOS_VM_ACCEL=tcg bash scripts/test-qemu.sh`. It passed custom TitanOS BIOS menu, then **visibly displayed the full-screen original cosmic image as the Plymouth splash during boot**. Screenshot `docs/evidence/stage3-plymouth-tcg-fullscreen-cosmos-20261119.png`.
+- The same guest **continued through Xfce startup to the graphical desktop**, with the cinematic background and top panel in view. Screenshot `docs/evidence/stage3-tcg-desktop-after-plymouth-20261119.png`. Emulated boot took over five minutes; **this is not a performance benchmark**.
+- One intermediate Xfce startup image was still upstream Xfce branding; future Stage 3 desktop polish may replace it. QMP absolute pointer injection in this software-emulated BIOS guest produced `Input handler not found for event type abs`; mouse-click navigation was not tested. This is a remote test-harness limitation, not evidence the desktop is unusable.
+- After capturing the screenshots, sent QMP `quit` only to the **diskless guest** (there was no disk image attached). Do not leave it running. Earlier Stage 2 installed QCOW2 and Stage 3 preview QCOW2 remain separate and unchanged.
+- **Milestone statuses:** Stage 1 cinematic desktop complete; Stage 2 UEFI installer and independent boot-to-greeter passed, **installed user login not verified**; Stage 3 branded Calamares and live BIOS/UEFI visual tests passed on prior rebuild, **Plymouth BIOS TCG splash-to-desktop now passed on refreshed ISO**. Stage 3 UEFI splash/installed-system Plymouth and long-term reliability remain unverified. Do not claim whole OS complete or physical hardware ready.
+- Avoid restarting nested KVM on WSL until stability is diagnosed. Prefer `TITANOS_VM_ACCEL=tcg` for controlled diagnostics and preserve original installed `.vm-state/titanos-install-test.qcow2` and UEFI variables. No Windows disk or external SSD was attached or changed.
+
+
 ## 19 November 2026 — Stage 3 BIOS live-boot compatibility verified
 
 - Rebooted the same checksum-verified newly branded ISO in **BIOS/KVM** with **NO guest hard disk** (`TITANOS_VM_INSTALL_TEST=0`). Observed the actual TitanOS Cosmos BIOS boot menu, then the graphical Xfce desktop with original cinematic-black-hole image and TitanOS Welcome/Orbit Hub. Evidence: `docs/evidence/stage3-bios-branded-boot-menu-20261119.png` and `stage3-bios-live-desktop-20261119.png`.
