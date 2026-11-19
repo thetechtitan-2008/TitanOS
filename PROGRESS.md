@@ -1,5 +1,17 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — Stage 3 premium graphics quality requirement and first source polish
+
+- User reviewed the **installed full-screen VM** and explicitly rejected current icon/desktop polish as not yet premium enough, asking for original macOS-level elegance (NOT Apple likeness). **This is now a Stage 3 acceptance requirement before beta**, not an optional afterthought. Do not claim the visual bar is met on the current VM.
+- Root causes to investigate: current installed QEMU uses `-vga std`, software TCG, screenshots about 1280×800 and likely full-screen upscaling. This blurs all pixels even when 128-unit custom app SVGs are vector. Quality must be assessed at **native 1920×1080 and 2560×1440** guest output when supported, then genuine HiDPI hardware later, rather than treating scaled-up QEMU as proof of final quality.
+- Added `docs/GRAPHICS-QUALITY-BAR.md` with original branded icon design rules, typography/contrast/radii, HiDPI test methodology and screenshot requirements. Future software library gets its own 256-unit original four-tile orbital icon `titanos-software.svg`; **there is no functioning app store yet**, so no fake launcher was added.
+- Updated **new-user defaults only**: top panel 40px with 20px icons, dock 62px/44px icons, Noto Sans 11, and less harsh rounded GTK panel/dock styling. Existing `apply-desktop.sh` marker still honours already saved per-user preferences; the Stage 2 installed VM is **not mutated** by these source changes.
+- Fixed a visible incorrect Stage 3 branding message in `welcome.py`: detect true live session via `/run/live/medium` or `boot=live`, display installed-system notice for installed sessions, and hide the installer-promoting card in installed system. Adjusted Welcome card/notice spacing and removed unsupported browser-only `letter-spacing` CSS. The installed VM running the previous build still has old messaging until a future **fresh** ISO/install test.
+- Added `tests/validate-visual-quality.py` checking live/installed notice detection, scalable original software icon, panel/icon sizing and typography; wired it to CI. Local `validate-visual-quality.py`, `validate-assets.py`, `validate-installer-branding.py`, `test-installer-probe.py`, and `git diff --check` passed.
+- The GTK3 native stylesheet parser cannot run in this WSL environment (`/usr/bin/python3` unavailable); **the CI GTK3 job must be checked**, and actual UI appearance remains unverified. No new ISO rebuild or virtual-machine installation was done for these changes. The existing QEMU installed test guest remains running under user control.
+- **Next**: review CI, inspect typography and all in-use dock/app icon silhouettes at 16–64 px, validate guest high-res display and scaling with screenshots, rebuild only after graphics QA and source tests, test on a **new isolated VM**, and keep original installed 24 GiB QCOW2 and host disks untouched. Stage 4 can add a legitimate software centre; Stage 5/6 hardware accelerated, performance and real HiDPI validation remain required.
+
+
 ## 19 November 2026 — STAGE 2 INSTALLED DESKTOP SIGN-IN VERIFIED
 
 - User successfully signed in to the **existing** `titanost` account inside the **installed 24 GiB TitanOS QCOW2**, booted in UEFI/TCG with `scripts/test-installed-qemu.sh` and **no ISO or host disk attached**. Unlike earlier attempts, user entered the password personally, without remote credential automation.

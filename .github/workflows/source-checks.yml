@@ -25,6 +25,8 @@ jobs:
         run: python3 tests/desktop-startup.py
       - name: Installer Lab safety regression
         run: python3 tests/test-installer-probe.py
+      - name: Desktop visual-quality source regression
+        run: python3 tests/validate-visual-quality.py
       - name: Installer branding and Plymouth source regression
         run: python3 tests/validate-installer-branding.py
       - name: VM isolation and installed-boot source regression

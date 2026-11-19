@@ -15,18 +15,18 @@ CSS = b"""
 window.titan { background-color: #070b18; color: #e7eef8; }
 .titan label { color: #e7eef8; }
 .titan .sidebar { background-image: linear-gradient(140deg, #0c1230, #090b1c, #140c26); padding: 24px 18px; }
-.titan .brand { font-size: 23px; font-weight: 700; letter-spacing: 3px; }
+.titan .brand { font-size: 23px; font-weight: 700; }
 .titan .eyebrow { color: #80ddd6; font-size: 11px; font-weight: 700; }
 .titan .hero { font-size: 32px; font-weight: 700; }
 .titan .muted { color: #a4b4c9; font-size: 12px; }
 .titan .section { font-size: 17px; font-weight: 700; }
 .titan .card { background-image: none; background-color: #151f39;
- border: 1px solid #364065; border-radius: 12px; padding: 17px;
+ border: 1px solid #364065; border-radius: 16px; padding: 20px;
  box-shadow: none; }
 .titan .card:hover { background-color: #27304e; border-color: #9889ee; }
 .titan .card:focus { outline: 2px solid #8ee5f2; outline-offset: -3px; }
 .titan .card-title { font-size: 14px; font-weight: 700; }
-.titan .notice { background-color: #18213c; border-radius: 10px; padding: 16px; }
+.titan .notice { background-color: #18213c; border-radius: 14px; padding: 18px; }
 .titan .nav { background-image: none; background-color: transparent;
  border: none; box-shadow: none; padding: 10px 12px; border-radius: 8px; }
 .titan .nav:checked { background-color: #30274f; }
@@ -53,6 +53,15 @@ def release() -> str:
     except OSError:
         pass
     return "Development"
+
+def is_live_session() -> bool:
+    """Only the live installer has temporary-session warnings/actions."""
+    if Path("/run/live/medium").exists():
+        return True
+    try:
+        return "boot=live" in Path("/proc/cmdline").read_text().split()
+    except OSError:
+        return False
 
 class Welcome(Gtk.Window):
     def __init__(self) -> None:
@@ -217,19 +226,29 @@ class Welcome(Gtk.Window):
             ("Your files", "Browse, organize and create.", "system-file-manager", ["thunar"]),
             ("Explore the web", "Open Firefox ESR.", "web-browser", ["firefox-esr"]),
             ("Open a terminal", "The full power of Linux.", "utilities-terminal", ["xfce4-terminal"]),
-            ("Desktop guide", "Shortcuts and live-session tips.", "help-browser",
+            ("Desktop guide", "Shortcuts and useful desktop tips.", "help-browser",
              ["xdg-open", "/usr/share/doc/titanos/guide.html"]),
         ]), False, False, 4)
         notice = box(5)
         notice.get_style_context().add_class("notice")
-        notice.pack_start(text("You are trying the live edition.", "card-title"), False, False, 0)
-        notice.pack_start(text("Changes in this live session are temporary. Save important files to a separate drive before ending the session. The installer is experimental; only install to a disposable virtual disk during testing.", "muted"), False, False, 0)
+        if is_live_session():
+            notice_title = "You are trying the live edition."
+            notice_description = ("Changes in this live session are temporary. "
+                "Save important files to a separate drive before ending the session. "
+                "The installer is experimental; only install to a disposable virtual disk during testing.")
+        else:
+            notice_title = "Welcome to your installed TitanOS desktop."
+            notice_description = ("Your files and settings are stored on your installed disk. "
+                "Explore the desktop, make it your own and keep backups of important work. "
+                "TitanOS 0.4 Alpha is experimental and not yet recommended for daily use.")
+        notice.pack_start(text(notice_title, "card-title"), False, False, 0)
+        notice.pack_start(text(notice_description, "muted"), False, False, 0)
         page.pack_start(notice, False, False, 0)
         return page
 
     def personalize_page(self) -> Gtk.Box:
         page = self.page("ORBITAL CONTROL", "Make it yours.",
-                         "Open the actual settings. Your choices stay yours for this session.")
+                         "Fine-tune the look and feel. Your preferences are yours to keep.")
         page.pack_start(self.cards([
             ("Appearance", "Themes, icons and fonts.", "preferences-desktop-theme", ["xfce4-appearance-settings"]),
             ("Cosmic Canvas", "Original space wallpapers and your own images.", "titanos-cosmic-wallpapers", ["/usr/bin/python3", "/usr/local/share/titanos/cosmic_wallpapers.py"]),
@@ -265,10 +284,12 @@ class Welcome(Gtk.Window):
             label.set_max_width_chars(38)
             facts.attach(label, 1, row, 1, 1)
         page.pack_start(facts, False, False, 0)
-        page.pack_start(self.cards([
-            ("Installer Lab", "Only for one disposable QEMU virtual disk.", "titanos", ["/usr/bin/python3", "/usr/local/share/titanos/installer_lab.py"]),
+        actions = [
             ("Cosmic Canvas", "Choose your universe and your own imagery.", "titanos-cosmic-wallpapers", ["/usr/bin/python3", "/usr/local/share/titanos/cosmic_wallpapers.py"]),
-        ]), False, False, 8)
+        ]
+        if is_live_session():
+            actions.insert(0, ("Installer Lab", "Only for one disposable QEMU virtual disk.", "titanos", ["/usr/bin/python3", "/usr/local/share/titanos/installer_lab.py"]))
+        page.pack_start(self.cards(actions), False, False, 8)
         page.pack_start(text("Built with Debian, Linux, Xfce and open-source software. This is an independent experimental distribution.", "muted"), False, False, 0)
         page.pack_start(text("A virtual machine using software emulation can be much slower than native hardware. VM speed alone does not measure desktop performance.", "muted"), False, False, 0)
         return page

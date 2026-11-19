@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Source-only design-system smoke checks; not a substitute for native-resolution UI tests."""
+import ast
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+CHROOT = ROOT / "config/includes.chroot"
+WELCOME = CHROOT / "usr/local/share/titanos/welcome.py"
+source = WELCOME.read_text(encoding="utf-8")
+tree = ast.parse(source, filename=str(WELCOME))
+
+# Test session mode logic without importing GTK or connecting to the user's VM.
+fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "is_live_session")
+module = ast.Module(body=[fn], type_ignores=[])
+ast.fix_missing_locations(module)
+class FakePath:
+    live_medium = False
+    cmdline = ""
+    def __init__(self, name):
+        self.name = name
+    def exists(self):
+        return self.name == "/run/live/medium" and self.live_medium
+    def read_text(self):
+        assert self.name == "/proc/cmdline"
+        return self.cmdline
+namespace = {"Path": FakePath}
+exec(compile(module, str(WELCOME), "exec"), namespace)
+is_live_session = namespace["is_live_session"]
+assert not is_live_session(), "Installed system must not claim to be live"
+FakePath.cmdline = "BOOT_IMAGE=/boot/vmlinuz root=UUID=... boot=live quiet"
+assert is_live_session(), "Live boot flag must be detected"
+FakePath.cmdline = "BOOT_IMAGE=/boot/vmlinuz root=UUID=... quiet"
+FakePath.live_medium = True
+assert is_live_session(), "Live media mount must be detected"
+FakePath.live_medium = False
+
+assert "Welcome to your installed TitanOS desktop." in source
+assert "You are trying the live edition." in source
+assert 'if is_live_session():\n            actions.insert(0, ("Installer Lab"' in source, "Installed Welcome must not promote installer"
+assert "letter-spacing:" not in source, "GTK3 does not accept browser-style letter spacing"
+
+skel = CHROOT / "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+xml = ET.parse(skel).getroot()
+panels = xml.find("./property[@name='panels']")
+assert panels is not None
+top = panels.find("./property[@name='panel-1']")
+dock = panels.find("./property[@name='panel-2']")
+def setting(panel, name):
+    return int(panel.find(f"./property[@name='{name}']").attrib["value"])
+assert setting(top, "size") >= 40 and setting(top, "icon-size") >= 20
+assert setting(dock, "icon-size") >= 40 and setting(dock, "size") >= 60
+
+theme = CHROOT / "usr/share/icons/Titan-Cosmos"
+store_icon = theme / "scalable/apps/titanos-software.svg"
+root = ET.parse(store_icon).getroot()
+assert root.attrib.get("viewBox") == "0 0 256 256", "Original software symbol must be scalable"
+assert "titanos-software" not in "\n".join(p.read_text(errors="ignore") for p in (CHROOT / "usr/share/applications").glob("*.desktop")), "Do not invent an operational app store launcher"
+assert "Noto Sans 11" in (CHROOT / "usr/local/share/titanos/apply-desktop.sh").read_text()
+assert "Noto Sans 11" in (CHROOT / "etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml").read_text()
+
+print("PASS: installed/live Welcome notices, scalable store icon, panel sizes and typography.")

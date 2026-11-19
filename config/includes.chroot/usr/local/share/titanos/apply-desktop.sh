@@ -19,7 +19,7 @@ set_setting() {
 }
 set_setting xsettings /Net/ThemeName string Arc-Dark
 set_setting xsettings /Net/IconThemeName string Titan-Cosmos
-set_setting xsettings /Net/FontName string "Noto Sans 10"
+set_setting xsettings /Net/FontName string "Noto Sans 11"
 set_setting xfwm4 /general/theme string Arc-Dark
 set_setting xfwm4 /general/title_font string "Noto Sans Bold 10"
 set_setting xfwm4 /general/workspace_count int 2
