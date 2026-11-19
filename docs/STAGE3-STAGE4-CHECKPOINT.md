@@ -38,3 +38,12 @@ Recorded: 20 November 2026, India time.
 
 ## Safety
 This is an independent Debian/Xfce-based experimental alpha, not macOS, not a from-scratch kernel and not yet production-ready. No claim of a proprietary Apple-like animation engine, GPU-accelerated blur or perfect hardware compatibility is made.
+
+## Verified after the newest ISO rebuild (20 November 2026)
+
+- **Package/release acceptance**: `bash scripts/release-check.sh` passed, SHA-256 matches, both BIOS/UEFI entries present, required app manifest entries and all 93 critical graphics/UI files embedded in the new ISO exactly match source.
+- **New build GUI runtime**: an isolated diskless BIOS/TCG guest ran the genuine 1280×800 Xfce desktop with custom Titan-Cosmos Xfwm4 titlebar/decorations, top panel, dock, black-hole wallpaper, native GTK Welcome window and new Applications hub. `xrandr` inside the guest reported 1280×800 at 74.99Hz on Virtual-1; Xorg, xfwm4, xfce4-panel, Thunar and xfdesktop processes were running. New App Hub selection was performed via actual guest keyboard input. This is stronger runtime evidence than a static preview.
+- **Real GNOME Software launch**: version 48.3 was confirmed in an earlier guest. In the new ISO, running `DISPLAY=:0 gnome-software` in the isolated live guest produced an actual GNOME Software GUI showing `Refreshing Data` on screen, screenshot saved in `docs/evidence/stage4-software-center-guest-launch-20261120.png`.
+- **Remaining Stage 4 blocker**: the store did not progress to a browsable catalogue during the single-vCPU software-emulation test. A reversible package installation, authentication, update and offline/error UX remain *unverified*. Do not label the full Software Center transaction workflow passed.
+- **Remaining Stage 3 quality work**: new theme visually runs at 1280×800; 1920×1080 native desktop had been verified on the earlier ISO. New-build full 1080p/1440p, real GPU frame pacing, HiDPI and high-end animations need independent performance checks. GNOME Software appears light rather than matching TitanOS's dark palette.
+- The disposable VM was quit via QMP and a subsequent `ps -C qemu-system-x86_64` showed no guest processes. No QCOW2/disk install or Windows settings were modified. Feature implementation and ISO packaging are complete, but both stages' *release-quality signoff* is still pending as specified here.

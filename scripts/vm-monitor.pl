@@ -34,6 +34,13 @@ if ($action eq "status") {
         $root . '/.vm-state/screen.png","format":"png"}}');
 } elsif ($action eq "enter") {
     execute('{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"ret"}]}}');
+} elsif ($action eq "tab") {
+    execute('{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"tab"}]}}');
+} elsif ($action eq "shift-tab") {
+    execute('{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"shift"},{"type":"qcode","data":"tab"}]}}');
+} elsif ($action eq "software-shortcut") {
+    # Guest-only Super+A binding, installed by TitanOS first-run defaults.
+    execute('{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"meta_l"},{"type":"qcode","data":"a"}]}}');
 } elsif ($action eq "tty1" || $action eq "tty2" || $action eq "tty7") {
     # Diagnostic virtual-terminal switch only; no credential entry or host input.
     my $target = $action eq "tty1" ? "f1" : ($action eq "tty2" ? "f2" : "f7");
@@ -46,6 +53,6 @@ if ($action eq "status") {
 } elsif ($action eq "quit") {
     execute('{"execute":"quit"}');
 } else {
-    die "Use status, screenshot, enter, tty1, tty2, tty7, powerdown or quit\n";
+    die "Use status, screenshot, enter, tab, shift-tab, software-shortcut, tty1, tty2, tty7, powerdown or quit\n";
 }
 alarm 0;

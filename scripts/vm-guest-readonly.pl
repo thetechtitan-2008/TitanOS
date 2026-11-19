@@ -17,9 +17,13 @@ my %commands = (
     files_version => 'thunar --version',
     browser_version => 'firefox-esr --version',
     editor_version => 'mousepad --version',
+    xorg_vt => 'ps -C Xorg -o args',
+    pkg_service => 'systemctl is-active packagekit',
+    pkg_repos => 'pkcon get-repo-list',
+    guest_network => 'nmcli general status',
 );
 my $action = $ARGV[0] // '';
-die "Use: probe, display, processes, memory, software_version, files_version, browser_version, editor_version (guest tty2 only)\n"
+die "Use: probe, display, processes, memory, software_version, files_version, browser_version, editor_version, xorg_vt, pkg_service, pkg_repos, guest_network (guest tty2 only)\n"
     unless exists $commands{$action};
 my $root = abs_path("$Bin/..");
 my $socket = IO::Socket::UNIX->new(
