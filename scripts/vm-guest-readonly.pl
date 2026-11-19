@@ -13,9 +13,13 @@ my %commands = (
     display => 'DISPLAY=:0 xrandr',
     processes => 'ps -eo comm',
     memory => 'free -h',
+    software_version => 'gnome-software --version',
+    files_version => 'thunar --version',
+    browser_version => 'firefox-esr --version',
+    editor_version => 'mousepad --version',
 );
 my $action = $ARGV[0] // '';
-die "Use: probe, display, processes, memory (guest tty2 only)\n"
+die "Use: probe, display, processes, memory, software_version, files_version, browser_version, editor_version (guest tty2 only)\n"
     unless exists $commands{$action};
 my $root = abs_path("$Bin/..");
 my $socket = IO::Socket::UNIX->new(
@@ -46,7 +50,7 @@ sub send_keys {
         join(',', map { '{"type":"qcode","data":"' . $_ . '"}' } @keys)
         . '],"hold-time":35}}';
     execute($json);
-    usleep(45000);
+    usleep(130000); # Avoid lost characters under guest-CPU load.
 }
 for my $char (split //, $commands{$action}) {
     if ($char =~ /^[A-Z]$/) {

@@ -19,7 +19,7 @@ from gi.repository import Gdk, GLib, Gtk
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "config/includes.chroot"
-PAGES = ("start", "personalize", "system")
+PAGES = ("start", "apps", "personalize", "system")
 
 
 def main() -> int:

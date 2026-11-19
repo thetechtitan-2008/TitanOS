@@ -68,7 +68,12 @@ class Welcome(Gtk.Window):
     def __init__(self) -> None:
         super().__init__(title="TitanOS • Welcome")
         self.get_style_context().add_class("titan")
-        self.set_default_size(900, 610)
+        screen = Gdk.Screen.get_default()
+        # Read the actual display geometry; never force a 1080p-sized window
+        # off-screen on compact laptop screens or 1366x768 live guests.
+        width = min(1040, max(740, screen.get_width() - 96))
+        height = min(680, max(510, screen.get_height() - 86))
+        self.set_default_size(width, height)
         self.set_size_request(680, 460)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.connect("destroy", Gtk.main_quit)
@@ -90,12 +95,16 @@ class Welcome(Gtk.Window):
         side.pack_start(text("Beyond the ordinary.", "muted"), False, False, 0)
         side.pack_start(Gtk.Separator(), False, False, 12)
         self.stack = Gtk.Stack()
-        self.stack.set_transition_type(Gtk.StackTransitionType.NONE)
+        # Native GTK animation follows the user's gtk-enable-animations setting.
+        # Small crossfades remain usable with software rendering and reduced motion.
+        self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self.stack.set_transition_duration(220)
         root.pack_start(self.stack, True, True, 0)
         self.buttons = {}
         self._selecting = False
         for name, title, page in (
             ("start", "Get started", self.start_page()),
+            ("apps", "Applications", self.apps_page()),
             ("personalize", "Make it yours", self.personalize_page()),
             ("system", "Your system", self.system_page()),
         ):
@@ -249,6 +258,30 @@ class Welcome(Gtk.Window):
         notice.pack_start(text(notice_title, "card-title"), False, False, 0)
         notice.pack_start(text(notice_description, "muted"), False, False, 0)
         page.pack_start(notice, False, False, 0)
+        return page
+
+    def apps_page(self) -> Gtk.Box:
+        page = self.page(
+            "MISSION CONTROL", "Everything within reach.",
+            "Useful applications that are actually installed on your TitanOS system.")
+        page.pack_start(self.cards([
+            ("Software Center", "Find and update Debian applications.", "titanos-software", ["gnome-software"]),
+            ("Files", "Explore, organize and manage drives.", "system-file-manager", ["thunar"]),
+            ("Web Browser", "Browse securely with Firefox ESR.", "web-browser", ["firefox-esr"]),
+            ("Text Editor", "Write notes, documents and code.", "org.xfce.mousepad", ["mousepad"]),
+            ("Terminal", "Developer commands and the Linux shell.", "utilities-terminal", ["xfce4-terminal"]),
+            ("Application Finder", "Search all installed applications.", "org.xfce.appfinder", ["xfce4-appfinder"]),
+            ("Task Manager", "Inspect running programs and memory.", "utilities-system-monitor", ["xfce4-taskmanager"]),
+            ("Screenshot", "Capture part or all of your screen.", "preferences-desktop-display", ["xfce4-screenshooter"]),
+            ("Archive Manager", "Browse and extract archive files.", "system-file-manager", ["file-roller"]),
+            ("System Settings", "Display, sound and appearance.", "preferences-system", ["xfce4-settings-manager"]),
+        ]), False, False, 0)
+        if is_live_session():
+            notice = box(6)
+            notice.get_style_context().add_class("notice")
+            notice.pack_start(text("Live edition — applications and changes may not persist after reboot.", "muted"),
+                              False, False, 0)
+            page.pack_start(notice, False, False, 2)
         return page
 
     def personalize_page(self) -> Gtk.Box:

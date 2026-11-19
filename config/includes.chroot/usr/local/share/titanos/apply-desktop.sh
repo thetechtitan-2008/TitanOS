@@ -20,13 +20,17 @@ set_setting() {
 set_setting xsettings /Net/ThemeName string Arc-Dark
 set_setting xsettings /Net/IconThemeName string Titan-Cosmos
 set_setting xsettings /Net/FontName string "Noto Sans 11"
-set_setting xfwm4 /general/theme string Arc-Dark
+set_setting xfwm4 /general/theme string Titan-Cosmos
+set_setting xfwm4 /general/use_compositing bool true
+set_setting xfwm4 /general/show_frame_shadow bool true
 set_setting xfwm4 /general/title_font string "Noto Sans Bold 10"
 set_setting xfwm4 /general/workspace_count int 2
 set_setting xfce4-desktop /desktop-icons/style int 0
 set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>e' string thunar
 set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>Return' string xfce4-terminal
 set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>space' string xfce4-appfinder
+set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>a' string gnome-software
+set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super><Shift>s' string xfce4-screenshooter
 
 attempt=0
 while [ "$attempt" -lt 15 ]; do

@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Validate TitanOS App Hub against real packaged launcher commands.
+
+No package installs, display launch, network use or host mutations.
+"""
+from __future__ import annotations
+import ast
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "config/includes.chroot/usr/local/share/titanos/welcome.py"
+CHROOT = ROOT / "config/includes.chroot"
+tree = ast.parse(SRC.read_text(encoding="utf-8"))
+cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Welcome")
+app_page = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "apps_page")
+calls = [n for n in ast.walk(app_page)
+         if isinstance(n, ast.Call)
+         and isinstance(n.func, ast.Attribute)
+         and n.func.attr == "cards"]
+assert len(calls) == 1, "App Hub must contain exactly one primary card collection"
+cards = ast.literal_eval(calls[0].args[0])
+assert len(cards) >= 9
+expected = {
+    "gnome-software", "thunar", "firefox-esr", "mousepad", "xfce4-terminal",
+    "xfce4-appfinder", "xfce4-taskmanager", "xfce4-screenshooter",
+    "file-roller", "xfce4-settings-manager",
+}
+actual = {args[0] for title, desc, icon, args in cards}
+assert actual == expected, f"Unexpected/missing App Hub executables: {actual ^ expected}"
+assert all(title and desc and icon and len(args) == 1 for title, desc, icon, args in cards)
+assert "if shutil.which(argv[0]):" in SRC.read_text(), "Do not advertise missing apps"
+
+launch = (CHROOT / "usr/share/applications/titanos-software.desktop").read_text()
+assert "Exec=gnome-software" in launch
+assert "TryExec=gnome-software" in launch
+pkg = (ROOT / "config/package-lists/titan-desktop.list.chroot").read_text().splitlines()
+for required in (
+    "gnome-software", "gnome-software-plugin-deb", "packagekit", "appstream",
+    "firefox-esr", "mousepad", "thunar", "file-roller", "xfce4-terminal",
+    "xfce4-taskmanager", "xfce4-screenshooter",
+):
+    assert required in pkg, required
+# The installed build root may be absent from GitHub Actions checkout.
+build_root = ROOT / "chroot/usr/bin"
+if build_root.exists():
+    for command in sorted(expected):
+        assert (build_root / command).exists(), f"Not present in built root: {command}"
+    print("PASS: all 10 App Hub executables present in the actual build root")
+else:
+    print("SOURCE-ONLY: no built chroot available in this environment")
+
+manifest = ROOT / "titanos-amd64.packages"
+if manifest.is_file():
+    names = {line.split()[0] for line in manifest.read_text().splitlines() if line.strip()}
+    for mandatory in ("gnome-software", "packagekit", "appstream", "xfce4", "firefox-esr"):
+        assert mandatory in names, f"Missing in old/fresh ISO manifest: {mandatory}"
+    print("PASS: core App Hub packages appear in ISO package manifest")
+
+shell = (CHROOT / "usr/local/share/titanos/apply-desktop.sh").read_text()
+assert "'/commands/custom/<Super>a' string gnome-software" in shell
+assert "'/commands/custom/<Super><Shift>s' string xfce4-screenshooter" in shell
+print("PASS: App Hub cards, actual launch commands, accessibility safeguards and shortcuts")

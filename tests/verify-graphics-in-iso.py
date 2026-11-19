@@ -17,6 +17,7 @@ files = [
     "etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml",
     "usr/share/icons/Titan-Cosmos/index.theme",
     "etc/skel/.config/gtk-3.0/gtk.css",
+    "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml",
     "usr/share/applications/titanos-software.desktop",
     "usr/local/share/titanos/diagnose-system.sh",
     "usr/share/icons/Titan-Cosmos/scalable/apps/org.xfce.mousepad.svg",
@@ -41,6 +42,12 @@ compact_names = (
 for size in (16, 24):
     for name in compact_names:
         files.append(f"usr/share/icons/Titan-Cosmos/{size}x{size}/apps/{name}.svg")
+
+wm_theme = source / "usr/share/themes/Titan-Cosmos/xfwm4"
+wm_assets = sorted(wm_theme.glob("*.png"))
+assert len(wm_assets) == 47, "Window-theme source is incomplete"
+files.extend(str(path.relative_to(source)) for path in wm_assets)
+files.append("usr/share/themes/Titan-Cosmos/xfwm4/themerc")
 
 if not image.is_file():
     sys.exit(f"Missing built live filesystem: {image}")

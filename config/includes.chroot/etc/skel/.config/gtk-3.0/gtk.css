@@ -48,3 +48,49 @@ tooltip {
   padding: 6px 10px;
 }
 tooltip label { color: #eff5ff; }
+
+/* Window content polish. GTK3 controls only; respects reduced-motion settings. */
+window.background, dialog.background {
+  background-color: #0e172b;
+  color: #eaf1ff;
+}
+headerbar, .titlebar {
+  background-image: linear-gradient(to bottom, #25324d, #141c32);
+  color: #edf4ff;
+  border-bottom: 1px solid #405477;
+  min-height: 28px;
+}
+headerbar button:hover, .titlebar button:hover {
+  background-image: none;
+  background-color: #334565;
+  border-radius: 9px;
+}
+entry, spinbutton {
+  background-color: #151f37;
+  color: #eaf1ff;
+  border-color: #425579;
+  border-radius: 9px;
+}
+entry:focus, spinbutton:focus {
+  border-color: #8bd9ef;
+}
+menu, popover {
+  background-color: #15213b;
+  color: #eaf1ff;
+  border: 1px solid #394c70;
+  border-radius: 10px;
+}
+menuitem:hover {
+  background-color: #33486b;
+}
+selection, *:selected {
+  background-color: #415d99;
+  color: #ffffff;
+}
+scrollbar slider {
+  background-color: #526a91;
+  border-radius: 8px;
+}
+scrollbar slider:hover {
+  background-color: #799de1;
+}

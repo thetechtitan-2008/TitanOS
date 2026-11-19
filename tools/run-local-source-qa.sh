@@ -32,6 +32,8 @@ for check in \
   tests/validate-installer-branding.py \
   tests/test-installer-probe.py \
   tests/test-vm-launch-guards.py \
+  tests/validate-window-theme.py \
+  tests/validate-app-hub.py \
   tests/desktop-startup.py
 do
   "$PYTHON" "$check"
@@ -44,6 +46,7 @@ bash tests/rebuild-flow.sh
 if command -v perl >/dev/null 2>&1; then
   perl -c scripts/vm-monitor.pl
   perl -c scripts/vm-guest-readonly.pl
+  perl -c scripts/vm-guest-ui-smoke.pl
 fi
 
 if [[ -n "${DISPLAY:-}" ]]; then

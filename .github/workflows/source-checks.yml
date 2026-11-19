@@ -31,6 +31,11 @@ jobs:
         run: python3 tests/validate-installer-branding.py
       - name: VM isolation and installed-boot source regression
         run: python3 tests/test-vm-launch-guards.py
+      - name: Original window chrome and actual App Hub source regression
+        run: |
+          python3 tests/validate-window-theme.py
+          python3 tests/validate-app-hub.py
+          perl -c scripts/vm-guest-ui-smoke.pl
       - name: Install GTK3 parser for headless style checks
         run: |
           sudo apt-get update -qq

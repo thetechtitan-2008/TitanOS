@@ -1,5 +1,22 @@
 # TitanOS release roadmap
 
+## 20 November 2026 — Stage 3 and 4 progress (source versus release gates)
+
+- [x] Original Cosmos window decorations: 47 PNG assets; new-user xfwm4 defaults and GTK polish.
+- [x] Responsive Welcome and native GTK 220ms crossfade transitions.
+- [x] Original sharp 16px/24px icon family, dock assets and cinematic desktop.
+- [x] New Applications hub with 10 executable-backed launch cards and keyboard shortcuts.
+- [x] GNOME Software 48.3 executable confirmed inside an isolated live guest.
+- [x] Source-level window theme, App Hub, GTK styles, desktop startup, installer guard and QEMU-device regression tests pass.
+- [ ] Rebuild ISO to ship **these newest** Stage 3/4 source changes and verify all packaged assets.
+- [ ] Visually validate the new Xfwm4 window chrome, animations and App Hub inside the **new** ISO at 1080p and 1366x768.
+- [ ] Verify GNOME Software GUI, catalog, PackageKit/polkit installation and update workflows.
+- [ ] GPU acceleration, frame pacing, 1440p/HiDPI, physical-hardware reliability and accessibility signoff.
+- [ ] Only mark Stages 3/4 *release-complete* when the above checks have evidence.
+
+See `docs/STAGE3-STAGE4-CHECKPOINT.md`.
+
+
 ## Foundation
 - [x] Debian 13 x86_64 live-build project and Git history.
 - [x] Successful Alpha 0.1 and Alpha 0.2 ISO builds.
