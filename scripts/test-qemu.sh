@@ -57,9 +57,17 @@ if [[ "${TITANOS_VM_FIRMWARE:-bios}" == uefi ]]; then
   CODE=/usr/share/OVMF/OVMF_CODE_4M.fd
   VARS=/usr/share/OVMF/OVMF_VARS_4M.fd
   [[ -r "$CODE" && -r "$VARS" ]] || { echo "OVMF missing" >&2; exit 1; }
-  cp "$VARS" .vm-state/uefi-vars.fd
+  # Separate the installed VM's UEFI NVRAM from disposable branding tests.
+  VARS_NAME="${TITANOS_VM_UEFI_VARS_NAME:-uefi-vars.fd}"
+  case "$VARS_NAME" in
+    uefi-vars.fd|branding-preview-uefi-vars.fd) ;;
+    *) echo "Invalid UEFI variables basename" >&2; exit 1 ;;
+  esac
+  VARS_TARGET="$ROOT/.vm-state/$VARS_NAME"
+  [[ ! -L "$VARS_TARGET" ]] || { echo "Refusing symlink UEFI state" >&2; exit 1; }
+  if [[ ! -e "$VARS_TARGET" ]]; then cp "$VARS" "$VARS_TARGET"; fi
   ARGS+=(-drive "if=pflash,format=raw,readonly=on,file=$CODE"
-    -drive "if=pflash,format=raw,file=$ROOT/.vm-state/uefi-vars.fd")
+    -drive "if=pflash,format=raw,file=$VARS_TARGET")
 fi
 
 # Explicit opt-in for experimental installer testing. The only guest hard disk
@@ -69,7 +77,14 @@ case "$INSTALL_TEST" in
   0) echo "No guest hard drive attached." ;;
   1)
     command -v qemu-img >/dev/null || { echo "qemu-img is missing" >&2; exit 1; }
-    DISK="$ROOT/.vm-state/titanos-install-test.qcow2"
+    # Two explicitly named, disposable project-local images only; never accept
+    # arbitrary filesystem paths from the environment.
+    DISK_NAME="${TITANOS_VM_TEST_DISK_NAME:-titanos-install-test.qcow2}"
+    case "$DISK_NAME" in
+      titanos-install-test.qcow2|titanos-branding-preview.qcow2) ;;
+      *) echo "Invalid virtual test disk basename" >&2; exit 1 ;;
+    esac
+    DISK="$ROOT/.vm-state/$DISK_NAME"
     [[ ! -L "$DISK" ]] || { echo "Refusing symlink virtual disk" >&2; exit 1; }
     if [[ ! -e "$DISK" ]]; then
       qemu-img create -f qcow2 "$DISK" 24G

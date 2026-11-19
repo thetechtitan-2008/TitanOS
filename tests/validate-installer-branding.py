@@ -49,4 +49,7 @@ assert header[:8] == b"\x89PNG\r\n\x1a\n"
 assert struct.unpack(">II", header[16:24]) == (3840, 2160)
 original = ROOT / "config/includes.chroot/usr/share/backgrounds/titanos/cinematic-blackhole.png"
 assert hashlib.sha256(image.read_bytes()).digest() == hashlib.sha256(original.read_bytes()).digest()
+# Live boot must request the splash as well as bundle its Plymouth theme.
+configure = (ROOT / "scripts/configure.sh").read_text()
+assert '--bootappend-live "boot=live components quiet splash"' in configure
 print("PASS: TitanOS installer and boot-splash source overlays are internally consistent.")

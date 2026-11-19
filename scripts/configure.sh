@@ -23,7 +23,7 @@ lb config \
   --firmware-binary true \
   --apt-recommends true \
   --checksums sha256 \
-  --bootappend-live "boot=live components quiet" \
+  --bootappend-live "boot=live components quiet splash" \
   --iso-application "TitanOS Live" \
   --iso-publisher "TitanOS Project" \
   --iso-volume "TITANOS_LIVE" \

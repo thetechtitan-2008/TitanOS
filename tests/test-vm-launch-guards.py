@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Static checks for the single-disposable-drive QEMU test launcher.
+
+Not a substitute for verifying the QEMU command and guest device list at runtime.
+"""
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+launcher = (root / "scripts/test-qemu.sh").read_text()
+installed = (root / "scripts/test-installed-qemu.sh").read_text()
+
+checks = (
+    'DISK_NAME="${TITANOS_VM_TEST_DISK_NAME:-titanos-install-test.qcow2}"',
+    'titanos-install-test.qcow2|titanos-branding-preview.qcow2)',
+    'DISK="$ROOT/.vm-state/$DISK_NAME"',
+    '[[ ! -L "$DISK" ]]',
+    "qemu-img create -f qcow2",
+    'file format: qcow2',
+    "^backing file:",
+    '-nodefaults -drive "file=$DISK,format=qcow2,if=virtio"',
+    'VARS_NAME="${TITANOS_VM_UEFI_VARS_NAME:-uefi-vars.fd}"',
+    'uefi-vars.fd|branding-preview-uefi-vars.fd)',
+    '[[ ! -L "$VARS_TARGET" ]]',
+    'if [[ ! -e "$VARS_TARGET" ]]',
+    'flock -n 9',
+)
+for item in checks:
+    assert item in launcher, item
+assert "TITANOS_VM_INSTALL_TEST" in launcher
+assert "titanos-install-test.qcow2" in installed
+assert "-cdrom" not in installed, "Installed boot must not depend on the live ISO"
+print("PASS: preview VM and installed-boot launcher source guardrails.")
