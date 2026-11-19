@@ -1,5 +1,15 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — STAGE 2 INSTALLED DESKTOP SIGN-IN VERIFIED
+
+- User successfully signed in to the **existing** `titanost` account inside the **installed 24 GiB TitanOS QCOW2**, booted in UEFI/TCG with `scripts/test-installed-qemu.sh` and **no ISO or host disk attached**. Unlike earlier attempts, user entered the password personally, without remote credential automation.
+- Independently inspected the running QEMU command line, which explicitly attaches only `.vm-state/titanos-install-test.qcow2` as `-drive ... if=virtio`, boot `c`, project-local OVMF variable state, and no `-cdrom`. QMP reports running and KVM disabled (TCG). Verified the **actual installed Xfce graphical session** shows TitanOS Test in panel, cinematic black-hole desktop image, desktop dock and **TitanOS Welcome application launching** after login.
+- Saved screenshot `docs/evidence/installed-uefi-signed-in-desktop-20261119.png`. **Stage 2 installation/independent UEFI boot/sign-in/desktop is now VERIFIED.** No installation, formatting or privileged changes were performed during this session.
+- **Follow-up UI bug:** TitanOS Welcome displays `You are trying the live edition` even in installed mode. Move to Stage 3 branding polishing. A full terminal/file-manager/network smoke test was not performed from the installed session; these belong in Stage 4 functionality testing. Do not claim network/audio/browser success from this screenshot.
+- Existing installed QEMU guest remains running under user control (TCG software emulation); do not stop it unexpectedly. Avoid nested KVM due prior WSL timeouts. Project files remain saved. The user-facing screenshot initially showed only wallpaper while session was loading; later QMP screenshot confirmed the top panel and application window rendered.
+- Stage 3 already has verified branded installer plus BIOS/TCG Plymouth splash-to-desktop in the latest rebuilt ISO. UEFI splash/installed Plymouth and full app functionality remain for later stages.
+
+
 ## 19 November 2026 — WSL recovered, Stage 3 Plymouth splash verified on BIOS/TCG
 
 - User executed `wsl --shutdown` in Windows PowerShell; the command returned to a normal prompt. On resuming work, Debian WSL launched normally and had ~3.2 GiB available RAM, with no QEMU VM running. Project branch remained at `01224b5`, existing Stage 2 and Stage 3 QCOW2 files untouched.
