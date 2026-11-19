@@ -1,5 +1,20 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — STAGE 1 CINEMATIC DESKTOP PASSED (source and VM)
+
+**Milestone scope:** live ISO visual experience, not an installed OS or release certification.
+
+- User manually rebuilt the ISO from the latest reviewed `feature/cinematic-wallpapers-and-installer-guard` branch; ISO modification date `2026-11-19 05:19:14 UTC`. SHA-256 verification and `bash scripts/release-check.sh` PASSED. Verified BIOS/UEFI El Torito entries and required package manifest.
+- Independently inspected `binary/live/filesystem.squashfs`: fixed `Cosmic Canvas` stylesheet (`font-weight:700`, no invalid `750`), GdkPixbuf version declaration and new Titan-Cosmos icons are packaged in the current rebuilt image.
+- **BIOS/KVM live boot succeeded** in a 1536 MiB, 1-vCPU QEMU guest **without guest hard disk**. Original black-hole wallpaper and native Orbit Hub appeared on the actual first-boot desktop.
+- Launched **Cosmic Canvas directly from Orbit Hub**, without any runtime patching; it opened cleanly and showed rendered previews, corrected GTK style and original icons. Clicking **Cosmic Binary** visibly changed the wallpaper. Clicking **Cinematic Singularity** restored the original 4K cinematic wallpaper. Evidence: `docs/evidence/cosmos04-gallery-launch-fixed-20261119.png`, `cosmos04-cosmic-binary-applied-20261119.png`, `cosmos04-cinematic-restored-20261119.png`.
+- Shut down BIOS VM cleanly via QMP; launched **UEFI/KVM** separately, same ISO and zero attached guest disks. Original GRUB cosmic boot menu rendered, and default UEFI live boot reached the graphical Xfce desktop with cinematic background and Orbit Hub. Switching user opened the **LightDM greeter with matching original cinematic black-hole image** and login form. Evidence: `docs/evidence/cosmos04-uefi-new-boot-menu-20261119.png`, `cosmos04-uefi-new-desktop-20261119.png`, `cosmos04-uefi-cinematic-greeter-20261119.png`.
+- Shut down UEFI VM cleanly via QMP. Both runs use virtual Ethernet only. Neither attached, partitioned, or touched external physical storage.
+- **Known remaining caveats:** Debian 6.12 KVM boot still shows intermittent kernel warning/trace at `change_page_attr_set_clr`; boot recovered on this test. Windows WSL service again produced intermittent `Wsl/Service/WSAETIMEDOUT` while nested KVM was active; later commands recovered. These issues are not fixed or declared harmless. The greeter image/form was verified, not account re-authentication.
+- Source regression checks passed before rebuild, and corrected GTK application was visually verified at runtime. Actual user-supplied custom image import was not tested end-to-end; only system gallery switching was verified. Physical Wi-Fi/Bluetooth, browser HTTPS, real audio, install-and-reboot, performance and security remain unverified.
+- **NEXT: Stage 2 planned, NOT AUTHORIZED FOR EXECUTION YET.** Use only a dedicated, project-local, disposable `24 GiB` QCOW2 to install in an isolated QEMU VM with a single virtual disk. Human must explicitly approve target/partition changes and authenticate inside guest; never attach roommate SSD or any Windows/host physical drive. Verify installed-system independent BIOS/UEFI boot, then future real hardware studies only after a separate safety review.
+
+
 ## 19 November 2026 — local reconciliation / Stage 1
 
 - Reconnected to the Windows/Debian development device and found verified 18 Nov BIOS/LightDM/cinematic desktop screenshot evidence still local. Preserved them under `docs/evidence/cosmos04-cinematic-{first-boot,clean-desktop,login-greeter}-20261118.png`.
