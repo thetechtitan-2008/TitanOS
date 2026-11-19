@@ -1,5 +1,15 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — local reconciliation / Stage 1
+
+- Reconnected to the Windows/Debian development device and found verified 18 Nov BIOS/LightDM/cinematic desktop screenshot evidence still local. Preserved them under `docs/evidence/cosmos04-cinematic-{first-boot,clean-desktop,login-greeter}-20261118.png`.
+- Found 13 GitHub branch commits advanced beyond original local checkout. **Integrated forward from remote instead of force-pushing or overwriting its GTK CSS fix, icon pack, CI configuration and documentation.** Original local commit preserved at `backup/step1-local-20261119`.
+- The ISO timestamp 18 Nov 17:41 is checksum verified OK, and the original cinematic-blackhole.png source SHA-256 matches `d56ee8294a70923b196397ead02085f56b8f250e17439029a7aac40dde92cda9`.
+- 19 Nov source tests PASS with bundled Python: `tests/validate-assets.py`, `tests/test-installer-probe.py`, `tests/desktop-startup.py`, `tests/rebuild-flow.sh`; `git diff --check` clean. GTK3 CSS loader requires GI runtime; use GitHub Actions to confirm it.
+- Added Python cache ignore patterns; do not commit `__pycache__` or generated pyc.
+- **Stage 1 not yet signed off:** Rebuild ISO from latest integrated branch via user-executed `sudo bash scripts/rebuild.sh` in Debian VS Code terminal, confirm checksum, test direct Cosmic Canvas launch, wallpaper selection, and matching greeter from the newly built ISO. Do not connect/format physical disks or move to Stage 2 before this runtime test.
+
+
 ## LATEST — Stage 1 cinematic QA: wallpaper & greeter verified; gallery crash fixed in source (18 November 2026)
 
 **This section supersedes older status below. Stage 1 is NOT fully signed off until a new ISO contains the fixed CSS and icons and its gallery is tested.**
