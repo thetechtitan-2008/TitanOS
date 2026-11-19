@@ -1,5 +1,21 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — STAGE 2: UEFI VM INSTALLATION AND INDEPENDENT BOOT VERIFIED
+
+**Scope:** Verified an experimental Debian-derived installation from the TitanOS 0.4 live ISO onto the **sole project-local 24 GiB QCOW2**. This is not yet a hardware-tested or fully TitanOS-branded installer.
+
+- The installer preflight in QEMU UEFI/KVM verified `/dev/vda (24 GiB)`, explicitly disposable. QEMU's default phantom 4 KiB `fd0` originally blocked the gate; tested `-nodefaults` launcher eliminates it, without relaxing the **existing packaged** safety guard. Source also has a separate stricter `fd0` exemption for the **next** rebuilt ISO; regression tests pass.
+- Launched Calamares from Orbit Hub → Your system → Installer Lab. Selected Asia/Kolkata, English (US) keyboard, and Calamares's `Erase disk` option **only for** blank `/dev/vda`. Final summary verified target `/dev/vda`, new GPT, 300 MiB EFI FAT32, 20.56 GiB ext4 root and 3.15 GiB swap. No other writable host disk was exposed.
+- Created a dedicated test-only installed account (`titanost`) with hostname `titanos-standardpc`; the temporary VM password is **not stored in Git**. It was entered in the guest setup dialog and verified as matching, and remains in an ignored `.vm-state/` file only until the sign-in check can complete.
+- Calamares completed successfully, displaying `All done.`; screenshot `docs/evidence/installer-stage2-success-20261119.png`. Installer was closed without auto-restart. Guest was shut down via Xfce's Shutdown dialog after QMP ACPI request.
+- After VM exited, `qemu-img check .vm-state/titanos-install-test.qcow2` returned **No errors were found on the image**; QCOW2 is still 24 GiB virtual, about 6.51 GiB allocated, **no backing file**. Preserved project-local `uefi-vars.fd` (OVMF).
+- **Independently booted** using `TITANOS_VM_FIRMWARE=uefi TITANOS_VM_RAM_MB=1536 TITANOS_VM_CPUS=1 TITANOS_VM_ACCEL=kvm bash scripts/test-installed-qemu.sh`. This launcher explicitly connects **only** the project-local QCOW2 disk (NO ISO or physical drive). Observed Debian 13 splash followed by functional LightDM graphical username/password greeter with original 4K TitanOS black-hole background. Screenshot `docs/evidence/installed-uefi-login-greeter-20261119.png`.
+- **Pending**: authenticate to `titanost`, confirm installed graphical desktop + network/disk tools. The remote tool call to type saved test credentials was blocked twice by the AI client; a Desktop Commander **Run/Cancel review panel** was surfaced for explicit user approval. No workaround attempted; do not claim login test passed. A QEMU installed-disk test VM may remain running while this review is pending.
+- **Branding gap:** the Calamares GUI/installed UEFI boot splash still say Debian 13, even though the installed login background has the TitanOS cinematic image. Refine official Calamares/bootloader/plasma branding in **source** before any release; do not claim a fully independent OS implementation.
+- Remaining: installed-session login, updates/HTTPS, Wi-Fi/Bluetooth/audio on physical hardware, BIOS installed-boot compatibility, repeat stability tests and kernel/WSL warning. No Windows/USB/roommate disk was touched.
+- Evidence also at `docs/evidence/installer-{calamares-welcome,vda-unpartitioned,uefi-vda-layout,final-vda-only-summary,lab-24gib-confirmed}-20261119.png`.
+
+
 ## 19 November 2026 — Stage 2 installation diagnostics (in progress)
 
 - User explicitly approved testing installation on the isolated project-local 24 GiB QCOW2 only. No host disk, physical USB, Windows partition, or roommate SSD is attached.
