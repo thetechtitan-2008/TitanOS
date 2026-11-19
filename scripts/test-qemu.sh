@@ -80,8 +80,12 @@ case "$INSTALL_TEST" in
     if qemu-img info "$DISK" | grep -q '^backing file:'; then
       echo "Refusing QCOW2 with an external backing file" >&2; exit 1
     fi
-    ARGS+=(-drive "file=$DISK,format=qcow2,if=virtio")
+    # Do not create QEMU's default empty 4 KiB ISA floppy. Without this,
+    # guest lsblk reports fd0 as a second disk despite only one QCOW2 target.
+    # VGA, CD-ROM, network, and virtio target are all explicitly configured.
+    ARGS+=(-nodefaults -drive "file=$DISK,format=qcow2,if=virtio")
     echo "INSTALLER TEST: ONLY disposable virtual disk attached: $DISK"
+    echo "No QEMU default floppy or other implicit drives."
     ;;
   *) echo "TITANOS_VM_INSTALL_TEST must be 0 or 1" >&2; exit 1 ;;
 esac

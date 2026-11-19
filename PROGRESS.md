@@ -1,5 +1,17 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — Stage 2 installation diagnostics (in progress)
+
+- User explicitly approved testing installation on the isolated project-local 24 GiB QCOW2 only. No host disk, physical USB, Windows partition, or roommate SSD is attached.
+- Inspected `.vm-state/titanos-install-test.qcow2`: correct format, 24 GiB virtual capacity, roughly 196 KiB allocated, no backing file, no active VM before test. Latest ISO is unchanged from the Stage 1 checksum-verified build.
+- Booted live UEFI/KVM guest with just the ISO and project-local QCOW2. Graphical desktop reached. `Installer Lab` **refused to open Calamares** with its multiple-disk warning; this is its intended fail-closed behavior. No disk partitioning was performed.
+- Diagnosed the actual guest with `lsblk -o NAME,TYPE,SIZE,MODEL`: `vda` 24 GiB **disk** (target), `fd0` 4 KiB **disk** (QEMU default empty legacy floppy), `sr0` 1.6 GiB **rom** (ISO), and `loop0` live squashfs. The spurious `fd0` caused the false positive; screenshot `docs/evidence/installer-probe-fd0-screenshot-20261119.png`.
+- Corrected the source safety check to ignore **only** empty `fd0` of 0–4096 bytes, still reject all other extra disk devices and require one `/dev/vda` of 16–128 GiB inside an accepted QEMU/KVM guest. Added tests for a valid empty floppy, oversized floppy, `fd1`, and a second virtio drive; all installer regression tests passed.
+- Added `-nodefaults` **only** to the installer-test QEMU launch path so it does not attach the default ISA floppy. The host explicitly attaches ISO, VGA, e1000 NIC and single `24 GiB` virtio disk, with a separate project-local OVMF firmware state. The rebuilt ISO still contains the old gate logic; test launcher avoids phantom drive until the next user-authorized rebuild includes source fix.
+- Safely shut down first UEFI VM. **Next:** test new launch without floppy; visually verify Calamares preflight only reports `/dev/vda`. Do not start write/erase/partition actions until the installer summary is checked. Independently boot installed QCOW2 without ISO before declaring Stage 2 complete.
+- Current installer and independent boot status: **NOT YET VERIFIED**. Prior Windows WSL nested KVM timeouts and Debian kernel warning remain.
+
+
 ## 19 November 2026 — STAGE 1 CINEMATIC DESKTOP PASSED (source and VM)
 
 **Milestone scope:** live ISO visual experience, not an installed OS or release certification.

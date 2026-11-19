@@ -31,6 +31,12 @@ def try_layout(virtual, disks, ok: bool):
 
 good = {"name": "vda", "size": 24 * 1024 ** 3, "type": "disk", "model": ""}
 try_layout("kvm", [good, {"name": "sr0", "size": 1200000000, "type": "rom"}], True)
+# A default QEMU i440fx exposes a harmless 4 KiB floppy as type=disk.
+try_layout("kvm", [good, {"name": "fd0", "size": 4096, "type": "disk"}], True)
+# Never exempt a substantial floppy, a second floppy, or another hard disk.
+try_layout("kvm", [good, {"name": "fd0", "size": 8192, "type": "disk"}], False)
+try_layout("kvm", [good, {"name": "fd1", "size": 4096, "type": "disk"}], False)
+try_layout("kvm", [good, {"name": "vdb", "size": 24 * 1024 ** 3, "type": "disk"}], False)
 try_layout("qemu", [good], True)
 try_layout("none", [good], False)
 try_layout("kvm", [{"name": "sda", "size": 24 * 1024 ** 3, "type": "disk"}], False)

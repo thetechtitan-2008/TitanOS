@@ -31,7 +31,16 @@ def probe_guest() -> tuple[bool, str]:
             text=True, check=True, timeout=5
         )
         devices = json.loads(disk_result.stdout).get("blockdevices", [])
-        writable = [d for d in devices if d.get("type") == "disk"]
+        # QEMU's empty, legacy floppy controller can expose fd0 as a 4 KiB
+        # "disk". That is not an installable hard drive. Ignore ONLY this
+        # exact tiny floppy; any other additional disk still locks the lab.
+        writable = [
+            d for d in devices
+            if d.get("type") == "disk" and not (
+                d.get("name") == "fd0"
+                and 0 <= int(d.get("size", -1)) <= 4096
+            )
+        ]
         if len(writable) != 1:
             return False, (
                 "Only one virtual hard disk may be attached. "
