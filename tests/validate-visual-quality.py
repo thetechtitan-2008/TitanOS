@@ -82,4 +82,12 @@ assert xft is not None
 for name, value in {"Antialias": "1", "Hinting": "1", "HintStyle": "hintslight", "RGBA": "none"}.items():
     assert xft.find(f"./property[@name='{name}']").get("value") == value, name
 
-print("PASS: installed/live Welcome notices, scalable store icon, panel sizes and typography.")
+# Compact status glyphs remain recognizable at small panel sizes without the
+# heavy background badge used by the full-size app icon family.
+status_dir = theme / "scalable/status"
+for icon_name in ("network-wireless-symbolic", "audio-volume-high-symbolic",
+                  "audio-volume-muted-symbolic", "battery-good-symbolic"):
+    symbol = ET.parse(status_dir / f"{icon_name}.svg").getroot()
+    assert symbol.attrib.get("viewBox") == "0 0 32 32"
+    assert len(list(symbol.iter())) <= 9, f"Over-detailed 16px icon: {icon_name}"
+print("PASS: live/installed Welcome, typography, panel sizing, and simplified status icons.")

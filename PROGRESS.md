@@ -1,5 +1,15 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — Stage 3 small-icon readability + native graphics VM experiment
+
+- Reopened working branch `feature/cinematic-wallpapers-and-installer-guard` and found newer checkpoint `fb6252f` with all 26 Xfce aliases, hinting and safe `virtio` adapter option already implemented. Verified clean Git and no QEMU running before this session.
+- Inspected prior icon sheet `docs/evidence/stage3-icon-family-static-review-20261119.png`: the Xfce launcher icon family is consistent at normal sizes, but tiny status indicators need simpler strokes for 16–24 px.
+- Added four **original** 32×32, simplified Titan-Cosmos status SVGs under `scalable/status`: `network-wireless-symbolic`, `audio-volume-high-symbolic`, `audio-volume-muted-symbolic`, `battery-good-symbolic`. Unlike full app badges, these feature uncluttered high-contrast glyphs, suitable for small panel positions. Expanded `tests/validate-visual-quality.py` to validate them; `tools/icon_review.py` now displays **30 SVG source entries**.
+- Local checks passed: `validate-visual-quality.py`, `validate-assets.py`, `test-vm-launch-guards.py`, `test-installer-probe.py`, `validate-installer-branding.py`, `rebuild-flow.sh`, `git diff --check`. GTK3 native parser still needs CI.
+- Launched new **diskless** BIOS/TCG test (`TITANOS_VM_VIDEO=virtio TITANOS_VM_RAM_MB=2048 TITANOS_VM_CPUS=1 TITANOS_VM_ACCEL=tcg TITANOS_VM_INSTALL_TEST=0`) to assess higher-resolution virtio display. This is the old ISO, and testing it does not apply the source-only icon additions. Do not attach the installed 24 GiB QCOW2, external drives, or host storage.
+- **Stage 3 is NOT signed off:** actual high-resolution modes 1920×1080/2560×1440, font rendering and icon fidelity on installed/new system remain unverified until native mode screenshots; real hardware GPU/HiDPI still pending. No privileged rebuild has been performed during this session.
+
+
 ## 19 November 2026 — Stage 3 graphical consistency and native-resolution diagnostics
 
 - Continued from clean GitHub checkpoint `6070416` on `feature/cinematic-wallpapers-and-installer-guard` and successfully fast-forwarded the Windows/Debian WSL checkout. Existing installed TitanOS QEMU VM (PID ~3705 at start) is running from the **original** 24 GiB QCOW2; this work does not restart, partition, modify or detach that VM, its UEFI NVRAM, or any physical disk.

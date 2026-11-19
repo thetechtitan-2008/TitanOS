@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Audio muted</title>
+  <path d="M4 12h6l7-6v20l-7-6H4z" fill="#9BA9C5" stroke="#9BA9C5" stroke-linejoin="round" stroke-width="1.5"/>
+  <path d="M22 12l7 8m0-8-7 8" stroke="#D0A4C2" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>
