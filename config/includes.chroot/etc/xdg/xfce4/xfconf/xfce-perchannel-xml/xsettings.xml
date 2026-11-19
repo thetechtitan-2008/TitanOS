@@ -8,4 +8,10 @@
   <property name="Gtk" type="empty">
     <property name="CursorThemeName" type="string" value="Adwaita"/>
   </property>
+  <property name="Xft" type="empty">
+    <property name="Antialias" type="int" value="1"/>
+    <property name="Hinting" type="int" value="1"/>
+    <property name="HintStyle" type="string" value="hintslight"/>
+    <property name="RGBA" type="string" value="none"/>
+  </property>
 </channel>

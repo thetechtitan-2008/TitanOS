@@ -56,7 +56,30 @@ store_icon = theme / "scalable/apps/titanos-software.svg"
 root = ET.parse(store_icon).getroot()
 assert root.attrib.get("viewBox") == "0 0 256 256", "Original software symbol must be scalable"
 assert "titanos-software" not in "\n".join(p.read_text(errors="ignore") for p in (CHROOT / "usr/share/applications").glob("*.desktop")), "Do not invent an operational app store launcher"
+# The actual Xfce dock launchers ask for org.xfce.* icon IDs, not the
+# generic icons that our first design pass supplied. Aliases must be exact.
+aliases = {
+    "org.xfce.filemanager": "system-file-manager",
+    "org.xfce.thunar": "system-file-manager",
+    "org.xfce.webbrowser": "web-browser",
+    "org.xfce.terminalemulator": "utilities-terminal",
+    "org.xfce.terminal": "utilities-terminal",
+    "org.xfce.settings.manager": "preferences-system",
+}
+for alias, original in aliases.items():
+    new_path = theme / "scalable/apps" / f"{alias}.svg"
+    old_path = theme / "scalable/apps" / f"{original}.svg"
+    assert new_path.read_bytes() == old_path.read_bytes(), f"Missing/stale Xfce icon alias: {alias}"
+for name in ("org.xfce.mousepad", "org.xfce.appfinder"):
+    icon_path = theme / "scalable/apps" / f"{name}.svg"
+    icon_root = ET.parse(icon_path).getroot()
+    assert icon_root.attrib.get("viewBox") == "0 0 128 128", name
 assert "Noto Sans 11" in (CHROOT / "usr/local/share/titanos/apply-desktop.sh").read_text()
 assert "Noto Sans 11" in (CHROOT / "etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml").read_text()
+xfsettings = ET.parse(CHROOT / "etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml").getroot()
+xft = xfsettings.find("./property[@name='Xft']")
+assert xft is not None
+for name, value in {"Antialias": "1", "Hinting": "1", "HintStyle": "hintslight", "RGBA": "none"}.items():
+    assert xft.find(f"./property[@name='{name}']").get("value") == value, name
 
 print("PASS: installed/live Welcome notices, scalable store icon, panel sizes and typography.")

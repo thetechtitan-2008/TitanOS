@@ -36,12 +36,20 @@ esac
 if [[ "$MODE" == kvm && ! -w /dev/kvm ]]; then
   echo "KVM is unavailable; don't weaken permissions" >&2; exit 1
 fi
+# The standard emulated VGA is the safe default. Virtio exposes a modern
+# DRM/KMS device for controlled high-resolution display experiments, but
+# must be explicitly chosen; this does not provide host GPU acceleration.
+VIDEO="${TITANOS_VM_VIDEO:-std}"
+case "$VIDEO" in
+  std|virtio) ;;
+  *) echo "Invalid virtual video adapter (choose std or virtio)" >&2; exit 1 ;;
+esac
 umask 077
 exec 9>"$ROOT/.vm-state/vm.lock"
 flock -n 9 || { echo "Another TitanOS test VM is running" >&2; exit 1; }
 ARGS=(-name "TitanOS Installed Test" -m "$RAM" -smp "$CPUS"
   -drive "file=$DISK,format=qcow2,if=virtio"
-  -boot c -vga std -nic user,model=e1000 -no-reboot
+  -boot c -vga "$VIDEO" -nic user,model=e1000 -no-reboot
   -qmp "unix:$ROOT/.vm-state/qmp.sock,server=on,wait=off")
 if [[ "$MODE" == kvm ]]; then ARGS+=(-accel kvm -cpu host)
 else ARGS+=(-accel tcg,thread=multi); fi

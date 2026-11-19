@@ -57,8 +57,9 @@ def render(output: Path) -> None:
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:#080d1a;color:#edf2ff}
-main{max-width:1280px;margin:0 auto;padding:40px 24px 70px}
-header{padding:0 0 24px;border-bottom:1px solid #263249}
+main{max-width:1700px;margin:0 auto;padding:40px 24px 70px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+header,footer{grid-column:1/-1}header{padding:0 0 24px;border-bottom:1px solid #263249}
+@media(max-width:1300px){main{grid-template-columns:1fr}}
 h1{font-size:28px;letter-spacing:-.025em;margin:0 0 10px}
 p{color:#aabbd6;line-height:1.6;max-width:780px}
 .icon{margin:18px 0;padding:22px;border:1px solid #263650;background:#101a2d;border-radius:20px}

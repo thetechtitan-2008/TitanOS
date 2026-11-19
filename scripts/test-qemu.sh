@@ -31,13 +31,19 @@ if [[ "$MODE" == kvm && ! -w /dev/kvm ]]; then
   echo "KVM is not accessible to this user; do not weaken /dev/kvm permissions." >&2
   exit 1
 fi
+# Optional guest DRM/KMS high-resolution experiment. Keep proven VGA by default.
+VIDEO="${TITANOS_VM_VIDEO:-std}"
+case "$VIDEO" in
+  std|virtio) ;;
+  *) echo "Invalid virtual video adapter (choose std or virtio)" >&2; exit 1 ;;
+esac
 umask 077
 [[ ! -L .vm-state ]] || { echo "Refusing symlink VM state directory" >&2; exit 1; }
 mkdir -p .vm-state
 exec 9>.vm-state/vm.lock
 flock -n 9 || { echo "A TitanOS test VM is already running." >&2; exit 1; }
 ARGS=(-name "TitanOS Live Test" -m "$RAM" -smp "$CPUS" -cdrom "$ISO"
-  -boot d -vga std -nic user,model=e1000 -no-reboot
+  -boot d -vga "$VIDEO" -nic user,model=e1000 -no-reboot
   -qmp "unix:$ROOT/.vm-state/qmp.sock,server=on,wait=off")
 if [[ "$MODE" == kvm ]]; then ARGS+=(-accel kvm -cpu host)
 else ARGS+=(-accel tcg,thread=multi); fi

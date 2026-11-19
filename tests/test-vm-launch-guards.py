@@ -23,10 +23,16 @@ checks = (
     '[[ ! -L "$VARS_TARGET" ]]',
     'if [[ ! -e "$VARS_TARGET" ]]',
     'flock -n 9',
+    'VIDEO="${TITANOS_VM_VIDEO:-std}"',
+    'std|virtio)',
+    '-vga "$VIDEO"',
 )
 for item in checks:
     assert item in launcher, item
 assert "TITANOS_VM_INSTALL_TEST" in launcher
 assert "titanos-install-test.qcow2" in installed
+assert 'VIDEO="${TITANOS_VM_VIDEO:-std}"' in installed
+assert 'std|virtio)' in installed
+assert '-vga "$VIDEO"' in installed
 assert "-cdrom" not in installed, "Installed boot must not depend on the live ISO"
 print("PASS: preview VM and installed-boot launcher source guardrails.")
