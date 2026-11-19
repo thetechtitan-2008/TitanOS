@@ -48,8 +48,21 @@ if [[ "$ISO" == titanos-amd64.hybrid.iso && -r titanos-amd64.packages ]]; then
 else
     echo "NOTE: package manifest skipped for this file"
 fi
+if [[ "$ISO" == titanos-amd64.hybrid.iso ]]; then
+    if command -v python3 >/dev/null 2>&1; then
+        PYTHON=python3
+    elif [[ -x chroot/usr/bin/python3 ]]; then
+        PYTHON=chroot/usr/bin/python3
+    else
+        echo "FAIL: Python unavailable; cannot compare bundled graphics against source" >&2
+        exit 1
+    fi
+    command -v unsquashfs >/dev/null || { echo "FAIL: unsquashfs missing" >&2; exit 1; }
+    echo "Checking graphics assets against live filesystem..."
+    "$PYTHON" tests/verify-graphics-in-iso.py
+fi
 printf '\n'
 echo "Static ISO verification PASS."
 echo "NOT YET PROVEN: successful installation; reboot from disk; Wi-Fi/Bluetooth"
-echo "on physical hardware; release security/stability; current source vs ISO identity."
+echo "on physical hardware; release security/stability; full ISO/source reproducibility."
 echo "This script never mounts, partitions, flashes, modifies or boots an OS."

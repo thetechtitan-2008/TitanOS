@@ -1,5 +1,15 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — New ISO built and graphics provenance verified
+
+- User ran `sudo bash scripts/rebuild.sh` after Stage 3 icon and UI source changes. Verified freshly rebuilt ISO modification time `2026-11-19 14:54 UTC`, current SHA-256 manifest, and all required BIOS/UEFI El Torito entries + package manifest via `scripts/release-check.sh`. Existing old ISOs are archived in `releases/`.
+- Verified the **actual rebuilt squashfs** contains all four new simplified Titan-Cosmos status icons, installed-versus-live Welcome text fix, Noto Sans 11 and slight grayscale font hinting. This is not just a source-code claim.
+- Added `tests/verify-graphics-in-iso.py`, a read-only SHA-256 comparison of **13 critical source UI files** against the actual live filesystem inside `binary/live/filesystem.squashfs`. All 13 matched. Extended `scripts/release-check.sh` so future default-ISO checks also verify the packaged graphics, failing closed for missing tools or stale art. Full ISO reproducibility is not yet proven.
+- Ran prior local checks: `validate-visual-quality.py`, `validate-assets.py`, `validate-installer-branding.py`, `test-vm-launch-guards.py`, `test-installer-probe.py`, and generated a fresh 30-icon scalable source review.
+- Started a **DISKLESS** BIOS QEMU live test with proven `TITANOS_VM_ACCEL=tcg`, `TITANOS_VM_VIDEO=std`, 1536 MiB and one emulated CPU. This guest has **NO physical or virtual hard disk attached**; saved installed `.vm-state/titanos-install-test.qcow2`, blank branding preview QCOW2 and firmware files are not attached. Boot screenshot reached a 1280×800 image; full desktop and icon run-time QA still need visual confirmation before Stage 3 sign-off.
+- The new SVGs are bundled and correct, but **1080p/1440p/HiDPI are not verified**. QEMU's software graphics and low-resolution screen scaling are still a likely quality bottleneck. Real hardware visuals, app usability, stability and security remain future milestones. Do not claim macOS-equivalent final quality or make physical-disk changes.
+
+
 ## 19 November 2026 — Stage 3 small-icon readability + native graphics VM experiment
 
 - Reopened working branch `feature/cinematic-wallpapers-and-installer-guard` and found newer checkpoint `fb6252f` with all 26 Xfce aliases, hinting and safe `virtio` adapter option already implemented. Verified clean Git and no QEMU running before this session.
