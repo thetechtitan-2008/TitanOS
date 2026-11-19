@@ -9,14 +9,18 @@ import hashlib
 import struct
 
 ROOT = Path(__file__).resolve().parents[1]
-AFTER = ROOT / "config/includes.chroot_after_packages"
-CAL = AFTER / "etc/calamares"
+INCLUDES = ROOT / "config/includes.chroot"
+# Debian live-build's select_includes_chroot() rejects simultaneous content
+# in includes.chroot and includes.chroot_after_packages: fail before rebuild.
+ALTERNATE = ROOT / "config/includes.chroot_after_packages"
+assert not ALTERNATE.exists() or not any(p.is_file() for p in ALTERNATE.rglob("*"))
+CAL = INCLUDES / "etc/calamares"
 SETTINGS = (CAL / "settings.conf").read_text()
 BRAND = CAL / "branding/titanos"
 DESC = (BRAND / "branding.desc").read_text()
 QML = (BRAND / "show.qml").read_text()
-PLYMOUTH = AFTER / "usr/share/plymouth/themes/titanos"
-CONF = (AFTER / "etc/plymouth/plymouthd.conf").read_text()
+PLYMOUTH = INCLUDES / "usr/share/plymouth/themes/titanos"
+CONF = (INCLUDES / "etc/plymouth/plymouthd.conf").read_text()
 SCRIPT = (PLYMOUTH / "titanos.script").read_text()
 THEME = (PLYMOUTH / "titanos.plymouth").read_text()
 

@@ -1,5 +1,14 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 Nov 2026 — Stage 2 sign-in approval and Stage 3 build preflight
+
+- User explicitly authorized continuing; however, remote Desktop Commander rejected test-account credential typing and opened a per-command **Run/Cancel** review. User still must approve that exact action in the panel; generic chat approval does not bypass the client gate. Installed desktop login is therefore **not yet verified**. Existing installed QCOW2 and UEFI firmware state are untouched.
+- Critical prebuild issue found and fixed: Debian live-build's `select_includes_chroot()` **rejects simultaneous nonempty** `config/includes.chroot/` and `config/includes.chroot_after_packages/`. The prior Stage 3 source commit `3887a3c` mistakenly populated the latter while the former already existed. Merged **all** TitanOS Calamares and Plymouth branding overlays into `config/includes.chroot/` and removed the conflicting tracked after-packages files; the source regression `tests/validate-installer-branding.py` now fails if either directory is populated simultaneously.
+- Local tests passed after fix: `validate-installer-branding.py`, `validate-assets.py`, `test-installer-probe.py`, `rebuild-flow.sh`, and `git diff --check`. Existing ISO and its checksum were previously verified, but it is **not yet rebuilt** with Stage 3 changes; new installer branding is only a source proposal pending runtime verification.
+- Never attach real disks, never bypass blocked `sudo` or remote approval, and never reinstall onto the already verified QCOW2. The next ISO rebuild still needs **user-run** `sudo bash scripts/rebuild.sh` in the Debian terminal, then fresh isolated VM testing.
+- Remaining Stage 2 gate: approve the dedicated guest login via review panel and verify installed desktop session. Stage 3: rebuild and visually test Calamares/Plymouth/GRUB branding on fresh disposable test VM.
+
+
 ## 19 November 2026 — Step 2 follow-up: installer and boot branding source prepared
 
 - Reconnected at 15:01 IST; working tree initially clean at `9ba0d0d`, installed QCOW2 still present and running as a QEMU UEFI VM. A black screenshot was just display sleep; clicking the top-left corner woke the **same installed LightDM login greeter**. No sign-in attempt was performed because the earlier remote credential-entry action requires explicit Run approval; **installed user desktop login remains unverified**.
