@@ -1,0 +1,9 @@
+# TitanOS Cosmos alpha splash. Only uses local imagery.
+# No boot progress indicators or passphrase UI: do not deploy to encrypted disks.
+Window.SetBackgroundTopColor(0.012, 0.016, 0.043);
+Window.SetBackgroundBottomColor(0.012, 0.016, 0.043);
+
+cosmos = Image("cinematic-blackhole.png");
+cosmos_scaled = cosmos.Scale(Window.GetWidth(), Window.GetHeight());
+cosmos_sprite = Sprite(cosmos_scaled);
+cosmos_sprite.SetPosition(0, 0, -100);

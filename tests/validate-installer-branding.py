@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Static guardrails for TitanOS Calamares and Plymouth source overlays.
+
+Does not claim the theme renders until an actual rebuilt ISO is tested.
+"""
+from pathlib import Path
+from xml.etree import ElementTree
+import hashlib
+import struct
+
+ROOT = Path(__file__).resolve().parents[1]
+AFTER = ROOT / "config/includes.chroot_after_packages"
+CAL = AFTER / "etc/calamares"
+SETTINGS = (CAL / "settings.conf").read_text()
+BRAND = CAL / "branding/titanos"
+DESC = (BRAND / "branding.desc").read_text()
+QML = (BRAND / "show.qml").read_text()
+PLYMOUTH = AFTER / "usr/share/plymouth/themes/titanos"
+CONF = (AFTER / "etc/plymouth/plymouthd.conf").read_text()
+SCRIPT = (PLYMOUTH / "titanos.script").read_text()
+THEME = (PLYMOUTH / "titanos.plymouth").read_text()
+
+assert SETTINGS.splitlines().count("branding: titanos") == 1
+assert "branding: debian" not in SETTINGS
+for required in ("- partition", "- mount", "- unpackfs", "- bootloader",
+                 "- users", "- initramfs", "prompt-install: false",
+                 "dont-chroot: false"):
+    assert required in SETTINGS, required
+assert "componentName: titanos" in DESC
+assert "bootloaderEntryName: TitanOS" in DESC
+for image in ("productLogo", "productIcon", "productWelcome"):
+    assert f'{image}:' in DESC and '"titanos.svg"' in DESC
+ElementTree.parse(BRAND / "titanos.svg")
+assert "import calamares.slideshow 1.0" in QML
+assert "file:///usr/share/backgrounds/titanos/cinematic-blackhole.png" in QML
+assert QML.count("{") == QML.count("}")
+assert "Theme=titanos" in CONF
+assert "ModuleName=script" in THEME
+assert "ScriptFile=/usr/share/plymouth/themes/titanos/titanos.script" in THEME
+assert 'Image("cinematic-blackhole.png")' in SCRIPT
+image = PLYMOUTH / "cinematic-blackhole.png"
+with image.open("rb") as handle:
+    header = handle.read(24)
+assert header[:8] == b"\x89PNG\r\n\x1a\n"
+assert struct.unpack(">II", header[16:24]) == (3840, 2160)
+original = ROOT / "config/includes.chroot/usr/share/backgrounds/titanos/cinematic-blackhole.png"
+assert hashlib.sha256(image.read_bytes()).digest() == hashlib.sha256(original.read_bytes()).digest()
+print("PASS: TitanOS installer and boot-splash source overlays are internally consistent.")

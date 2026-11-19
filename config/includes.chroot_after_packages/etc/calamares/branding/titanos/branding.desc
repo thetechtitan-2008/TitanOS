@@ -1,0 +1,39 @@
+---
+componentName: titanos
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 920px,650px
+windowPlacement: center
+
+strings:
+    productName:         TitanOS
+    shortProductName:    TitanOS
+    version:             0.4 Alpha
+    shortVersion:        0.4
+    versionedName:       TitanOS 0.4 Alpha
+    shortVersionedName:  TitanOS 0.4
+    bootloaderEntryName: TitanOS
+    productUrl:          https://github.com/thetechtitan-2008/TitanOS
+    supportUrl:          https://github.com/thetechtitan-2008/TitanOS/issues
+    knownIssuesUrl:      https://github.com/thetechtitan-2008/TitanOS/issues
+    releaseNotesUrl:     https://github.com/thetechtitan-2008/TitanOS
+    donateUrl:           https://github.com/thetechtitan-2008/TitanOS
+
+sidebar: widget
+navigation: widget
+
+images:
+    productLogo:         "titanos.svg"
+    productIcon:         "titanos.svg"
+    productWelcome:      "titanos.svg"
+
+slideshow: "show.qml"
+
+style:
+    SidebarBackground:        "#0b1029"
+    SidebarText:              "#eff2ff"
+    SidebarTextCurrent:       "#ffffff"
+    SidebarBackgroundCurrent: "#242b58"
+
+slideshowAPI: 2

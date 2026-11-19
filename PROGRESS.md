@@ -1,5 +1,16 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — Step 2 follow-up: installer and boot branding source prepared
+
+- Reconnected at 15:01 IST; working tree initially clean at `9ba0d0d`, installed QCOW2 still present and running as a QEMU UEFI VM. A black screenshot was just display sleep; clicking the top-left corner woke the **same installed LightDM login greeter**. No sign-in attempt was performed because the earlier remote credential-entry action requires explicit Run approval; **installed user desktop login remains unverified**.
+- Verified upstream Debian 13's packaged Calamares still has `/etc/calamares/settings.conf` with `branding: debian`. Created a late after-package overlay under `config/includes.chroot_after_packages/etc/calamares/` with **all official install stages retained**, changing only `branding: debian` → `branding: titanos`. Confirmed exactly this one-line difference against the currently shipped root filesystem's settings.
+- Added `branding/titanos/branding.desc`, the existing Titan-Cosmos SVG logo, and a QML slideshow using the original 4K cosmic image through a **local file URL**. New installer references TitanOS 0.4 Alpha, GitHub support/issues, and cosmic dark-theme colours; no disk-logic or installer module sequence changes.
+- Added experimental `config/includes.chroot_after_packages/usr/share/plymouth/themes/titanos/` boot-splash script/theme/4K image and `etc/plymouth/plymouthd.conf` choosing `Theme=titanos`. This is an *untested source proposal*; no input/passphrase UI in the script, so **never use for encrypted physical disks** until supported and tested. Installed Calamares may override theme during setup; verify on newly installed VM.
+- New `tests/validate-installer-branding.py` verifies paths, Calamares branding selection and required stages, SVG validity, local slideshow image, matching source image SHA-256, Plymouth descriptor and selection. Added this check to `.github/workflows/source-checks.yml`; local test passed with bundled Python. Re-ran `test-installer-probe.py`, `validate-assets.py`, `rebuild-flow.sh`, and `git diff --check`; all passed.
+- **IMPORTANT:** All branding files are in Git source ONLY. Existing ISO and already installed QCOW2 are untouched; not yet visually tested. A new ISO still requires the human to run `cd ~/my-os && sudo bash scripts/rebuild.sh` with the existing script (which archives/checksums prior ISO before replacing). After that, test branded Calamares without installing, and Plymouth only on a **new disposable test QCOW2**; never overwrite the verified installed QCOW2, host physical drives or another person's SSD.
+- Remaining critical tests: explicit approval for guest login check, newly built ISO branding, new installed boot splash and bootloader text, browser HTTPS/connectivity, additional UEFI and BIOS installed boot, security and WSL/kernel-warning diagnosis.
+
+
 ## 19 November 2026 — STAGE 2: UEFI VM INSTALLATION AND INDEPENDENT BOOT VERIFIED
 
 **Scope:** Verified an experimental Debian-derived installation from the TitanOS 0.4 live ISO onto the **sole project-local 24 GiB QCOW2**. This is not yet a hardware-tested or fully TitanOS-branded installer.
