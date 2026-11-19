@@ -41,6 +41,27 @@ if command -v xfconf-query >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
   xfconf-query -c xsettings -p /Xft/DPI 2>/dev/null | awk '{print "Xfce DPI override: " $0}' || true
   xfconf-query -c xsettings -p /Net/FontName 2>/dev/null | awk '{print "UI font: " $0}' || true
 fi
+printf '\n[Graphics driver and compositor — read only]\n'
+if [ -r /proc/fb ]; then
+  printf 'Kernel framebuffer: '
+  tr '\n' ' ' </proc/fb
+  printf '\n'
+fi
+if command -v lspci >/dev/null 2>&1; then
+  lspci 2>/dev/null | grep -Ei 'vga|3d controller|display controller' || true
+fi
+if command -v xrandr >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
+  xrandr --listproviders 2>/dev/null | head -n 12 || true
+fi
+for process in xfwm4 xfce4-panel xfdesktop Xorg; do
+  if command -v pgrep >/dev/null 2>&1; then
+    pgrep -a -x "$process" 2>/dev/null | head -n 3 || true
+  fi
+done
+printf '\n[Session diagnostics]\n'
+if command -v loginctl >/dev/null 2>&1 && [ -n "${XDG_SESSION_ID:-}" ]; then
+  loginctl show-session "$XDG_SESSION_ID" -p Type -p State -p Active 2>/dev/null || true
+fi
 printf '%s\n' 'For crisp full-screen graphics, match the guest display mode to the actual monitor instead of enlarging a 1280x800 image.'
 printf '%s\n' 'Use Settings > Display to select a supported native mode; this report never changes resolution.'
 printf '\n[Reminder]\n'

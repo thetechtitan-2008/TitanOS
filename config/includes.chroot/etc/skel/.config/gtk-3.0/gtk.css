@@ -1,8 +1,50 @@
-/* TitanOS Cosmos: muted glass-like surfaces, legible crisp controls. */
-.xfce4-panel { background-color: rgba(11, 16, 32, 0.96); color: #eaf0ff; }
-.xfce4-panel button { border-radius: 10px; margin: 3px; }
-.xfce4-panel button:hover { background-image: none; background-color: #293751; }
-.xfce4-panel button:checked { background-image: none; background-color: #334b6b; }
-#whiskermenu-button { padding: 0 13px; font-weight: bold; }
-#XfcePanelWindow-2 { border-radius: 20px; border: 1px solid #34445d; padding: 5px 11px; }
-tooltip { border-radius: 10px; }
+/* TitanOS Cosmos — calibrated dark chrome for new Xfce profiles.
+   GTK3 styling only: no animation timers, blur shaders, or Apple assets. */
+.xfce4-panel {
+  background-color: rgba(9, 14, 28, 0.97);
+  color: #ecf2ff;
+}
+#XfcePanelWindow-1 {
+  border-bottom: 1px solid rgba(121, 146, 184, 0.30);
+}
+#XfcePanelWindow-2 {
+  background-color: rgba(15, 22, 42, 0.96);
+  border-radius: 20px;
+  border: 1px solid rgba(141, 165, 204, 0.43);
+  padding: 5px 10px;
+}
+.xfce4-panel button {
+  background-image: none;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: #e9f1ff;
+  margin: 3px 2px;
+  padding: 4px 7px;
+}
+.xfce4-panel button:hover {
+  background-image: none;
+  background-color: rgba(111, 145, 218, 0.25);
+  border-color: rgba(151, 183, 239, 0.32);
+}
+.xfce4-panel button:checked,
+.xfce4-panel button:active {
+  background-image: none;
+  background-color: rgba(127, 151, 239, 0.34);
+  border-color: rgba(178, 202, 255, 0.48);
+}
+.xfce4-panel button:focus {
+  border-color: #9bdfe5;
+}
+#whiskermenu-button {
+  padding: 0 12px;
+  font-weight: bold;
+}
+tooltip {
+  background-color: #16213a;
+  color: #eff5ff;
+  border: 1px solid #465a7c;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+tooltip label { color: #eff5ff; }

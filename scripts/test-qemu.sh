@@ -61,6 +61,20 @@ flock -n 9 || { echo "A TitanOS test VM is already running." >&2; exit 1; }
 ARGS=(-name "TitanOS Live Test" -m "$RAM" -smp "$CPUS" -cdrom "$ISO"
   -boot d "${VIDEO_ARGS[@]}" -nic user,model=e1000 -no-reboot
   -qmp "unix:$ROOT/.vm-state/qmp.sock,server=on,wait=off")
+# Optional guest serial capture for diagnosing a blank graphical transition.
+# Captures only serial output, not screenshots, credentials or host files.
+# The guest must expose ttyS0 (e.g. with a temporary boot-menu console=ttyS0
+# argument) for kernel messages; an empty log is not evidence of a successful boot.
+case "${TITANOS_VM_SERIAL_LOG:-0}" in
+  0) ;;
+  1)
+    SERIAL_LOG="$ROOT/.vm-state/live-serial.log"
+    [[ ! -L "$SERIAL_LOG" ]] || { echo "Refusing symlink serial log" >&2; exit 1; }
+    ARGS+=(-serial "file:$SERIAL_LOG")
+    echo "Serial capture: $SERIAL_LOG (requires guest ttyS0 output)"
+    ;;
+  *) echo "TITANOS_VM_SERIAL_LOG must be 0 or 1" >&2; exit 1 ;;
+esac
 if [[ "$MODE" == kvm ]]; then ARGS+=(-accel kvm -cpu host)
 else ARGS+=(-accel tcg,thread=multi); fi
 
