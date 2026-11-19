@@ -1,5 +1,14 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — Stage 3/4 genuine software center source integration and 1080p black-screen diagnosis
+
+- Reconnected to the online Windows/WSL development machine and recovered a clean Git checkpoint at cc32ff0. Confirmed latest recorded Stage 3 real GTK/HiDPI previews and 1080p Plymouth boot screenshot.
+- Inspected running diskless QEMU BIOS/TCG guest using QMP: screenshot remained a **uniform black 1920×1080 frame** after the prior branded boot image, without any visible Xfce desktop. This is **NOT** a successful 1080p desktop test. Sent QMP quit and subsequently confirmed no qemu-system process running; did not touch the separately installed 24 GiB QCOW2 or host disks. Do not start an overlapping VM.
+- Added a real (not simulated) Software Center path to the **future ISO source**: Debian 13 `gnome-software`, `gnome-software-plugin-deb` and `packagekit` in the desktop package list, a proper `titanos-software.desktop` file targeting `gnome-software`, and a 7th launcher in the new-user Xfce dock reusing the original `titanos-software.svg` art. Added source assertions to the visual-quality test. This is *source-only* until an ISO rebuild; actual network access, installation, update permissions, cache metadata and runtime appearance have NOT been verified.
+- The current WSL Debian toolchain unexpectedly lacks `python3` and `/usr/bin/python3` (although earlier checkpoints ran it). Therefore Python-based source tests and real GTK runtime QA could not be rerun in this session; `git diff --check` passes. Check Python availability before the next rebuild; do not claim tests passed.
+- Next: restore developer-side test tooling without weakening VM/hardware safety; run visual/assets/GTK tests, validate package dependencies and disk space; then have user rebuild ISO with the privileged script if needed, test new live ISO with isolated diskless VM, confirm genuine Xfce 1080p desktop and actual app-center launch. The known-good installed VM does not update automatically. Stage 3 is NOT signed off and TitanOS remains experimental alpha.
+
+
 ## 19 November 2026 — Stage 3 actual GTK design QA and safe 1080p EDID source support
 
 - Under WSLg, successfully launched **TitanOS's actual GTK3 Welcome source** without QEMU by using bundled GTK3/PyGObject libs and original SVG icon theme. This is more reliable than repeated nested VM hangs for application-layout QA; it does NOT test the full Xfce desktop or native GPU.

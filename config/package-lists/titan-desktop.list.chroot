@@ -34,3 +34,7 @@ python3
 python3-gi
 gir1.2-gtk-3.0
 xfce4-taskmanager
+# Real Debian software catalogue with PackageKit; no simulated app store.
+gnome-software
+gnome-software-plugin-deb
+packagekit

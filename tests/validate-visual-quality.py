@@ -55,12 +55,19 @@ def setting(panel, name):
     return int(panel.find(f"./property[@name='{name}']").attrib["value"])
 assert setting(top, "size") >= 40 and setting(top, "icon-size") >= 20
 assert setting(dock, "icon-size") >= 40 and setting(dock, "size") >= 60
+software_plugin = xml.find("./property[@name='plugins']/property[@name='plugin-26']")
+assert software_plugin is not None, "Real software centre must have a dock launcher"
+assert software_plugin.find(".//value").get("value") == "titanos-software.desktop"
 
 theme = CHROOT / "usr/share/icons/Titan-Cosmos"
 store_icon = theme / "scalable/apps/titanos-software.svg"
 root = ET.parse(store_icon).getroot()
 assert root.attrib.get("viewBox") == "0 0 256 256", "Original software symbol must be scalable"
-assert "titanos-software" not in "\n".join(p.read_text(errors="ignore") for p in (CHROOT / "usr/share/applications").glob("*.desktop")), "Do not invent an operational app store launcher"
+software_entry = (CHROOT / "usr/share/applications/titanos-software.desktop").read_text()
+assert "Exec=gnome-software" in software_entry and "TryExec=gnome-software" in software_entry
+packages = (ROOT / "config/package-lists/titan-desktop.list.chroot").read_text().splitlines()
+for required in ("gnome-software", "gnome-software-plugin-deb", "packagekit"):
+    assert required in packages, f"Missing genuine software backend: {required}"
 # The actual Xfce dock launchers ask for org.xfce.* icon IDs, not the
 # generic icons that our first design pass supplied. Aliases must be exact.
 aliases = {

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TitanOS Software
+GenericName=Software Center
+Comment=Browse, install and update Debian software with GNOME Software
+Exec=gnome-software
+TryExec=gnome-software
+Icon=titanos-software
+Terminal=false
+Categories=System;PackageManager;GTK;
+Keywords=software;applications;updates;packages;store;
+StartupNotify=true
