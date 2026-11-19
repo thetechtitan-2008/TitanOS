@@ -29,4 +29,16 @@ for path in sorted((THEME / "scalable").glob("*/*.svg")):
             f"{pixbuf.get_width()}x{pixbuf.get_height()}"
         )
         count += 1
-print(f"PASS: {count} GTK3 vector-icon rasterizations across four logical sizes.")
+# Verify the icon resolver picks our visually simplified 16/24px artwork,
+# not the complex 128-unit scalable app badges at tiny panel sizes.
+compact_names = ("titanos", "org.xfce.filemanager", "org.xfce.webbrowser",
+                 "org.xfce.terminalemulator", "org.xfce.settings.manager",
+                 "org.xfce.appfinder", "org.xfce.mousepad", "titanos-software")
+for name in compact_names:
+    for size in (16, 24):
+        found = theme.lookup_icon(name, size, Gtk.IconLookupFlags.FORCE_SIZE)
+        assert found is not None, f"Icon theme could not resolve {name}"
+        expected = THEME / f"{size}x{size}/apps/{name}.svg"
+        chosen = Path(found.get_filename())
+        assert chosen == expected, f"{name} at {size}px uses {chosen}, expected {expected}"
+print(f"PASS: {count} GTK3 vector rasterizations; 16 compact icon resolver checks.")

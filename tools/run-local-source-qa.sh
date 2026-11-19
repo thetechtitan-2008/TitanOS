@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Run TitanOS source QA without root privileges or changing the host distro.
+# On an intentionally minimal WSL host, reuse the live-build Python binary
+# and GTK runtime already present under ignored chroot/.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+if command -v python3 >/dev/null 2>&1; then
+  PYTHON="$(command -v python3)"
+else
+  PYTHON="$ROOT/chroot/usr/bin/python3"
+  [[ -x "$PYTHON" ]] || { echo "Python 3 is unavailable (including chroot fallback)" >&2; exit 1; }
+  [[ ! -L .vm-state ]] || { echo "Refusing symlink .vm-state directory" >&2; exit 1; }
+  mkdir -p .vm-state/local-qa-bin
+  LINK="$ROOT/.vm-state/local-qa-bin/python3"
+  if [[ -e "$LINK" || -L "$LINK" ]]; then
+    [[ -L "$LINK" && "$(readlink "$LINK")" == "$PYTHON" ]] || {
+      echo "Refusing to replace an existing Python QA executable" >&2
+      exit 1
+    }
+  else
+    ln -s "$PYTHON" "$LINK"
+  fi
+  export PATH="$ROOT/.vm-state/local-qa-bin:$PATH"
+  echo "TitanOS QA: reusing build-root Python, no system installation"
+fi
+
+for check in \
+  tests/validate-assets.py \
+  tests/validate-visual-quality.py \
+  tests/validate-installer-branding.py \
+  tests/test-installer-probe.py \
+  tests/test-vm-launch-guards.py \
+  tests/desktop-startup.py
+do
+  "$PYTHON" "$check"
+done
+
+sh -n config/includes.chroot/usr/local/share/titanos/apply-desktop.sh
+sh -n config/includes.chroot/usr/local/share/titanos/diagnose-system.sh
+find scripts -maxdepth 1 -type f -name '*.sh' -exec bash -n {} +
+bash tests/rebuild-flow.sh
+
+if [[ -n "${DISPLAY:-}" ]]; then
+  bash tools/validate-gtk-runtime-wsl.sh
+else
+  echo "SKIP: native GTK runtime requires a graphical DISPLAY (CI checks it)"
+fi
+
+if command -v qemu-system-x86_64 >/dev/null 2>&1; then
+  bash tests/test-qemu-video-device.sh
+fi
+
+git diff --check
+echo "PASS: local TitanOS source QA (not a guest boot or ISO rebuild)"

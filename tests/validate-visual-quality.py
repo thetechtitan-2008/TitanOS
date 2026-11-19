@@ -102,4 +102,22 @@ for icon_name in ("network-wireless-symbolic", "audio-volume-high-symbolic",
     symbol = ET.parse(status_dir / f"{icon_name}.svg").getroot()
     assert symbol.attrib.get("viewBox") == "0 0 32 32"
     assert len(list(symbol.iter())) <= 9, f"Over-detailed 16px icon: {icon_name}"
-print("PASS: live/installed Welcome, typography, panel sizing, and simplified status icons.")
+# Icon artwork must retain distinct readable silhouettes at 16 and 24px.
+compact_groups = {
+    "titanos": (),
+    "system-file-manager": ("org.xfce.filemanager", "org.xfce.thunar"),
+    "web-browser": ("org.xfce.webbrowser",),
+    "utilities-terminal": ("org.xfce.terminal", "org.xfce.terminalemulator"),
+    "preferences-system": ("org.xfce.settings.manager",),
+    "org.xfce.mousepad": (),
+    "org.xfce.appfinder": (),
+    "titanos-software": (),
+}
+for px in (16, 24):
+    directory = theme / f"{px}x{px}/apps"
+    for icon, group in compact_groups.items():
+        original = directory / f"{icon}.svg"
+        assert ET.parse(original).getroot().attrib.get("viewBox") == "0 0 32 32"
+        for alias in group:
+            assert (directory / f"{alias}.svg").read_bytes() == original.read_bytes()
+print("PASS: live/installed Welcome, typography, panel sizing, status and compact icons.")

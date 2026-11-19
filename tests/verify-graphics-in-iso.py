@@ -16,6 +16,9 @@ files = [
     "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
     "etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml",
     "usr/share/icons/Titan-Cosmos/index.theme",
+    "etc/skel/.config/gtk-3.0/gtk.css",
+    "usr/share/applications/titanos-software.desktop",
+    "usr/local/share/titanos/diagnose-system.sh",
     "usr/share/icons/Titan-Cosmos/scalable/apps/org.xfce.mousepad.svg",
     "usr/share/icons/Titan-Cosmos/scalable/apps/org.xfce.terminal.svg",
     "usr/share/icons/Titan-Cosmos/scalable/apps/org.xfce.settings.manager.svg",
@@ -26,6 +29,19 @@ files = [
     "usr/share/icons/Titan-Cosmos/scalable/status/audio-volume-muted-symbolic.svg",
     "usr/share/icons/Titan-Cosmos/scalable/status/battery-good-symbolic.svg",
 ]
+# Verify every optical-size-specific panel glyph and alias in the shipped OS.
+# Comparing source files alone is insufficient: a previous ISO omitted UI fixes.
+compact_names = (
+    "titanos", "system-file-manager", "org.xfce.filemanager", "org.xfce.thunar",
+    "web-browser", "org.xfce.webbrowser", "utilities-terminal",
+    "org.xfce.terminal", "org.xfce.terminalemulator",
+    "preferences-system", "org.xfce.settings.manager",
+    "org.xfce.mousepad", "org.xfce.appfinder", "titanos-software",
+)
+for size in (16, 24):
+    for name in compact_names:
+        files.append(f"usr/share/icons/Titan-Cosmos/{size}x{size}/apps/{name}.svg")
+
 if not image.is_file():
     sys.exit(f"Missing built live filesystem: {image}")
 failed = []

@@ -37,7 +37,8 @@ if [[ "$ISO" == titanos-amd64.hybrid.iso && -r titanos-amd64.packages ]]; then
     echo "Checking required installed package entries in manifest..."
     required=(live-boot live-config xfce4 lightdm network-manager
         firefox-esr blueman bluez firmware-realtek xfce4-taskmanager
-        calamares calamares-settings-debian)
+        calamares calamares-settings-debian
+        gnome-software gnome-software-plugin-deb packagekit)
     for package in "${required[@]}"; do
         if ! grep -Eq "^$package[[:space:]]" "$manifest"; then
             echo "FAIL: no package manifest entry for $package" >&2
