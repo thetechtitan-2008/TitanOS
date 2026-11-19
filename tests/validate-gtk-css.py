@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check GTK3 CSS used by TitanOS apps without starting a graphical session.
+"""Parse TitanOS GTK3 app and desktop styles using the actual GTK3 CSS parser.
 
-This catches the invalid font-weight issue that previously prevented
-Cosmic Canvas from launching despite passing Python syntax checks.
+A successful file read alone does not prove the CSS is accepted by GTK. Keep
+parsing-error signals fatal so invalid design edits cannot silently ship.
 """
 from __future__ import annotations
 
@@ -15,6 +15,24 @@ from gi.repository import GLib, Gtk
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "config/includes.chroot/usr/local/share/titanos"
+DESKTOP_CSS = ROOT / "config/includes.chroot/etc/skel/.config/gtk-3.0/gtk.css"
+
+
+def validate_css(name: str, css: bytes) -> None:
+    provider = Gtk.CssProvider()
+    errors = []
+
+    def report_error(_provider, section, error):
+        errors.append(f"{name}:{section.get_start_line() + 1}: {error.message}")
+
+    provider.connect("parsing-error", report_error)
+    try:
+        provider.load_from_data(css)
+    except GLib.Error as exc:
+        raise AssertionError(f"Invalid GTK3 CSS in {name}: {exc}") from exc
+    assert not errors, "\n".join(errors)
+    print(f"PASS GTK3 CSS: {name}")
+
 
 for filename in ("welcome.py", "cosmic_wallpapers.py"):
     file = SOURCE / filename
@@ -27,10 +45,7 @@ for filename in ("welcome.py", "cosmic_wallpapers.py"):
                 break
     assert raw_css is not None, f"Missing CSS in {filename}"
     css = raw_css.encode("utf-8") if isinstance(raw_css, str) else raw_css
-    provider = Gtk.CssProvider()
-    try:
-        provider.load_from_data(css)
-    except GLib.Error as exc:
-        raise AssertionError(f"Invalid GTK3 CSS in {filename}: {exc}") from exc
-    print(f"PASS GTK3 CSS: {filename}")
-print("PASS: native TitanOS GTK3 stylesheets validated")
+    validate_css(filename, css)
+
+validate_css(str(DESKTOP_CSS.relative_to(ROOT)), DESKTOP_CSS.read_bytes())
+print("PASS: native TitanOS GTK3 app and desktop stylesheets validated")
