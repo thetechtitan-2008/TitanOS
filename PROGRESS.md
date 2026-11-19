@@ -1,5 +1,13 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — Stage 3 BIOS live-boot compatibility verified
+
+- Rebooted the same checksum-verified newly branded ISO in **BIOS/KVM** with **NO guest hard disk** (`TITANOS_VM_INSTALL_TEST=0`). Observed the actual TitanOS Cosmos BIOS boot menu, then the graphical Xfce desktop with original cinematic-black-hole image and TitanOS Welcome/Orbit Hub. Evidence: `docs/evidence/stage3-bios-branded-boot-menu-20261119.png` and `stage3-bios-live-desktop-20261119.png`.
+- Requested guest shutdown via ACPI; the live session showed Xfce shutdown dialog but was slow to exit, so the **diskless guest only** was terminated safely with QMP `quit`. No guest hard disk was attached. Verified no QEMU process remains, and both Stage 2 installed QCOW2 and Stage 3 empty branding preview QCOW2 pass `qemu-img check`.
+- **Rebuilt-ISO test matrix:** BIOS live-boot desktop PASS; UEFI live-boot desktop PASS; UEFI branded Calamares welcome and isolated 24 GiB disk selection PASS; independent installed UEFI boot to graphical greeter PASS on the earlier ISO; installed desktop account sign-in PENDING; updated Plymouth splash appearance PENDING. Physical-hardware testing and release stability PENDING.
+- Note that `quiet splash` is a *source-only* change made after this ISO; manual privileged rebuild still needed before retesting startup splash. Do not claim Stage 2 login or Stage 3 Plymouth visual success without observing them.
+
+
 ## 19 November 2026 — Stage 3 rebuilt-ISO UEFI runtime verified
 
 - User ran the privileged rebuild. New ISO timestamp `2026-11-19 10:35:10 UTC` and `sha256sum -c titanos-amd64.hybrid.iso.sha256` **PASS**. `bash scripts/release-check.sh` passed: BIOS+UEFI boot catalog and required package manifest. Earlier images archived under `releases/`.
