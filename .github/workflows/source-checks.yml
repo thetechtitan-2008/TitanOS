@@ -34,8 +34,10 @@ jobs:
       - name: Install GTK3 parser for headless style checks
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0
+          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 librsvg2-common xvfb xauth
       - name: Native GTK3 CSS validation
         run: /usr/bin/python3 tests/validate-gtk-css.py
+      - name: GTK3 icon-theme rasterization at multiple sizes
+        run: xvfb-run -a /usr/bin/python3 tests/validate-gtk-icons-runtime.py
       - name: Rebuild ordering regression (stubs only; no privileged build)
         run: bash tests/rebuild-flow.sh

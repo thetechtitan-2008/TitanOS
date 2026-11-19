@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Source-only GTK verification under WSLg; no sudo, VM or disk writes.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+[[ -n "${DISPLAY:-}" ]] || { echo "WSLg/X display required" >&2; exit 1; }
+export PYTHONPATH="$ROOT/chroot/usr/lib/python3/dist-packages"
+export GI_TYPELIB_PATH="$ROOT/chroot/usr/lib/x86_64-linux-gnu/girepository-1.0"
+export LD_LIBRARY_PATH="$ROOT/chroot/usr/lib/x86_64-linux-gnu:$ROOT/chroot/lib/x86_64-linux-gnu"
+export XDG_DATA_DIRS="$ROOT/config/includes.chroot/usr/share:$ROOT/chroot/usr/share:/usr/share"
+export GDK_BACKEND=x11
+"$ROOT/chroot/usr/bin/python3" tests/validate-gtk-css.py
+"$ROOT/chroot/usr/bin/python3" tests/validate-gtk-icons-runtime.py

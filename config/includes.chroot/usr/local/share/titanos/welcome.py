@@ -16,17 +16,18 @@ window.titan { background-color: #070b18; color: #e7eef8; }
 .titan label { color: #e7eef8; }
 .titan .sidebar { background-image: linear-gradient(140deg, #0c1230, #090b1c, #140c26); padding: 24px 18px; }
 .titan .brand { font-size: 23px; font-weight: 700; }
-.titan .eyebrow { color: #80ddd6; font-size: 11px; font-weight: 700; }
+.titan .eyebrow { color: #80ddd6; font-size: 12px; font-weight: 700; }
 .titan .hero { font-size: 32px; font-weight: 700; }
-.titan .muted { color: #a4b4c9; font-size: 12px; }
+.titan .muted { color: #b5c3d9; font-size: 14px; }
 .titan .section { font-size: 17px; font-weight: 700; }
 .titan .card { background-image: none; background-color: #151f39;
  border: 1px solid #364065; border-radius: 16px; padding: 20px;
  box-shadow: none; }
 .titan .card:hover { background-color: #27304e; border-color: #9889ee; }
 .titan .card:focus { outline: 2px solid #8ee5f2; outline-offset: -3px; }
-.titan .card-title { font-size: 14px; font-weight: 700; }
-.titan .notice { background-color: #18213c; border-radius: 14px; padding: 18px; }
+.titan .card-title { font-size: 16px; font-weight: 700; }
+.titan .notice { background-color: #18213c; border: 1px solid #2e3d60; border-radius: 14px; padding: 18px; }
+.titan .icon-well { background-image: linear-gradient(145deg, #253653, #182643); border: 1px solid #45577d; border-radius: 16px; padding: 9px; }
 .titan .nav { background-image: none; background-color: transparent;
  border: none; box-shadow: none; padding: 10px 12px; border-radius: 8px; }
 .titan .nav:checked { background-color: #30274f; }
@@ -201,12 +202,16 @@ class Welcome(Gtk.Window):
             button = Gtk.Button()
             button.get_style_context().add_class("card")
             content = box(8)
-            image = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.LARGE_TOOLBAR)
-            image.set_halign(Gtk.Align.START)
-            content.pack_start(image, False, False, 0)
+            image = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.DIALOG)
+            image.set_pixel_size(54)
+            icon_well = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+            icon_well.get_style_context().add_class("icon-well")
+            icon_well.set_halign(Gtk.Align.START)
+            icon_well.pack_start(image, False, False, 0)
+            content.pack_start(icon_well, False, False, 0)
             content.pack_start(text(title, "card-title"), False, False, 0)
             desc = text(description, "muted")
-            desc.set_max_width_chars(25)
+            desc.set_max_width_chars(32)
             content.pack_start(desc, False, False, 0)
             button.add(content)
             button.set_hexpand(True)

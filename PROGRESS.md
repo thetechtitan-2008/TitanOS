@@ -1,5 +1,16 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 19 November 2026 — Stage 3 actual GTK design QA and safe 1080p EDID source support
+
+- Under WSLg, successfully launched **TitanOS's actual GTK3 Welcome source** without QEMU by using bundled GTK3/PyGObject libs and original SVG icon theme. This is more reliable than repeated nested VM hangs for application-layout QA; it does NOT test the full Xfce desktop or native GPU.
+- Found and fixed genuinely small, dim Welcome icons from the **1040×720 actual GTK render**: card icons now 54px in tinted icon wells, body text 14px, titles 16px, improved contrast and vertical rhythm. Real GTK screenshots reviewed: `docs/evidence/stage3-gtk-source-welcome-1040x720-20261119.png` and `stage3-gtk-source-personalize-1280x800-20261119.png`.
+- Verified **900×610 logical pixel** window still scrolls; installed and live Welcome pages present correct notice and Installer Lab visibility. Verified a real **2× GTK scale, 800×500 logical -> 1600×1000 PNG**, screenshot `docs/evidence/stage3-gtk-source-hidpi-1600x1000-20261119.png`. Source rendering is sharp; this does not establish full-Xfce 1080p, 1440p or hardware GPU quality.
+- Added `tools/render-gtk-preview-wsl.sh`, `tools/render-gtk-preview.py`, `tools/validate-gtk-runtime-wsl.sh` and `tests/validate-gtk-icons-runtime.py`. Actual GTK CSS parsing passed for Welcome and Cosmic Canvas. All **120 icon rasterizations** (30 SVGs at 16, 24, 44 and 64px) passed. Added headless GTK/Xvfb icon rasterization CI step (remote CI outcome must still be checked).
+- Windows reported Intel Iris Xe at **1920×1080** while guest screenshots from QEMU used 1280×800. Fixed source launchers to accept **opt-in** `TITANOS_VM_VIDEO_RES=1920x1080` or `2560x1440` (VGA or virtio-vga EDID), preserving default auto modes and strict input whitelists. All four QEMU EDID device combinations were accepted in short, **nonbooting and diskless** tests. **Guest XRandR mode availability and actual desktop resolution are not yet verified**.
+- `tests/test-vm-launch-guards.py` now tests the mode whitelist; `tests/test-qemu-video-device.sh` checks QEMU accepts EDID properties without launching a guest. Existing installed 24 GiB QCOW2 is untouched, no hardware disk attached. Source-only changes since latest ISO build require a user-run privileged rebuild once final tests pass.
+- Stage 1 and Stage 2 remain signed off from earlier verified evidence. Stage 3 premium **source-app rendering** is considerably stronger and real 2× scaling has been seen, but **whole desktop at native 1080p and 1440p, QEMU stability, full icon appearance in Xfce and real-hardware GPU** still do not meet final visual signoff. Do not declare entire OS production-ready.
+
+
 ## 19 November 2026 — New ISO built and graphics provenance verified
 
 - User ran `sudo bash scripts/rebuild.sh` after Stage 3 icon and UI source changes. Verified freshly rebuilt ISO modification time `2026-11-19 14:54 UTC`, current SHA-256 manifest, and all required BIOS/UEFI El Torito entries + package manifest via `scripts/release-check.sh`. Existing old ISOs are archived in `releases/`.

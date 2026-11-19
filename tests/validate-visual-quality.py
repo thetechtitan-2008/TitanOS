@@ -39,6 +39,11 @@ assert "Welcome to your installed TitanOS desktop." in source
 assert "You are trying the live edition." in source
 assert 'if is_live_session():\n            actions.insert(0, ("Installer Lab"' in source, "Installed Welcome must not promote installer"
 assert "letter-spacing:" not in source, "GTK3 does not accept browser-style letter spacing"
+assert 'image.set_pixel_size(54)' in source, "Welcome card icons must be readable"
+assert '.titan .icon-well {' in source, "Welcome must style its icon surfaces consistently"
+assert 'font-size: 16px; font-weight: 700;' in source, "Card titles must stay legible"
+assert 'color: #b5c3d9; font-size: 14px;' in source, "Body copy must stay legible"
+assert 'Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC' in source, "Small windows must scroll"
 
 skel = CHROOT / "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
 xml = ET.parse(skel).getroot()

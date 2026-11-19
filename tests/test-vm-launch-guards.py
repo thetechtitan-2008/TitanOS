@@ -26,6 +26,11 @@ checks = (
     'VIDEO="${TITANOS_VM_VIDEO:-std}"',
     'std|virtio)',
     '-vga "$VIDEO"',
+    'VIDEO_RES="${TITANOS_VM_VIDEO_RES:-auto}"',
+    '1920x1080|2560x1440)',
+    'VGA,edid=on,xres=$WIDTH,yres=$HEIGHT,vgamem_mb=64',
+    'virtio-vga,edid=on,xres=$WIDTH,yres=$HEIGHT',
+    '"${VIDEO_ARGS[@]}"',
 )
 for item in checks:
     assert item in launcher, item
@@ -34,5 +39,8 @@ assert "titanos-install-test.qcow2" in installed
 assert 'VIDEO="${TITANOS_VM_VIDEO:-std}"' in installed
 assert 'std|virtio)' in installed
 assert '-vga "$VIDEO"' in installed
+assert 'VIDEO_RES="${TITANOS_VM_VIDEO_RES:-auto}"' in installed
+assert '1920x1080|2560x1440)' in installed
+assert '"${VIDEO_ARGS[@]}"' in installed
 assert "-cdrom" not in installed, "Installed boot must not depend on the live ISO"
 print("PASS: preview VM and installed-boot launcher source guardrails.")

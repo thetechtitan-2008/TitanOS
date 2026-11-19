@@ -44,12 +44,28 @@ case "$VIDEO" in
   std|virtio) ;;
   *) echo "Invalid virtual video adapter (choose std or virtio)" >&2; exit 1 ;;
 esac
+# Opt-in monitor EDID for full-screen quality testing. These are QEMU video
+# device properties, NOT a claim that Xfce accepted the display mode.
+VIDEO_RES="${TITANOS_VM_VIDEO_RES:-auto}"
+case "$VIDEO_RES" in
+  auto) VIDEO_ARGS=(-vga "$VIDEO") ;;
+  1920x1080|2560x1440)
+    WIDTH="${VIDEO_RES%x*}"
+    HEIGHT="${VIDEO_RES#*x}"
+    case "$VIDEO" in
+      std) VIDEO_ARGS=(-vga none -device "VGA,edid=on,xres=$WIDTH,yres=$HEIGHT,vgamem_mb=64") ;;
+      virtio) VIDEO_ARGS=(-vga none -device "virtio-vga,edid=on,xres=$WIDTH,yres=$HEIGHT") ;;
+    esac
+    echo "Experimental guest EDID: $VIDEO_RES (verify guest xrandr output)"
+    ;;
+  *) echo "Invalid video resolution; use auto, 1920x1080 or 2560x1440" >&2; exit 1 ;;
+esac
 umask 077
 exec 9>"$ROOT/.vm-state/vm.lock"
 flock -n 9 || { echo "Another TitanOS test VM is running" >&2; exit 1; }
 ARGS=(-name "TitanOS Installed Test" -m "$RAM" -smp "$CPUS"
   -drive "file=$DISK,format=qcow2,if=virtio"
-  -boot c -vga "$VIDEO" -nic user,model=e1000 -no-reboot
+  -boot c "${VIDEO_ARGS[@]}" -nic user,model=e1000 -no-reboot
   -qmp "unix:$ROOT/.vm-state/qmp.sock,server=on,wait=off")
 if [[ "$MODE" == kvm ]]; then ARGS+=(-accel kvm -cpu host)
 else ARGS+=(-accel tcg,thread=multi); fi
