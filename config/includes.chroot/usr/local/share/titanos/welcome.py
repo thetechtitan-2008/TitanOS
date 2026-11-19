@@ -256,6 +256,7 @@ class Welcome(Gtk.Window):
                          "Fine-tune the look and feel. Your preferences are yours to keep.")
         page.pack_start(self.cards([
             ("Appearance", "Themes, icons and fonts.", "preferences-desktop-theme", ["xfce4-appearance-settings"]),
+            ("Software", "Discover and update Debian applications.", "titanos-software", ["gnome-software"]),
             ("Cosmic Canvas", "Original space wallpapers and your own images.", "titanos-cosmic-wallpapers", ["/usr/bin/python3", "/usr/local/share/titanos/cosmic_wallpapers.py"]),
             ("Wallpaper settings", "Scaling and desktop display settings.", "preferences-desktop-wallpaper", ["xfdesktop-settings"]),
             ("Display", "Resolution and monitors.", "preferences-desktop-display", ["xfce4-display-settings"]),

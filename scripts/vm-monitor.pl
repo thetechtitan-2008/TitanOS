@@ -34,11 +34,18 @@ if ($action eq "status") {
         $root . '/.vm-state/screen.png","format":"png"}}');
 } elsif ($action eq "enter") {
     execute('{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"ret"}]}}');
+} elsif ($action eq "tty2" || $action eq "tty7") {
+    # Diagnostic virtual-terminal switch only; no credential entry or host input.
+    my $target = $action eq "tty2" ? "f2" : "f7";
+    execute('{"execute":"send-key","arguments":{"keys":[' .
+        '{"type":"qcode","data":"ctrl"},' .
+        '{"type":"qcode","data":"alt"},' .
+        '{"type":"qcode","data":"' . $target . '"}]}}');
 } elsif ($action eq "powerdown") {
     execute('{"execute":"system_powerdown"}');
 } elsif ($action eq "quit") {
     execute('{"execute":"quit"}');
 } else {
-    die "Use status, screenshot, enter, powerdown or quit\n";
+    die "Use status, screenshot, enter, tty2, tty7, powerdown or quit\n";
 }
 alarm 0;

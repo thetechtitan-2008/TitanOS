@@ -41,6 +41,10 @@ sh -n config/includes.chroot/usr/local/share/titanos/apply-desktop.sh
 sh -n config/includes.chroot/usr/local/share/titanos/diagnose-system.sh
 find scripts -maxdepth 1 -type f -name '*.sh' -exec bash -n {} +
 bash tests/rebuild-flow.sh
+if command -v perl >/dev/null 2>&1; then
+  perl -c scripts/vm-monitor.pl
+  perl -c scripts/vm-guest-readonly.pl
+fi
 
 if [[ -n "${DISPLAY:-}" ]]; then
   bash tools/validate-gtk-runtime-wsl.sh

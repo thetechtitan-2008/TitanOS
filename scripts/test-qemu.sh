@@ -75,6 +75,16 @@ case "${TITANOS_VM_SERIAL_LOG:-0}" in
     ;;
   *) echo "TITANOS_VM_SERIAL_LOG must be 0 or 1" >&2; exit 1 ;;
 esac
+# Headless mode keeps GTK/WSLg windows out of the diagnostic path. QMP
+# screenshots still inspect the emulated guest framebuffer, not a host GPU.
+case "${TITANOS_VM_HEADLESS:-0}" in
+  0) ;;
+  1)
+    ARGS+=(-display none)
+    echo "Headless QMP graphics diagnostics enabled (no QEMU window)."
+    ;;
+  *) echo "TITANOS_VM_HEADLESS must be 0 or 1" >&2; exit 1 ;;
+esac
 if [[ "$MODE" == kvm ]]; then ARGS+=(-accel kvm -cpu host)
 else ARGS+=(-accel tcg,thread=multi); fi
 

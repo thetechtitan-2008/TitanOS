@@ -1,0 +1,70 @@
+#!/usr/bin/env perl
+# Type only fixed, read-only diagnostics into an already-open TitanOS tty2.
+# Do not use on host terminal, installer or another person's session.
+use strict;
+use warnings;
+use IO::Socket::UNIX;
+use FindBin qw($Bin);
+use Cwd qw(abs_path);
+use Time::HiRes qw(usleep);
+
+my %commands = (
+    probe => 'pwd',
+    display => 'DISPLAY=:0 xrandr',
+    processes => 'ps -eo comm',
+    memory => 'free -h',
+);
+my $action = $ARGV[0] // '';
+die "Use: probe, display, processes, memory (guest tty2 only)\n"
+    unless exists $commands{$action};
+my $root = abs_path("$Bin/..");
+my $socket = IO::Socket::UNIX->new(
+    Type => SOCK_STREAM, Peer => "$root/.vm-state/qmp.sock"
+) or die "Guest QMP unavailable: $!";
+$socket->autoflush(1);
+$SIG{ALRM} = sub { die "Guest QMP response timed out\n" };
+alarm 90;
+
+sub response {
+    while (my $line = <$socket>) {
+        next if $line =~ /"event"\s*:/;
+        die "Guest QMP error: $line" if $line =~ /"error"\s*:/;
+        return;
+    }
+    die "Guest QMP connection closed\n";
+}
+sub execute {
+    print $socket shift, "\n";
+    response();
+}
+response();
+execute('{"execute":"qmp_capabilities"}');
+
+sub send_keys {
+    my @keys = @_;
+    my $json = '{"execute":"send-key","arguments":{"keys":[' .
+        join(',', map { '{"type":"qcode","data":"' . $_ . '"}' } @keys)
+        . '],"hold-time":35}}';
+    execute($json);
+    usleep(45000);
+}
+for my $char (split //, $commands{$action}) {
+    if ($char =~ /^[A-Z]$/) {
+        send_keys('shift', lc($char));
+    } elsif ($char =~ /^[a-z0-9]$/) {
+        send_keys($char);
+    } elsif ($char eq ' ') {
+        send_keys('spc');
+    } elsif ($char eq '=') {
+        send_keys('equal');
+    } elsif ($char eq ':') {
+        send_keys('shift', 'semicolon');
+    } elsif ($char eq '-') {
+        send_keys('minus');
+    } else {
+        die "Unsupported guest diagnostic key\n";
+    }
+}
+send_keys('ret');
+alarm 0;
+print "Sent read-only tty2 diagnostic: $action\n";

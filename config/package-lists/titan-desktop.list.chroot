@@ -37,4 +37,6 @@ xfce4-taskmanager
 # Real Debian software catalogue with PackageKit; no simulated app store.
 gnome-software
 gnome-software-plugin-deb
+# AppStream supplies the catalogue metadata tools for software discovery.
+appstream
 packagekit

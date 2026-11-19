@@ -80,3 +80,7 @@ settings, or user passwords should be changed in this QA workflow. Serial
 capture can reveal guest boot messages, so review before publicly sharing.
 This branch is source-only. No ISO rebuild, VM boot, real 1080p Xfce desktop
 validation or physical hardware test is claimed.
+
+## Outcome update: 19 November 2026
+
+This plan's earlier black-screen finding was **not a permanent boot failure**. The isolated live BIOS/TCG guest eventually showed its entire graphical Xfce desktop, including Welcome and dock, at 1920×1080. A guest-tty2 `DISPLAY=:0 xrandr` independently confirmed current 1920×1080 mode on Virtual-1 (virtual 75Hz). Real QMP screenshots are saved in `docs/evidence/stage3-qemu-1080p-desktop-welcome-20261119.png` and `stage3-qemu-1080p-xrandr-20261119.png`. The old ISO used here does not include newer source-only GTK/icon/software changes. The fresh-build and physical-GPU release gates remain open.

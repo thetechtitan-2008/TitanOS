@@ -42,6 +42,9 @@ for required in (
     '[[ ! -L "$SERIAL_LOG" ]]',
     '-serial "file:$SERIAL_LOG"',
     'TITANOS_VM_SERIAL_LOG must be 0 or 1',
+    'TITANOS_VM_HEADLESS:-0',
+    'TITANOS_VM_HEADLESS must be 0 or 1',
+    '-display none',
 ):
     assert required in launcher, required
 assert "TITANOS_VM_INSTALL_TEST" in launcher
