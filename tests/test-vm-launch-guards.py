@@ -34,6 +34,16 @@ checks = (
 )
 for item in checks:
     assert item in launcher, item
+# Serial capture must be strictly opt-in, local to the disposable state
+# directory, and reject symlinks rather than touching arbitrary files.
+for required in (
+    'TITANOS_VM_SERIAL_LOG:-0',
+    'SERIAL_LOG="$ROOT/.vm-state/live-serial.log"',
+    '[[ ! -L "$SERIAL_LOG" ]]',
+    '-serial "file:$SERIAL_LOG"',
+    'TITANOS_VM_SERIAL_LOG must be 0 or 1',
+):
+    assert required in launcher, required
 assert "TITANOS_VM_INSTALL_TEST" in launcher
 assert "titanos-install-test.qcow2" in installed
 assert 'VIDEO="${TITANOS_VM_VIDEO:-std}"' in installed
