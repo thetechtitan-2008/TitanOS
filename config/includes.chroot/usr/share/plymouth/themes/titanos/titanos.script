@@ -1,13 +1,25 @@
-# TitanOS Cosmos alpha splash. Only uses local imagery.
-# No boot progress indicators or passphrase UI: do not deploy to encrypted disks.
-Window.SetBackgroundTopColor(0.012, 0.016, 0.043);
-Window.SetBackgroundBottomColor(0.012, 0.016, 0.043);
+# TitanOS premium boot splash. Original, source-derived 4K Titan Cosmos art.
+# No passphrase UI; do not deploy to encrypted disks without Plymouth UI review.
+Window.SetBackgroundTopColor(0.027, 0.043, 0.106);
+Window.SetBackgroundBottomColor(0.027, 0.043, 0.106);
 
-cosmos = Image("cinematic-blackhole.png");
-cosmos_scaled = cosmos.Scale(Window.GetWidth(), Window.GetHeight());
+cosmos = Image("titan-cosmos-boot.png");
+# Preserve true image proportions at 16:9, 16:10 and other aspect ratios.
+# Cover-and-center is preferable to stretching the logo and orbital graphics.
+screen_ratio = Window.GetWidth() / Window.GetHeight();
+art_ratio = cosmos.GetWidth() / cosmos.GetHeight();
+if (screen_ratio > art_ratio)
+    scale_factor = Window.GetWidth() / cosmos.GetWidth();
+else
+    scale_factor = Window.GetHeight() / cosmos.GetHeight();
+cosmos_scaled = cosmos.Scale(cosmos.GetWidth() * scale_factor,
+                             cosmos.GetHeight() * scale_factor);
 cosmos_sprite = Sprite(cosmos_scaled);
-cosmos_sprite.SetPosition(0, 0, -100);
-# Fade the signed artwork in once, using Plymouth's animation clock.
+cosmos_sprite.SetPosition(
+    Window.GetX() + Window.GetWidth() / 2 - cosmos_scaled.GetWidth() / 2,
+    Window.GetY() + Window.GetHeight() / 2 - cosmos_scaled.GetHeight() / 2,
+    -100);
+# Fade into the actual TitanOS branding, without an arbitrary boot delay.
 cosmos_sprite.SetOpacity(0);
 fun refresh_callback () {
     if (global.opacity >= 1) return;

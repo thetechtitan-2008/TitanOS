@@ -22,6 +22,21 @@ fi
 CPUS="${TITANOS_VM_CPUS:-2}"
 [[ "$RAM" =~ ^[0-9]+$ && "$CPUS" =~ ^[0-9]+$ ]] || exit 1
 (( RAM >= 1024 && CPUS >= 1 )) || exit 1
+# WSL2 has a small fixed memory budget; repeatedly allocating nearly all
+# MemAvailable to a KVM guest coincided with Wsl/Service/WSAETIMEDOUT.
+# Protect at least 768 MiB of host headroom before starting another VM.
+# This is a resource guard, not proof of the underlying timeout's cause.
+if grep -qi microsoft /proc/version 2>/dev/null; then
+  free_kb="$(awk '/^MemAvailable:/ {print $2; exit}' /proc/meminfo)"
+  if [[ "$free_kb" =~ ^[0-9]+$ ]] && (( free_kb < RAM * 1024 + 786432 )); then
+    if [[ "${TITANOS_VM_ALLOW_LOW_HEADROOM:-0}" != 1 ]]; then
+      echo "Refusing low-headroom WSL guest: ${RAM} MiB requested with only $((free_kb / 1024)) MiB host MemAvailable." >&2
+      echo "Keep >=768 MiB host headroom. Close apps or request a smaller TITANOS_VM_RAM_MB; override only deliberately with TITANOS_VM_ALLOW_LOW_HEADROOM=1." >&2
+      exit 1
+    fi
+    echo "WARNING: explicitly overriding low WSL host headroom; freezes/timeouts are possible." >&2
+  fi
+fi
 MODE="${TITANOS_VM_ACCEL:-auto}"
 case "$MODE" in auto|kvm|tcg) ;; *) echo "Invalid acceleration: $MODE" >&2; exit 1;; esac
 if [[ "$MODE" == auto ]]; then

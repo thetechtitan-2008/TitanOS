@@ -29,7 +29,7 @@ if command -v xfconf-query >/dev/null 2>&1; then
         printf 'xfwm4 %s: ' "$setting"
         xfconf-query -c xfwm4 -p "$setting" 2>/dev/null || printf 'not configured\n'
     done
-    for setting in /Net/ThemeName /Net/IconThemeName /Net/FontName /Xft/Antialias /Xft/Hinting /Xft/HintStyle /Xft/RGBA /Xft/DPI /Gdk/WindowScalingFactor; do
+    for setting in /Net/ThemeName /Net/IconThemeName /Net/FontName /Gtk/EnableAnimations /Xft/Antialias /Xft/Hinting /Xft/HintStyle /Xft/RGBA /Xft/DPI /Gdk/WindowScalingFactor; do
         printf 'xsettings %s: ' "$setting"
         xfconf-query -c xsettings -p "$setting" 2>/dev/null || printf 'not configured\n'
     done

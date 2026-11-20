@@ -51,6 +51,38 @@ assert len(wm_assets) == 47, "Window-theme source is incomplete"
 files.extend(str(path.relative_to(source)) for path in wm_assets)
 files.append("usr/share/themes/Titan-Cosmos/xfwm4/themerc")
 
+# Stage 5: verify that the five-theme UI is in the *actual rebuilt ISO*.
+# Source-only checks previously passed even when the booted ISO was stale.
+files.extend((
+    "usr/local/share/titanos/appearance.py",
+    "usr/local/share/titanos/themes.json",
+    "usr/local/share/titanos/diagnose-display.sh",
+    "usr/share/applications/titanos-appearance.desktop",
+    "usr/share/applications/titanos-display-diagnostics.desktop",
+    "etc/lightdm/lightdm-gtk-greeter.conf.d/50-titanos.conf",
+    "usr/share/plymouth/themes/titanos/titanos.script",
+    "usr/share/plymouth/themes/titanos/titan-cosmos-boot.png",
+    "etc/calamares/branding/titanos/show.qml",
+))
+for name in ("obsidian", "aurora", "pearl", "imperial", "cosmos"):
+    files.append(f"usr/share/backgrounds/titanos/titan-{name}.svg")
+    if name == "cosmos":
+        continue  # Existing Cosmos window frame is already checked above.
+    directory = source / "usr/share/themes" / ("Titan-" + name.title()) / "xfwm4"
+    frame_assets = sorted(directory.glob("*.png"))
+    assert len(frame_assets) >= 47, f"Incomplete {name} window decoration assets"
+    files.extend(str(item.relative_to(source)) for item in frame_assets)
+    files.append(str((directory / "themerc").relative_to(source)))
+
+if "--source-only" in sys.argv:
+    missing = [relative for relative in files if
+               (source / relative).is_symlink() or
+               not (source / relative).is_file()]
+    if missing:
+        sys.exit("Missing or linked required stage 5 UI sources: " + ", ".join(missing))
+    print(f"PASS: {len(files)} Stage 4/5 bundled UI and window asset source files exist")
+    sys.exit(0)
+
 if not image.is_file():
     sys.exit(f"Missing built live filesystem: {image}")
 failed = []

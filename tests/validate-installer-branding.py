@@ -36,19 +36,29 @@ for image in ("productLogo", "productIcon", "productWelcome"):
     assert f'{image}:' in DESC and '"titanos.svg"' in DESC
 ElementTree.parse(BRAND / "titanos.svg")
 assert "import calamares.slideshow 1.0" in QML
-assert "file:///usr/share/backgrounds/titanos/cinematic-blackhole.png" in QML
+assert "file:///usr/share/plymouth/themes/titanos/titan-cosmos-boot.png" in QML
+assert 'text: qsTr("TitanOS")' in QML
+assert 'text: qsTr("Powered by Abhiram R Ajay")' in QML
+assert "Image.PreserveAspectCrop" in QML
 assert QML.count("{") == QML.count("}")
 assert "Theme=titanos" in CONF
 assert "ModuleName=script" in THEME
 assert "ScriptFile=/usr/share/plymouth/themes/titanos/titanos.script" in THEME
-assert 'Image("cinematic-blackhole.png")' in SCRIPT
-image = PLYMOUTH / "cinematic-blackhole.png"
+assert 'Image("titan-cosmos-boot.png")' in SCRIPT
+assert "screen_ratio" in SCRIPT and "art_ratio" in SCRIPT
+assert "scale_factor" in SCRIPT and "cosmos_sprite.SetPosition" in SCRIPT
+assert "cosmos_sprite.SetOpacity(0)" in SCRIPT
+image = PLYMOUTH / "titan-cosmos-boot.png"
 with image.open("rb") as handle:
     header = handle.read(24)
 assert header[:8] == b"\x89PNG\r\n\x1a\n"
 assert struct.unpack(">II", header[16:24]) == (3840, 2160)
-original = ROOT / "config/includes.chroot/usr/share/backgrounds/titanos/cinematic-blackhole.png"
-assert hashlib.sha256(image.read_bytes()).digest() == hashlib.sha256(original.read_bytes()).digest()
+assert image.stat().st_mode & 0o444 == 0o444, "Boot art must be readable by Plymouth and Calamares"
+original = ROOT / "config/includes.chroot/usr/share/backgrounds/titanos/titan-cosmos.svg"
+wallpaper_markup = original.read_text(encoding="utf-8")
+assert "TITANOS" in wallpaper_markup and "Powered by Abhiram R Ajay" in wallpaper_markup
+assert hashlib.sha256(image.read_bytes()).digest() != hashlib.sha256(
+    (PLYMOUTH / "cinematic-blackhole.png").read_bytes()).digest()
 # Live boot must request the splash as well as bundle its Plymouth theme.
 configure = (ROOT / "scripts/configure.sh").read_text()
 assert '--bootappend-live "boot=live components quiet splash"' in configure

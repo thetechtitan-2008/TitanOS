@@ -34,6 +34,9 @@ python3
 python3-gi
 gir1.2-gtk-3.0
 xfce4-taskmanager
+# Read-only OpenGL renderer identification for Stage 5 hardware diagnostics.
+# Diagnostic utilities do not force or install an experimental GPU driver.
+mesa-utils
 # Real Debian software catalogue with PackageKit; no simulated app store.
 gnome-software
 gnome-software-plugin-deb

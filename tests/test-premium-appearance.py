@@ -67,7 +67,15 @@ with tempfile.TemporaryDirectory() as temp:
 
     app.run = fake_run
     app.session_refresh = lambda: None
+    # The motion toggle is opt-in, per-user, and independent of all themes.
+    assert app.animations_enabled()
+    app.set_animations(False)
+    assert not app.animations_enabled()
+    assert properties[("xsettings", "/Gtk/EnableAnimations")] == "false"
+    app.set_animations(True)
+    assert app.animations_enabled()
     app.apply_theme("aurora")
+    assert properties[("xsettings", "/Gtk/EnableAnimations")] == "true"
     assert app.current_theme() == "Titan Aurora"
     assert properties[("xfwm4", "/general/theme")] == "Titan-Aurora"
     assert properties[("xfwm4", "/general/use_compositing")] == "false", "Theme changes must preserve the GPU-safe compositor preference"

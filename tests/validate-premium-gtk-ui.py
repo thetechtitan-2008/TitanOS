@@ -37,6 +37,8 @@ with tempfile.TemporaryDirectory() as temp:
     buttons = all_buttons(screens[0])
     assert sum(btn.get_label() == "Apply" for btn in buttons) == 5
     assert any(btn.get_label() == "Restore previous appearance" for btn in buttons)
+    assert any(btn.get_label() == "Smooth motion" for btn in buttons)
+    assert any(btn.get_label() == "Reduce motion" for btn in buttons)
     screens[0].disconnect_by_func(Gtk.main_quit)
     screens[0].destroy()
 print("PASS: real GTK3 TitanOS Appearance panel builds 5 theme actions and rollback")

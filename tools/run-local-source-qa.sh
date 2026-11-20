@@ -40,6 +40,10 @@ do
   "$PYTHON" "$check"
 done
 
+# Check that all five themes, boot art and launchers are represented in the
+# ISO contents manifest without requiring an elevated live-build rebuild.
+"$PYTHON" tests/verify-graphics-in-iso.py --source-only
+
 sh -n config/includes.chroot/usr/local/share/titanos/apply-desktop.sh
 sh -n config/includes.chroot/usr/local/share/titanos/diagnose-system.sh
 sh -n config/includes.chroot/usr/local/share/titanos/diagnose-display.sh

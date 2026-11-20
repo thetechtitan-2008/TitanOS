@@ -9,7 +9,7 @@ Presentation {
     Slide {
         Image {
             id: cosmos
-            source: "file:///usr/share/backgrounds/titanos/cinematic-blackhole.png"
+            source: "file:///usr/share/plymouth/themes/titanos/titan-cosmos-boot.png"
             width: 720
             height: 370
             fillMode: Image.PreserveAspectCrop
@@ -24,7 +24,7 @@ Presentation {
             anchors.horizontalCenter: cosmos.horizontalCenter
             anchors.verticalCenter: cosmos.verticalCenter
             anchors.verticalCenterOffset: -46
-            text: qsTr("TITAN OS")
+            text: qsTr("TitanOS")
             color: "#f4f5ff"
             font.pixelSize: 48
             font.bold: true
@@ -34,7 +34,7 @@ Presentation {
             anchors.horizontalCenter: cosmos.horizontalCenter
             anchors.verticalCenter: cosmos.verticalCenter
             anchors.verticalCenterOffset: 16
-            text: qsTr("YOUR UNIVERSE. YOUR RULES.")
+            text: qsTr("Powered by Abhiram R Ajay")
             color: "#86e3ea"
             font.pixelSize: 21
             font.bold: true

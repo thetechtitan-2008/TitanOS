@@ -265,6 +265,20 @@ def current_theme():
         return "Custom / original settings"
 
 
+def animations_enabled():
+    """Read the existing Xfce GTK animation preference without changing it."""
+    try:
+        return xfget("xsettings", "/Gtk/EnableAnimations") != "false"
+    except (OSError, RuntimeError, subprocess.SubprocessError):
+        return True
+
+
+def set_animations(enabled):
+    """Opt-in, per-user motion control; never changes the GPU/compositor."""
+    xfset("xsettings", "/Gtk/EnableAnimations", "bool",
+          "true" if enabled else "false")
+
+
 def gui():
     import gi
     gi.require_version("Gtk", "3.0")
@@ -383,8 +397,25 @@ window.titan-appearance { background-color: #0b1227; color: #eef4ff; }
             error(exc)
     undo.connect("clicked", undo_action)
     outer.pack_start(undo, False, False, 0)
-    outer.pack_start(label("Themes persist on installed TitanOS. Live ISO sessions reset on power-off. "
-                           "Existing apps may need reopening to refresh GTK styling. Native Xfce does not offer true blur."),
+    motion = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+    motion_status = label("Motion: " + ("Smooth" if animations_enabled() else "Reduced"))
+    motion.pack_start(motion_status, True, True, 0)
+    def select_motion(_button, enabled):
+        try:
+            set_animations(enabled)
+            motion_status.set_text("Motion: " + ("Smooth" if enabled else "Reduced") +
+                                   " — saved for this user")
+        except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+            error(exc)
+    for text_value, enabled in (("Smooth motion", True), ("Reduce motion", False)):
+        button = Gtk.Button(label=text_value)
+        button.get_style_context().add_class("titan-restore")
+        button.connect("clicked", select_motion, enabled)
+        motion.pack_end(button, False, False, 0)
+    outer.pack_start(motion, False, False, 0)
+    outer.pack_start(label("Themes and motion preferences persist on installed TitanOS. "
+                           "Live ISO sessions reset on power-off. Existing apps may need reopening "
+                           "to refresh GTK styling. Native Xfce does not offer true blur."),
                      False, False, 0)
     app.show_all()
     Gtk.main()

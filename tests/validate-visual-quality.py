@@ -90,7 +90,7 @@ software_entry = (CHROOT / "usr/share/applications/titanos-software.desktop").re
 assert "Exec=gnome-software" in software_entry and "TryExec=gnome-software" in software_entry
 assert '"titanos-software", ["gnome-software"]' in source, "Welcome Software card must launch a real package manager"
 packages = (ROOT / "config/package-lists/titan-desktop.list.chroot").read_text().splitlines()
-for required in ("gnome-software", "gnome-software-plugin-deb", "appstream", "packagekit"):
+for required in ("gnome-software", "gnome-software-plugin-deb", "appstream", "packagekit", "mesa-utils"):
     assert required in packages, f"Missing genuine software backend: {required}"
 # The actual Xfce dock launchers ask for org.xfce.* icon IDs, not the
 # generic icons that our first design pass supplied. Aliases must be exact.

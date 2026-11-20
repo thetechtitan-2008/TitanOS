@@ -33,6 +33,9 @@ checks = (
     '"${VIDEO_ARGS[@]}"',
     'TITANOS_VM_FULLSCREEN',
     'ARGS+=(-full-screen)',
+    'TITANOS_VM_ALLOW_LOW_HEADROOM',
+    'free_kb < RAM * 1024 + 786432',
+    'Refusing low-headroom WSL guest',
 )
 for item in checks:
     assert item in launcher, item
