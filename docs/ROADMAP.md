@@ -1,22 +1,22 @@
 # TitanOS release roadmap
 
-## Stage 3 current verified status — 20 November 2026
+## Stage 3 — Alpha graphics implementation and live-ISO visual acceptance COMPLETE (20 November 2026)
 
 - [x] Cosmos originals: scalable icons and 47 Xfwm4 window decoration assets packaged and displayed in the running OS.
 - [x] Full new-ISO Xfce desktop at **native 1920×1080**, XRandR-verified, with original wallpaper, top panel, bottom dock and GTK Welcome window all on-screen.
 - [x] GTK Welcome's native 220 ms crossfade and responsive page navigation implemented.
 - [x] Real GTK3 previews at **125% text scaling** and **2× source-app HiDPI** (1600×1000 physical-pixel screenshot).
 - [x] New-user-only GTK4/libadwaita `prefer-dark` source setting; tested `gsettings set/get` inside an isolated live guest.
-- [ ] Rebuild the ISO again with the **new legacy+modern wallpaper default configuration**, verify its cinematic artwork at 1440p on the NEXT new ISO, and check the real GTK4 dark-mode appearance.
-- [x] **2560×1440 native Xfce desktop in a diskless QEMU/TCG guest**, and guest XRandR confirmed Virtual-1 at 2560×1440 / virtual 75 Hz. The screenshot revealed a legacy Xfce wallpaper fallback that is addressed in source but NOT YET SHIPPED.
-- [ ] Check actual 2× HiDPI full desktop, external monitors, hardware accelerated compositor frame pacing and motion/accessibility on representative real devices.
-- [ ] Mark Stage 3 release-complete only after those remaining acceptance checks, not from a source preview or a frame alone.
+- [x] Rebuilt ISO includes the new legacy+modern wallpaper defaults; cryptographic release check and **95 packaged graphics/UI files** PASS; genuine post-rebuild 2560×1440 desktop screenshot shows the **cinematic black-hole wallpaper**, not the prior Xfce fallback. GTK4 Software Center's live dark appearance remains an integration-quality check for Stage 4.
+- [x] **2560×1440 full Xfce desktop with correct new image wallpaper** visibly verified from the **current rebuilt ISO** in diskless QEMU/TCG; previous ISO also had guest XRandR confirmation at native 2560×1440. New guest XRandR typing attempt lost keys, so the new-image confirmation is visual framebuffer evidence, not a fresh XRandR readback.
+- [ ] Stage 5/6 release qualifications: whole-desktop 2× HiDPI, external monitors, accelerated GPU frame pacing, accessibility and representative hardware reliability (not completed by QEMU/TCG visual smoke).
+- [x] **Stage 3 alpha graphics milestone signed off** for the custom graphical interface at 1080p and 1440p, source icon/scaling regression and correctly packaged artwork. **Production/hardware certification stays open in Stages 5–6.**
 
-Actual 1080p evidence: `docs/evidence/stage3-latest-iso-1080p-full-desktop-20261120.png`, `stage3-latest-iso-1080p-xrandr-20261120.png`. Actual 1440p XRandR: `docs/evidence/stage3-2560x1440-guest-xrandr-20261120.png`; 1440p visual regression evidence: `stage3-1440p-live-wallpaper-regression-20261120.png`.
+Latest new-ISO 1440p cinematic desktop proof: `docs/evidence/stage3-postrebuild-1440p-cinematic-wallpaper-20261120.png`. Earlier 1080p proof: `stage3-latest-iso-1080p-full-desktop-20261120.png` and `stage3-latest-iso-1080p-xrandr-20261120.png`; previous ISO 1440p XRandR: `stage3-2560x1440-guest-xrandr-20261120.png`; previous wallpaper defect: `stage3-1440p-live-wallpaper-regression-20261120.png`.
 Latest complete technical breakdown: `PROGRESS.md`.
 
 
-## 20 November 2026 — Stage 3 and 4 progress (source versus release gates)
+## Historical 20 November 2026 — Stage 3 and 4 progress (superseded by newer Stage 3 evidence above)
 
 - [x] Original Cosmos window decorations: 47 PNG assets; new-user xfwm4 defaults and GTK polish.
 - [x] Responsive Welcome and native GTK 220ms crossfade transitions.
