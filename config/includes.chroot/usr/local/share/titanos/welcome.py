@@ -71,7 +71,7 @@ def is_live_session() -> bool:
 
 class Welcome(Gtk.Window):
     def __init__(self) -> None:
-        super().__init__(title="Abhi's OS • Welcome")
+        super().__init__(title="TitanOS • Welcome")
         self.get_style_context().add_class("titan")
         screen = Gdk.Screen.get_default()
         # Read the actual display geometry; never force a 1080p-sized window
@@ -96,7 +96,7 @@ class Welcome(Gtk.Window):
         logo.set_pixel_size(48)
         logo.set_halign(Gtk.Align.START)
         side.pack_start(logo, False, False, 0)
-        side.pack_start(text("Abhi's OS", "brand"), False, False, 0)
+        side.pack_start(text("TitanOS", "brand"), False, False, 0)
         side.pack_start(text("Powered by Abhiram R Ajay", "muted"), False, False, 0)
         side.pack_start(Gtk.Separator(), False, False, 12)
         self.stack = Gtk.Stack()
@@ -323,11 +323,13 @@ class Welcome(Gtk.Window):
         page = self.page("ORBITAL CONTROL", "Make it yours.",
                          "Fine-tune the look and feel. Your preferences are yours to keep.")
         page.pack_start(self.cards([
+            ("TitanOS Appearance", "Five premium themes with safe rollback.", "preferences-desktop-theme", ["/usr/bin/python3", "/usr/local/share/titanos/appearance.py"]),
             ("Appearance", "Themes, icons and fonts.", "preferences-desktop-theme", ["xfce4-appearance-settings"]),
             ("Software", "Discover and update Debian applications.", "titanos-software", ["gnome-software"]),
             ("Cosmic Canvas", "Original space wallpapers and your own images.", "titanos-cosmic-wallpapers", ["/usr/bin/python3", "/usr/local/share/titanos/cosmic_wallpapers.py"]),
             ("Wallpaper settings", "Scaling and desktop display settings.", "preferences-desktop-wallpaper", ["xfdesktop-settings"]),
             ("Display", "Resolution and monitors.", "preferences-desktop-display", ["xfce4-display-settings"]),
+            ("Display diagnostics", "Inspect renderer, scaling and compositor safely.", "preferences-desktop-display", ["xfce4-terminal", "--hold", "--execute", "/bin/sh", "/usr/local/share/titanos/diagnose-display.sh"]),
             ("Sound", "Outputs, inputs and volume.", "multimedia-volume-control", ["pavucontrol"]),
             ("Wi-Fi and internet", "Manage wired and wireless connections.", "network-wireless", ["nm-connection-editor"]),
             ("Bluetooth", "Pair headphones, mice and other devices.", "blueman", ["blueman-manager"]),
@@ -348,7 +350,8 @@ class Welcome(Gtk.Window):
                     memory = f"{int(line.split()[1]) / 1048576:.1f} GiB"
         except (OSError, ValueError):
             pass
-        values = [("Edition", "TitanOS " + release()), ("Foundation", "Debian GNU/Linux 13"),
+        values = [("Edition", "TitanOS " + release()), ("Original identity", "Abhi's OS"),
+                  ("Foundation", "Debian GNU/Linux 13"),
                   ("Kernel", platform.release()), ("Architecture", platform.machine()),
                   ("Guest memory", memory), ("Session", os.environ.get("XDG_CURRENT_DESKTOP", "Unknown"))]
         for row, (name, value) in enumerate(values):

@@ -1,0 +1,16 @@
+# Titan Imperial Xfwm4 — original optical window decoration.
+button_offset=2
+button_spacing=3
+show_app_icon=true
+full_width_title=true
+title_horizontal_offset=2
+active_text_color=#fff4db
+inactive_text_color=#bdccbd
+title_shadow_active=false
+title_shadow_inactive=false
+shadow_delta_height=2
+shadow_delta_width=0
+shadow_delta_x=0
+shadow_delta_y=-4
+shadow_opacity=35
+frame_border_top=2

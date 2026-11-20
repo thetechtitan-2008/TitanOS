@@ -26,9 +26,9 @@ checks = (
     'VIDEO="${TITANOS_VM_VIDEO:-std}"',
     'std|virtio)',
     '-vga "$VIDEO"',
-    'VIDEO_RES="${TITANOS_VM_VIDEO_RES:-auto}"',
-    '1920x1080|2560x1440)',
-    'VGA,edid=on,xres=$WIDTH,yres=$HEIGHT,vgamem_mb=64',
+    'VIDEO_RES="${TITANOS_VM_VIDEO_RES:-1536x864}"',
+    '1536x864|1920x1080|2560x1440|3840x2160)',
+    'VGA,edid=on,xres=$WIDTH,yres=$HEIGHT,vgamem_mb=$VGA_MEMORY',
     'virtio-vga,edid=on,xres=$WIDTH,yres=$HEIGHT',
     '"${VIDEO_ARGS[@]}"',
 )

@@ -11,3 +11,5 @@ export XDG_DATA_DIRS="$ROOT/config/includes.chroot/usr/share:$ROOT/chroot/usr/sh
 export GDK_BACKEND=x11
 "$ROOT/chroot/usr/bin/python3" tests/validate-gtk-css.py
 "$ROOT/chroot/usr/bin/python3" tests/validate-gtk-icons-runtime.py
+"$ROOT/chroot/usr/bin/python3" tests/validate-premium-wallpapers-runtime.py
+"$ROOT/chroot/usr/bin/python3" tests/validate-premium-gtk-ui.py

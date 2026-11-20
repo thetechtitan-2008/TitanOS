@@ -34,6 +34,7 @@ for check in \
   tests/test-vm-launch-guards.py \
   tests/validate-window-theme.py \
   tests/validate-app-hub.py \
+  tests/test-premium-appearance.py \
   tests/desktop-startup.py
 do
   "$PYTHON" "$check"
@@ -41,6 +42,7 @@ done
 
 sh -n config/includes.chroot/usr/local/share/titanos/apply-desktop.sh
 sh -n config/includes.chroot/usr/local/share/titanos/diagnose-system.sh
+sh -n config/includes.chroot/usr/local/share/titanos/diagnose-display.sh
 find scripts -maxdepth 1 -type f -name '*.sh' -exec bash -n {} +
 bash tests/rebuild-flow.sh
 if command -v perl >/dev/null 2>&1; then

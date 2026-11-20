@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "brand": "TitanOS",
+  "subtitle": "Powered by Abhiram R Ajay",
+  "themes": [
+    {
+      "id": "obsidian",
+      "name": "Titan Obsidian",
+      "description": "Graphite • platinum • precision",
+      "light": false,
+      "gtk": "Arc-Dark",
+      "icon": "Titan-Cosmos",
+      "bg": "#080a10",
+      "surface": "#171a24",
+      "panel": "#0d111b",
+      "dock": "#191e2b",
+      "fg": "#f4f6fb",
+      "muted": "#afb9cb",
+      "accent": "#c4cedf",
+      "accent2": "#8391a8",
+      "top": [
+        33,
+        37,
+        49
+      ],
+      "bottom": [
+        11,
+        14,
+        22
+      ],
+      "edge": [
+        130,
+        142,
+        162
+      ],
+      "text": "#edf3ff"
+    },
+    {
+      "id": "aurora",
+      "name": "Titan Aurora",
+      "description": "Midnight • ultraviolet • cyan",
+      "light": false,
+      "gtk": "Arc-Dark",
+      "icon": "Titan-Cosmos",
+      "bg": "#080d28",
+      "surface": "#15214a",
+      "panel": "#111735",
+      "dock": "#242450",
+      "fg": "#f3f5ff",
+      "muted": "#b5c5df",
+      "accent": "#63dbea",
+      "accent2": "#ac7efe",
+      "top": [
+        25,
+        35,
+        76
+      ],
+      "bottom": [
+        12,
+        13,
+        37
+      ],
+      "edge": [
+        110,
+        142,
+        227
+      ],
+      "text": "#edf5ff"
+    },
+    {
+      "id": "pearl",
+      "name": "Titan Pearl",
+      "description": "Frosted white • silver • sky",
+      "light": true,
+      "gtk": "Arc",
+      "icon": "Papirus",
+      "bg": "#e8eff6",
+      "surface": "#ffffff",
+      "panel": "#e4edf5",
+      "dock": "#d1e0ed",
+      "fg": "#1a2b42",
+      "muted": "#55697f",
+      "accent": "#2774ae",
+      "accent2": "#92bedb",
+      "top": [
+        247,
+        251,
+        255
+      ],
+      "bottom": [
+        210,
+        225,
+        239
+      ],
+      "edge": [
+        107,
+        144,
+        176
+      ],
+      "text": "#122b44"
+    },
+    {
+      "id": "imperial",
+      "name": "Titan Imperial",
+      "description": "Emerald • charcoal • champagne",
+      "light": false,
+      "gtk": "Arc-Dark",
+      "icon": "Titan-Cosmos",
+      "bg": "#061917",
+      "surface": "#142a27",
+      "panel": "#101e1c",
+      "dock": "#1a3530",
+      "fg": "#f4f5e9",
+      "muted": "#bdccbd",
+      "accent": "#e1c889",
+      "accent2": "#47b8a0",
+      "top": [
+        29,
+        54,
+        49
+      ],
+      "bottom": [
+        12,
+        28,
+        25
+      ],
+      "edge": [
+        115,
+        149,
+        124
+      ],
+      "text": "#fff4db"
+    },
+    {
+      "id": "cosmos",
+      "name": "Titan Cosmos",
+      "description": "Deep space • sapphire • violet",
+      "light": false,
+      "gtk": "Arc-Dark",
+      "icon": "Titan-Cosmos",
+      "bg": "#070b1b",
+      "surface": "#14203d",
+      "panel": "#0d1327",
+      "dock": "#1e2249",
+      "fg": "#eff4ff",
+      "muted": "#b4bfdc",
+      "accent": "#a897f7",
+      "accent2": "#63d4e6",
+      "top": [
+        17,
+        27,
+        53
+      ],
+      "bottom": [
+        11,
+        16,
+        31
+      ],
+      "edge": [
+        84,
+        121,
+        180
+      ],
+      "text": "#eaf3ff"
+    }
+  ]
+}

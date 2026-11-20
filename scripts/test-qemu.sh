@@ -39,19 +39,26 @@ case "$VIDEO" in
 esac
 # Opt-in monitor EDID for full-screen quality testing. These are QEMU video
 # device properties, NOT a claim that Xfce accepted the display mode.
-VIDEO_RES="${TITANOS_VM_VIDEO_RES:-auto}"
+# The current Windows logical display is 1536x864, exactly 16:9. A
+# diskless TCG guest rendered this geometry without visible distortion.
+# The superficially valid 1366x768 EDID yielded a corrupted 1360x768
+# framebuffer and is deliberately NOT offered. Set auto to use old QEMU VGA
+# behavior, or select a listed mode explicitly for another monitor.
+VIDEO_RES="${TITANOS_VM_VIDEO_RES:-1536x864}"
 case "$VIDEO_RES" in
   auto) VIDEO_ARGS=(-vga "$VIDEO") ;;
-  1920x1080|2560x1440)
+  1536x864|1920x1080|2560x1440|3840x2160)
     WIDTH="${VIDEO_RES%x*}"
     HEIGHT="${VIDEO_RES#*x}"
+    VGA_MEMORY=64
+    if (( WIDTH >= 3840 )); then VGA_MEMORY=128; fi
     case "$VIDEO" in
-      std) VIDEO_ARGS=(-vga none -device "VGA,edid=on,xres=$WIDTH,yres=$HEIGHT,vgamem_mb=64") ;;
+      std) VIDEO_ARGS=(-vga none -device "VGA,edid=on,xres=$WIDTH,yres=$HEIGHT,vgamem_mb=$VGA_MEMORY") ;;
       virtio) VIDEO_ARGS=(-vga none -device "virtio-vga,edid=on,xres=$WIDTH,yres=$HEIGHT") ;;
     esac
     echo "Experimental guest EDID: $VIDEO_RES (verify guest xrandr output)"
     ;;
-  *) echo "Invalid video resolution; use auto, 1920x1080 or 2560x1440" >&2; exit 1 ;;
+  *) echo "Invalid video resolution; use auto, 1536x864, 1920x1080, 2560x1440 or 3840x2160" >&2; exit 1 ;;
 esac
 umask 077
 [[ ! -L .vm-state ]] || { echo "Refusing symlink VM state directory" >&2; exit 1; }

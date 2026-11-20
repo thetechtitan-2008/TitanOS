@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Verify the real GTK3 theme chooser builds its controls without applying themes."""
+from __future__ import annotations
+import importlib.util
+from pathlib import Path
+import tempfile
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+
+ROOT = Path(__file__).resolve().parents[1]
+src = ROOT / "config/includes.chroot/usr/local/share/titanos/appearance.py"
+spec = importlib.util.spec_from_file_location("titanos_gui_test", src)
+appearance = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(appearance)
+with tempfile.TemporaryDirectory() as temp:
+    appearance.STATE = Path(temp) / "state"
+    # Build and show the UI without entering a persistent GTK main loop.
+    original_main = Gtk.main
+    Gtk.main = lambda: None
+    try:
+        appearance.gui()
+    finally:
+        Gtk.main = original_main
+    screens = [w for w in Gtk.Window.list_toplevels()
+               if w.get_title() == "TitanOS Appearance"]
+    assert len(screens) == 1
+    def all_buttons(node):
+        found = []
+        if isinstance(node, Gtk.Button):
+            found.append(node)
+        if isinstance(node, Gtk.Container):
+            for child in node.get_children():
+                found.extend(all_buttons(child))
+        return found
+    buttons = all_buttons(screens[0])
+    assert sum(btn.get_label() == "Apply" for btn in buttons) == 5
+    assert any(btn.get_label() == "Restore previous appearance" for btn in buttons)
+    screens[0].disconnect_by_func(Gtk.main_quit)
+    screens[0].destroy()
+print("PASS: real GTK3 TitanOS Appearance panel builds 5 theme actions and rollback")

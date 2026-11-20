@@ -48,7 +48,7 @@ assert 'Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC' in source, "Small window
 # Both modern XRandR-output keys and legacy index keys are mandatory.
 # Xfce's 1440p live session used the legacy desktop-base fallback despite
 # the modern Virtual-1 setting being correct; seed both on new profiles.
-wallpaper = "/usr/share/backgrounds/titanos/cinematic-blackhole.png"
+wallpaper = "/usr/share/backgrounds/titanos/titan-cosmos.svg"
 desktop_defaults = ET.parse(
     CHROOT / "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
 ).getroot()
