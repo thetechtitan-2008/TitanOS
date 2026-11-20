@@ -71,7 +71,7 @@ def is_live_session() -> bool:
 
 class Welcome(Gtk.Window):
     def __init__(self) -> None:
-        super().__init__(title="TitanOS • Welcome")
+        super().__init__(title="Abhi's OS • Welcome")
         self.get_style_context().add_class("titan")
         screen = Gdk.Screen.get_default()
         # Read the actual display geometry; never force a 1080p-sized window
@@ -96,8 +96,8 @@ class Welcome(Gtk.Window):
         logo.set_pixel_size(48)
         logo.set_halign(Gtk.Align.START)
         side.pack_start(logo, False, False, 0)
-        side.pack_start(text("TITAN", "brand"), False, False, 0)
-        side.pack_start(text("Beyond the ordinary.", "muted"), False, False, 0)
+        side.pack_start(text("Abhi's OS", "brand"), False, False, 0)
+        side.pack_start(text("Powered by Abhiram R Ajay", "muted"), False, False, 0)
         side.pack_start(Gtk.Separator(), False, False, 12)
         self.stack = Gtk.Stack()
         # Native GTK animation follows the user's gtk-enable-animations setting.

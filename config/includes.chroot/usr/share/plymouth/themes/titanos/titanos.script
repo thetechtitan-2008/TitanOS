@@ -7,3 +7,13 @@ cosmos = Image("cinematic-blackhole.png");
 cosmos_scaled = cosmos.Scale(Window.GetWidth(), Window.GetHeight());
 cosmos_sprite = Sprite(cosmos_scaled);
 cosmos_sprite.SetPosition(0, 0, -100);
+# Fade the signed artwork in once, using Plymouth's animation clock.
+cosmos_sprite.SetOpacity(0);
+fun refresh_callback () {
+    if (global.opacity >= 1) return;
+    global.opacity = global.opacity + 0.035;
+    if (global.opacity > 1) global.opacity = 1;
+    global.cosmos_sprite.SetOpacity(global.opacity);
+}
+opacity = 0;
+Plymouth.SetRefreshFunction(refresh_callback);

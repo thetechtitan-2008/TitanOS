@@ -836,3 +836,5 @@ The assistant cannot guarantee monitoring of the remaining allowance or automati
 When usage is available, send: "Resume TitanOS from ~/my-os/PROGRESS.md. Inspect current state first and continue with Alpha 0.3 boot testing."
 
 Stage 4 App Hub search and hover feedback passed native GTK interaction checks and full source QA. ISO rebuild and Software Center transactions pending.
+
+Personal branding added to the 4K default wallpaper and matching boot artwork with a Plymouth fade and Welcome attribution. Branded ISO rebuild and guest checks pending.
