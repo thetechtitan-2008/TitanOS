@@ -18,6 +18,8 @@ files = [
     "usr/share/icons/Titan-Cosmos/index.theme",
     "etc/skel/.config/gtk-3.0/gtk.css",
     "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml",
+    "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml",
+    "usr/local/share/titanos/apply-desktop.sh",
     "usr/share/applications/titanos-software.desktop",
     "usr/local/share/titanos/diagnose-system.sh",
     "usr/share/icons/Titan-Cosmos/scalable/apps/org.xfce.mousepad.svg",

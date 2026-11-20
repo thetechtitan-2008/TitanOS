@@ -17,8 +17,12 @@ my %allowlisted = (
     # Test a guest-advertised mode on an isolated diskless VM only. Can revert.
     display_1440 => "DISPLAY=:0 xrandr --output Virtual-1 --mode 2560x1440",
     display_1080 => "DISPLAY=:0 xrandr --output Virtual-1 --mode 1920x1080",
+    # Diagnostic-only legacy fallback repair in a disposable live guest.
+    wallpaper_legacy => "xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/last-image -s /usr/share/backgrounds/titanos/cinematic-blackhole.png",
+    desktop_reload => "xfdesktop --reload",
+    wallpaper_legacy_path => "xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-path -s /usr/share/backgrounds/titanos/cinematic-blackhole.png",
 );
-die "Usage: vm-guest-ui-smoke.pl software|prefer_dark|read_dark|display_1440|display_1080\n"
+die "Usage: vm-guest-ui-smoke.pl software|prefer_dark|read_dark|display_1440|display_1080|wallpaper_legacy|wallpaper_legacy_path|desktop_reload\n"
     unless (@ARGV == 1 && exists $allowlisted{$ARGV[0]});
 
 my $root = abs_path("$Bin/..");
@@ -47,9 +51,10 @@ send_command('{"execute":"qmp_capabilities"}');
 sub key {
     my @codes = @_;
     my $keys = join(',', map { '{"type":"qcode","data":"' . $_ . '"}' } @codes);
-    send_command('{"execute":"send-key","arguments":{"keys":[' . $keys . '],"hold-time":45}}');
-    usleep(140000);
+    send_command('{"execute":"send-key","arguments":{"keys":[' . $keys . '],"hold-time":75}}');
+    usleep(300000); # Slow TCG graphics must not drop guest keystrokes.
 }
+key('ctrl', 'u'); # Discard any incomplete text after TCG guest lag.
 my $command = $allowlisted{$ARGV[0]};
 for my $char (split //, $command) {
     if ($char =~ /^[A-Z]$/) { key("shift", lc($char)); }
@@ -59,6 +64,7 @@ for my $char (split //, $command) {
     elsif ($char eq '=') { key('equal'); }
     elsif ($char eq '-') { key('minus'); }
     elsif ($char eq '.') { key('dot'); }
+    elsif ($char eq '/') { key('slash'); }
     else { die "Unapproved key request\n"; }
 }
 key('ret');

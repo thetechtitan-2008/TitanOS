@@ -42,22 +42,35 @@ set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super><Shift>s' string x
 
 attempt=0
 while [ "$attempt" -lt 15 ]; do
-    # Xfce 4.20 ignores the legacy monitor0/image-path defaults. Use the
-    # connected XRandR output name and an explicit workspace, even if the
-    # modern property has not yet been stored by xfdesktop.
+    # Xfce 4.20 can resolve either named outputs or legacy monitor-index
+    # wallpaper keys depending on its session/config migration state.
+    # Configure both representations, only on first login.
     outputs="$(xrandr --query 2>/dev/null)" || outputs=""
     screen="$(printf '%s\n' "$outputs" | awk '/^Screen [0-9]+:/{gsub(":", "", $2); print $2; exit}')"
     monitors="$(printf '%s\n' "$outputs" | awk '$2 == "connected" {print $1}')"
     applied=false
     if [ -n "$screen" ] && [ -n "$monitors" ]; then
         applied=true
+        legacy_index=0
         for monitor in $monitors; do
-            # The default desktop above creates two workspaces.
+            # The default desktop above creates two workspaces. Modern Xfce
+            # uses the physical output name (Virtual-1, eDP-1, HDMI-1).
             for workspace in 0 1; do
                 prefix="/backdrop/screen$screen/monitor$monitor/workspace$workspace"
                 set_setting xfce4-desktop "$prefix/last-image" string "$WALLPAPER" || applied=false
                 set_setting xfce4-desktop "$prefix/image-style" int 5 || applied=false
             done
+            # Some Xfce 4.20 sessions still display monitor0's legacy
+            # image-path/last-image, even when modern monitorVirtual-1
+            # entries have been accepted. Set both on FIRST login only.
+            # This also covers display managers that migrate profiles later.
+            legacy="/backdrop/screen$screen/monitor$legacy_index"
+            set_setting xfce4-desktop "$legacy/image-path" string "$WALLPAPER" || applied=false
+            set_setting xfce4-desktop "$legacy/last-image" string "$WALLPAPER" || applied=false
+            set_setting xfce4-desktop "$legacy/last-single-image" string "$WALLPAPER" || applied=false
+            set_setting xfce4-desktop "$legacy/image-show" bool true || applied=false
+            set_setting xfce4-desktop "$legacy/image-style" int 5 || applied=false
+            legacy_index=$((legacy_index + 1))
         done
     fi
     if [ "$applied" = true ]; then

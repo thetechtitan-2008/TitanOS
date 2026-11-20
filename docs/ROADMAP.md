@@ -7,12 +7,12 @@
 - [x] GTK Welcome's native 220 ms crossfade and responsive page navigation implemented.
 - [x] Real GTK3 previews at **125% text scaling** and **2× source-app HiDPI** (1600×1000 physical-pixel screenshot).
 - [x] New-user-only GTK4/libadwaita `prefer-dark` source setting; tested `gsettings set/get` inside an isolated live guest.
-- [ ] Rebuild another ISO to package **the newest GTK4 dark-mode default**, verify a GTK4 app actually uses it, and preserve the prior ISO.
-- [ ] Test **2560×1440** with separate VM EDID or supported physical display; the current 1080p EDID did not offer 2560×1440 (do not force it).
+- [ ] Rebuild the ISO again with the **new legacy+modern wallpaper default configuration**, verify its cinematic artwork at 1440p on the NEXT new ISO, and check the real GTK4 dark-mode appearance.
+- [x] **2560×1440 native Xfce desktop in a diskless QEMU/TCG guest**, and guest XRandR confirmed Virtual-1 at 2560×1440 / virtual 75 Hz. The screenshot revealed a legacy Xfce wallpaper fallback that is addressed in source but NOT YET SHIPPED.
 - [ ] Check actual 2× HiDPI full desktop, external monitors, hardware accelerated compositor frame pacing and motion/accessibility on representative real devices.
 - [ ] Mark Stage 3 release-complete only after those remaining acceptance checks, not from a source preview or a frame alone.
 
-Actual 1080p guest evidence: `docs/evidence/stage3-latest-iso-1080p-full-desktop-20261120.png`, `docs/evidence/stage3-latest-iso-1080p-xrandr-20261120.png`.
+Actual 1080p evidence: `docs/evidence/stage3-latest-iso-1080p-full-desktop-20261120.png`, `stage3-latest-iso-1080p-xrandr-20261120.png`. Actual 1440p XRandR: `docs/evidence/stage3-2560x1440-guest-xrandr-20261120.png`; 1440p visual regression evidence: `stage3-1440p-live-wallpaper-regression-20261120.png`.
 Latest complete technical breakdown: `PROGRESS.md`.
 
 

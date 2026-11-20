@@ -72,6 +72,16 @@ if count >= 3 and os.environ.get('NO_DISPLAY') != '1':
         for workspace in (0, 1):
             assert f"monitor{monitor}/workspace{workspace}/last-image" in calls
     assert "monitorDP-1" not in calls
+    # Reproduces the live 1440p guest defect: Xfce's monitor0/monitor1
+    # legacy paths were still pointing to desktop-base's fallback artwork
+    # even while modern monitorVirtual-1 paths were correctly populated.
+    for number in (0, 1):
+        for field in ("image-path", "last-image", "last-single-image",
+                      "image-show", "image-style"):
+            assert f"monitor{number}/{field}" in calls
+    # set_setting first probes then creates each property on the mock first boot.
+    assert calls.count("monitor0/last-image") >= 2
+    assert calls.count("monitor1/last-image") >= 2
     subprocess.run(["sh", str(script)], env=env, check=True)
     assert (root / "calls").read_text() == calls
     assert (root / "gsettings-calls").read_text() == pref_calls, "Do not override returning-user theme choices"

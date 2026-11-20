@@ -45,6 +45,29 @@ assert 'font-size: 16px; font-weight: 700;' in source, "Card titles must stay le
 assert 'color: #b5c3d9; font-size: 14px;' in source, "Body copy must stay legible"
 assert 'Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC' in source, "Small windows must scroll"
 
+# Both modern XRandR-output keys and legacy index keys are mandatory.
+# Xfce's 1440p live session used the legacy desktop-base fallback despite
+# the modern Virtual-1 setting being correct; seed both on new profiles.
+wallpaper = "/usr/share/backgrounds/titanos/cinematic-blackhole.png"
+desktop_defaults = ET.parse(
+    CHROOT / "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+).getroot()
+assert desktop_defaults.attrib.get("name") == "xfce4-desktop"
+for number in (0, 1):
+    legacy = desktop_defaults.find(
+        f"./property[@name='backdrop']/property[@name='screen0']/property[@name='monitor{number}']")
+    assert legacy is not None, f"Missing legacy monitor{number} fallback"
+    for key in ("image-path", "last-image", "last-single-image"):
+        assert legacy.find(f"./property[@name='{key}']").get("value") == wallpaper
+    assert legacy.find("./property[@name='image-style']").get("value") == "5"
+    assert legacy.find("./property[@name='image-show']").get("value") == "true"
+for workspace in (0, 1):
+    base = desktop_defaults.find(
+        "./property[@name='backdrop']/property[@name='screen0']/"
+        "property[@name='monitorVirtual-1']/"
+        f"property[@name='workspace{workspace}']")
+    assert base is not None and base.find("./property[@name='last-image']").get("value") == wallpaper
+
 skel = CHROOT / "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
 xml = ET.parse(skel).getroot()
 panels = xml.find("./property[@name='panels']")

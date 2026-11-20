@@ -21,9 +21,10 @@ my %commands = (
     pkg_service => 'systemctl is-active packagekit',
     pkg_repos => 'pkcon get-repo-list',
     guest_network => 'nmcli general status',
+    wallpaper_properties => 'xfconf-query -c xfce4-desktop -lv',
 );
 my $action = $ARGV[0] // '';
-die "Use: probe, display, processes, memory, software_version, files_version, browser_version, editor_version, xorg_vt, pkg_service, pkg_repos, guest_network (guest tty2 only)\n"
+die "Use: probe, display, processes, memory, software_version, files_version, browser_version, editor_version, xorg_vt, pkg_service, pkg_repos, guest_network, wallpaper_properties (guest tty2 only)\n"
     unless exists $commands{$action};
 my $root = abs_path("$Bin/..");
 my $socket = IO::Socket::UNIX->new(
@@ -52,10 +53,11 @@ sub send_keys {
     my @keys = @_;
     my $json = '{"execute":"send-key","arguments":{"keys":[' .
         join(',', map { '{"type":"qcode","data":"' . $_ . '"}' } @keys)
-        . '],"hold-time":35}}';
+        . '],"hold-time":75}}';
     execute($json);
-    usleep(130000); # Avoid lost characters under guest-CPU load.
+    usleep(350000); # Avoid lost characters under 1440p TCG guest load.
 }
+send_keys('ctrl', 'u'); # Clear incomplete diagnostic text after guest lag.
 for my $char (split //, $commands{$action}) {
     if ($char =~ /^[A-Z]$/) {
         send_keys('shift', lc($char));
