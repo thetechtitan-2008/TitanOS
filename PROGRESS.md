@@ -838,3 +838,8 @@ When usage is available, send: "Resume TitanOS from ~/my-os/PROGRESS.md. Inspect
 Stage 4 App Hub search and hover feedback passed native GTK interaction checks and full source QA. ISO rebuild and Software Center transactions pending.
 
 Personal branding added to the 4K default wallpaper and matching boot artwork with a Plymouth fade and Welcome attribution. Branded ISO rebuild and guest checks pending.
+
+## Branded ISO acceptance, 20 November 2026
+Build log build-20261120T093238Z.log completed successfully. Independent release-check passed SHA-256, BIOS/UEFI boot entries, package manifest and 95 packaged interface files. Single-vCPU diskless TCG reached the live boot menu. Guest desktop, branded fade, copy/paste and Software Center catalogue, install, update and offline behavior still require runtime verification. Retain this ISO for the next test.
+
+Branded ISO runtime: observed boot fade, desktop, Welcome, App Hub hover and Mousepad launch. Ctrl+A/C/V duplicated selected text. GNOME Software opened dark, PackageKit was active, DNS resolved Debian and the update query reported no available updates. Store refresh stalled in 1792 MiB diskless TCG. No successful package install recorded.
