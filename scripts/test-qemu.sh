@@ -95,6 +95,19 @@ case "${TITANOS_VM_HEADLESS:-0}" in
     ;;
   *) echo "TITANOS_VM_HEADLESS must be 0 or 1" >&2; exit 1 ;;
 esac
+# Native-pixel visual comparison is most meaningful in fullscreen. This is
+# opt-in so a 4K guest will not unexpectedly occupy or clip a smaller screen.
+case "${TITANOS_VM_FULLSCREEN:-0}" in
+  0) ;;
+  1)
+    [[ "${TITANOS_VM_HEADLESS:-0}" != 1 ]] || {
+      echo "Fullscreen requires a visible QEMU window." >&2; exit 1;
+    }
+    ARGS+=(-full-screen)
+    echo "Fullscreen requested. Verify actual host/guest pixel mapping; QEMU may still resample."
+    ;;
+  *) echo "TITANOS_VM_FULLSCREEN must be 0 or 1" >&2; exit 1 ;;
+esac
 if [[ "$MODE" == kvm ]]; then ARGS+=(-accel kvm -cpu host)
 else ARGS+=(-accel tcg,thread=multi); fi
 

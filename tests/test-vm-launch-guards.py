@@ -31,6 +31,8 @@ checks = (
     'VGA,edid=on,xres=$WIDTH,yres=$HEIGHT,vgamem_mb=$VGA_MEMORY',
     'virtio-vga,edid=on,xres=$WIDTH,yres=$HEIGHT',
     '"${VIDEO_ARGS[@]}"',
+    'TITANOS_VM_FULLSCREEN',
+    'ARGS+=(-full-screen)',
 )
 for item in checks:
     assert item in launcher, item
