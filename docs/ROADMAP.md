@@ -1,5 +1,21 @@
 # TitanOS release roadmap
 
+## Stage 3 current verified status — 20 November 2026
+
+- [x] Cosmos originals: scalable icons and 47 Xfwm4 window decoration assets packaged and displayed in the running OS.
+- [x] Full new-ISO Xfce desktop at **native 1920×1080**, XRandR-verified, with original wallpaper, top panel, bottom dock and GTK Welcome window all on-screen.
+- [x] GTK Welcome's native 220 ms crossfade and responsive page navigation implemented.
+- [x] Real GTK3 previews at **125% text scaling** and **2× source-app HiDPI** (1600×1000 physical-pixel screenshot).
+- [x] New-user-only GTK4/libadwaita `prefer-dark` source setting; tested `gsettings set/get` inside an isolated live guest.
+- [ ] Rebuild another ISO to package **the newest GTK4 dark-mode default**, verify a GTK4 app actually uses it, and preserve the prior ISO.
+- [ ] Test **2560×1440** with separate VM EDID or supported physical display; the current 1080p EDID did not offer 2560×1440 (do not force it).
+- [ ] Check actual 2× HiDPI full desktop, external monitors, hardware accelerated compositor frame pacing and motion/accessibility on representative real devices.
+- [ ] Mark Stage 3 release-complete only after those remaining acceptance checks, not from a source preview or a frame alone.
+
+Actual 1080p guest evidence: `docs/evidence/stage3-latest-iso-1080p-full-desktop-20261120.png`, `docs/evidence/stage3-latest-iso-1080p-xrandr-20261120.png`.
+Latest complete technical breakdown: `PROGRESS.md`.
+
+
 ## 20 November 2026 — Stage 3 and 4 progress (source versus release gates)
 
 - [x] Original Cosmos window decorations: 47 PNG assets; new-user xfwm4 defaults and GTK polish.

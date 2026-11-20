@@ -18,6 +18,14 @@ set_setting() {
     fi
 }
 set_setting xsettings /Net/ThemeName string Arc-Dark
+# GTK4/libadwaita apps use the GNOME color-scheme preference rather than
+# the Xfce GTK3 theme. Set it only for brand-new profiles on first login;
+# never reset a saved preference when users later customize the desktop.
+if command -v gsettings >/dev/null 2>&1; then
+    if [ "$(gsettings writable org.gnome.desktop.interface color-scheme 2>/dev/null)" = true ]; then
+        gsettings set org.gnome.desktop.interface color-scheme prefer-dark >/dev/null 2>&1 || true
+    fi
+fi
 set_setting xsettings /Net/IconThemeName string Titan-Cosmos
 set_setting xsettings /Net/FontName string "Noto Sans 11"
 set_setting xfwm4 /general/theme string Titan-Cosmos

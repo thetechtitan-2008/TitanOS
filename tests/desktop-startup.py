@@ -31,6 +31,14 @@ if '-p' in args and '/backdrop/' in args[args.index('-p')+1]:
         sys.exit(1)
 """)
     mock.chmod(0o755)
+    # Never let the desktop startup regression write real host GNOME settings.
+    gsettings = commands / "gsettings"
+    gsettings.write_text("""#!/bin/sh
+if [ "$1" = "writable" ]; then echo true; exit 0; fi
+if [ "$1" = "set" ]; then echo "$*" >> "$TEST_ROOT/gsettings-calls"; exit 0; fi
+exit 1
+""")
+    gsettings.chmod(0o755)
     randr = commands / "xrandr"
     randr.write_text("""#!/usr/bin/env python3
 import os
@@ -56,6 +64,8 @@ if count >= 3 and os.environ.get('NO_DISPLAY') != '1':
     subprocess.run(["sh", str(script)], env=env, check=True)
     marker = root / "state/titanos/desktop-v3"
     assert marker.exists()
+    pref_calls = (root / "gsettings-calls").read_text()
+    assert "org.gnome.desktop.interface color-scheme prefer-dark" in pref_calls
     assert int((root / "count").read_text()) == 3
     calls = (root / "calls").read_text()
     for monitor in ("Virtual-1", "HDMI-1"):
@@ -64,6 +74,7 @@ if count >= 3 and os.environ.get('NO_DISPLAY') != '1':
     assert "monitorDP-1" not in calls
     subprocess.run(["sh", str(script)], env=env, check=True)
     assert (root / "calls").read_text() == calls
+    assert (root / "gsettings-calls").read_text() == pref_calls, "Do not override returning-user theme choices"
     for failure in ("NO_DISPLAY", "FAIL_WRITE"):
         marker.unlink(missing_ok=True)
         result = subprocess.run(["sh", str(script)], env=dict(env, **{failure: "1"}))

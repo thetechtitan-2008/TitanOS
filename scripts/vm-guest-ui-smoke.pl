@@ -8,7 +8,18 @@ use IO::Socket::UNIX;
 use FindBin qw($Bin);
 use Cwd qw(abs_path);
 use Time::HiRes qw(usleep);
-die "Usage: vm-guest-ui-smoke.pl software\n" unless (@ARGV == 1 && $ARGV[0] eq "software");
+my %allowlisted = (
+    software => "DISPLAY=:0 gnome-software",
+    # This changes only a disposable guest user preference, not its host.
+    # Useful to check GTK4/libadwaita dark-mode consistency with Xfce.
+    prefer_dark => "gsettings set org.gnome.desktop.interface color-scheme prefer-dark",
+    read_dark => "gsettings get org.gnome.desktop.interface color-scheme",
+    # Test a guest-advertised mode on an isolated diskless VM only. Can revert.
+    display_1440 => "DISPLAY=:0 xrandr --output Virtual-1 --mode 2560x1440",
+    display_1080 => "DISPLAY=:0 xrandr --output Virtual-1 --mode 1920x1080",
+);
+die "Usage: vm-guest-ui-smoke.pl software|prefer_dark|read_dark|display_1440|display_1080\n"
+    unless (@ARGV == 1 && exists $allowlisted{$ARGV[0]});
 
 my $root = abs_path("$Bin/..");
 my $sock = IO::Socket::UNIX->new(
@@ -39,7 +50,7 @@ sub key {
     send_command('{"execute":"send-key","arguments":{"keys":[' . $keys . '],"hold-time":45}}');
     usleep(140000);
 }
-my $command = 'DISPLAY=:0 gnome-software';
+my $command = $allowlisted{$ARGV[0]};
 for my $char (split //, $command) {
     if ($char =~ /^[A-Z]$/) { key("shift", lc($char)); }
     elsif ($char =~ /^[a-z0-9]$/) { key($char); }
@@ -47,8 +58,9 @@ for my $char (split //, $command) {
     elsif ($char eq ':') { key('shift', 'semicolon'); }
     elsif ($char eq '=') { key('equal'); }
     elsif ($char eq '-') { key('minus'); }
+    elsif ($char eq '.') { key('dot'); }
     else { die "Unapproved key request\n"; }
 }
 key('ret');
 alarm 0;
-print "Requested GNOME Software window in disposable guest; verify GUI screenshot.\n";
+print "Sent allowlisted $ARGV[0] action to disposable guest; verify screenshot.\n";

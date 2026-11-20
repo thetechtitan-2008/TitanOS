@@ -66,5 +66,10 @@ welcome = (ROOT / "config/includes.chroot/usr/local/share/titanos/welcome.py").r
 assert "Gtk.StackTransitionType.CROSSFADE" in welcome
 assert "set_transition_duration(220)" in welcome
 assert "screen.get_width() - 96" in welcome
+# GTK4/libadwaita applications must request dark mode independently from
+# Xfce's GTK3 Arc-Dark theme, without resetting existing user preferences.
+assert "gsettings writable org.gnome.desktop.interface color-scheme" in startup
+assert "gsettings set org.gnome.desktop.interface color-scheme prefer-dark" in startup
+assert startup.index('[ -f "$MARKER" ] && exit 0') < startup.index("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
 
 print("PASS: 47 valid, original, optical-size Xfwm4 assets; theme defaults; responsive animated Welcome.")
