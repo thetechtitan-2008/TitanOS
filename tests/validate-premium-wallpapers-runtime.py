@@ -13,4 +13,10 @@ for variant in ("obsidian", "aurora", "pearl", "imperial", "cosmos"):
     preview = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 960, 540, True)
     assert (preview.get_width(), preview.get_height()) == (960, 540)
     assert preview.get_bits_per_sample() == 8
-    print(f"PASS 4K SVG loader: {variant} (raster 960x540)")
+    del preview
+    # Confirm the image loader actually produces full native-sized pixels,
+    # not just a 4K SVG header or a small bitmap stretched by the viewer.
+    full = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 3840, 2160, True)
+    assert (full.get_width(), full.get_height()) == (3840, 2160)
+    assert full.get_rowstride() >= 3840 * full.get_n_channels()
+    print(f"PASS 4K native SVG raster: {variant} (3840x2160)")

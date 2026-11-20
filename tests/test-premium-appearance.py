@@ -42,6 +42,7 @@ with tempfile.TemporaryDirectory() as temp:
         ("xsettings", "/Net/ThemeName"): "Arc-Dark",
         ("xsettings", "/Net/IconThemeName"): "Titan-Cosmos",
         ("xfwm4", "/general/theme"): "Titan-Cosmos",
+        ("xfwm4", "/general/use_compositing"): "false",
     }
 
     def fake_run(args, required=True):
@@ -69,6 +70,7 @@ with tempfile.TemporaryDirectory() as temp:
     app.apply_theme("aurora")
     assert app.current_theme() == "Titan Aurora"
     assert properties[("xfwm4", "/general/theme")] == "Titan-Aurora"
+    assert properties[("xfwm4", "/general/use_compositing")] == "false", "Theme changes must preserve the GPU-safe compositor preference"
     assert properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace0/image-style")] == "5"
     assert "titan-aurora.svg" in properties[("xfce4-desktop", "/backdrop/screen0/monitor0/last-image")]
     assert app.CSS_PATH.read_text().startswith(original_css.rstrip())
@@ -86,5 +88,44 @@ with tempfile.TemporaryDirectory() as temp:
     assert properties[("xsettings", "/Net/ThemeName")] == "Arc-Dark"
     assert "titan-aurora.svg" in properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace1/last-image")]
     assert app.CSS_PATH.read_text().count(app.BEGIN) == 1
+    assert app.current_theme() == "Titan Aurora", "Rollback must restore the previous theme label"
 
-print("PASS: 5 window/wallpaper sets, 4K assets, theme apply, GTK styles and rollback (mocked Xfce)")
+    # An interrupted theme change must leave both rollback and current-theme
+    # checkpoints intact, instead of corrupting the last successful choice.
+    old_css = app.CSS_PATH.read_text()
+    old_current = (app.STATE / "appearance-current.json").read_text()
+    old_rollback = (app.STATE / "appearance-rollback.json").read_text()
+    original_write = app.atomic_write
+    def fail_during_switch(path, content):
+        if path.name == "appearance-current.json" and "Titan Imperial" in content:
+            raise OSError("simulated write failure")
+        return original_write(path, content)
+    app.atomic_write = fail_during_switch
+    try:
+        try:
+            app.apply_theme("imperial")
+        except OSError as exc:
+            assert "simulated write failure" in str(exc)
+        else:
+            raise AssertionError("Expected intentional theme write failure")
+    finally:
+        app.atomic_write = original_write
+    assert app.CSS_PATH.read_text() == old_css
+    assert (app.STATE / "appearance-current.json").read_text() == old_current
+    assert (app.STATE / "appearance-rollback.json").read_text() == old_rollback
+    assert app.current_theme() == "Titan Aurora"
+    assert properties[("xfwm4", "/general/theme")] == "Titan-Aurora"
+    assert properties[("xfwm4", "/general/use_compositing")] == "false"
+
+    # Exercise every variant through the real switch implementation, with only
+    # XRandR/xfconf subprocesses mocked; no real user settings are changed.
+    for variant in ("obsidian", "imperial", "cosmos"):
+        app.apply_theme(variant)
+        assert app.current_theme() == app.THEME_BY_ID[variant]["name"]
+        assert properties[("xfwm4", "/general/theme")] == "Titan-" + variant.title()
+        image = properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace0/last-image")]
+        assert image.endswith("titan-" + variant + ".svg")
+        assert app.CSS_PATH.read_text().count(app.BEGIN) == 1
+        assert properties[("xfwm4", "/general/use_compositing")] == "false"
+
+print("PASS: all 5 theme switches, 4K assets, compositor safety, rollback and injected-failure recovery (mocked Xfce)")

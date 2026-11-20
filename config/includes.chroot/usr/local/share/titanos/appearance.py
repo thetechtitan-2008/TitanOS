@@ -193,8 +193,8 @@ def apply_theme(theme_id):
         ("xsettings", "/Net/ThemeName", "string", theme["gtk"]),
         ("xsettings", "/Net/IconThemeName", "string", theme["icon"]),
         ("xfwm4", "/general/theme", "string", "Titan-" + theme_id.title()),
-        ("xfwm4", "/general/use_compositing", "bool", "true"),
-        ("xfwm4", "/general/show_frame_shadow", "bool", "true"),
+        # Preserve the user-selected compositor state. Enabling effects on an
+        # unstable or software-rendered GPU can hang the live desktop.
         ("xfce4-panel", "/panels/dark-mode", "bool", str(not theme["light"]).lower()),
     ]
     for index, monitor in enumerate(monitors):
@@ -213,19 +213,31 @@ def apply_theme(theme_id):
         ])
     css_before = CSS_PATH.read_text(encoding="utf-8") if CSS_PATH.exists() else ""
     css_next = managed_css(css_before, palette_css(theme))
+    previous_rollback = STATE / "appearance-rollback.json"
+    previous_current = STATE / "appearance-current.json"
+    rollback_before = previous_rollback.read_text(encoding="utf-8") if previous_rollback.exists() else None
+    current_before = previous_current.read_text(encoding="utf-8") if previous_current.exists() else None
     original = set_properties(changes)
     try:
         for channel, key, kind, value in changes:
             xfset(channel, key, kind, value)
         atomic_write(CSS_PATH, css_next)
         STATE.mkdir(parents=True, exist_ok=True)
-        atomic_write(STATE / "appearance-rollback.json", json.dumps(
-            {"settings": original, "css": css_before}, indent=2))
-        atomic_write(STATE / "appearance-current.json", json.dumps(
+        atomic_write(previous_rollback, json.dumps(
+            {"settings": original, "css": css_before, "previous_theme": current_before}, indent=2))
+        atomic_write(previous_current, json.dumps(
             {"theme": theme_id, "name": theme["name"]}, indent=2))
     except Exception:
         restore_properties(original)
         atomic_write(CSS_PATH, css_before)
+        # A failed theme change must not overwrite a previously working
+        # rollback checkpoint or the user's last successful theme choice.
+        for path, old_content in ((previous_rollback, rollback_before),
+                                  (previous_current, current_before)):
+            if old_content is None:
+                path.unlink(missing_ok=True)
+            else:
+                atomic_write(path, old_content)
         raise
     session_refresh()
 
@@ -238,8 +250,11 @@ def rollback():
     restore_properties(saved["settings"])
     atomic_write(CSS_PATH, saved["css"])
     current = STATE / "appearance-current.json"
-    if current.exists():
-        current.unlink()
+    previous_theme = saved.get("previous_theme")
+    if previous_theme is None:
+        current.unlink(missing_ok=True)
+    else:
+        atomic_write(current, previous_theme)
     session_refresh()
 
 
@@ -256,9 +271,38 @@ def gui():
     from gi.repository import Gdk, Gtk
 
     app = Gtk.Window(title="TitanOS Appearance")
+    app.get_style_context().add_class("titan-appearance")
     app.set_icon_name("preferences-desktop-theme")
-    app.set_default_size(770, 670)
+    # Keep the entire panel on screen at compact laptop sizes and HiDPI.
+    screen = Gdk.Screen.get_default()
+    app.set_default_size(min(770, max(580, screen.get_width() - 90)),
+                         min(670, max(440, screen.get_height() - 100)))
     app.set_position(Gtk.WindowPosition.CENTER)
+    appearance_css = b"""
+window.titan-appearance { background-color: #0b1227; color: #eef4ff; }
+.titan-appearance label { color: #eef4ff; }
+.titan-appearance .titan-kicker { color: #7fe1e9; font-size: 12px; font-weight: 700; }
+.titan-appearance .titan-subtle { color: #b4c5df; }
+.titan-appearance .titan-state { background-color: #172844; padding: 12px 14px;
+  border: 1px solid #38547a; border-radius: 12px; }
+.titan-appearance .titan-theme-row { background-color: #15213b;
+  border: 1px solid #33486d; border-radius: 16px; padding: 10px;
+  transition: background-color 160ms ease-out, border-color 180ms ease-out; }
+.titan-appearance .titan-theme-row:hover { background-color: #203254;
+  border-color: #90a8f2; }
+.titan-appearance button.titan-action { background-image: none;
+  background-color: #353360; color: #f4f5ff; border: 1px solid #7d80c1;
+  border-radius: 10px; padding: 9px 16px;
+  transition: background-color 150ms ease-out; }
+.titan-appearance button.titan-action:hover { background-color: #51508b; }
+.titan-appearance button.titan-restore { background-image: none;
+  background-color: #1d2943; color: #dce7ff; border-radius: 10px;
+  border: 1px solid #5c759a; padding: 8px 14px; }
+"""
+    provider = Gtk.CssProvider()
+    provider.load_from_data(appearance_css)
+    Gtk.StyleContext.add_provider_for_screen(
+        screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     app.connect("destroy", Gtk.main_quit)
     outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
     outer.set_border_width(24)
@@ -270,10 +314,16 @@ def gui():
         return widget
 
     heading = label("TITANOS  /  APPEARANCE")
-    heading.set_markup("<span size='x-large' weight='bold'>TitanOS Appearance</span>")
+    heading.get_style_context().add_class("titan-kicker")
     outer.pack_start(heading, False, False, 0)
-    outer.pack_start(label("Five coordinated desktops. Original 4K vector art, window borders, dock accents and fonts."), False, False, 0)
+    hero = label("TitanOS Appearance")
+    hero.set_markup("<span size='xx-large' weight='bold'>Make it yours.</span>")
+    outer.pack_start(hero, False, False, 0)
+    description = label("Five coordinated desktops. Original 4K vector art, window borders, dock accents and fonts.")
+    description.get_style_context().add_class("titan-subtle")
+    outer.pack_start(description, False, False, 0)
     status = label("Current: " + current_theme())
+    status.get_style_context().add_class("titan-state")
     outer.pack_start(status, False, False, 0)
     scroll = Gtk.ScrolledWindow()
     scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -298,6 +348,7 @@ def gui():
     for t in THEMES:
         line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         line.set_border_width(10)
+        line.get_style_context().add_class("titan-theme-row")
         swatch = Gtk.DrawingArea()
         swatch.set_size_request(68, 65)
         def paint(_widget, cr, theme=t):
@@ -318,10 +369,12 @@ def gui():
         description.pack_start(label(t["description"]), False, False, 0)
         line.pack_start(description, True, True, 0)
         select = Gtk.Button(label="Apply")
+        select.get_style_context().add_class("titan-action")
         select.connect("clicked", activate, t["id"])
         line.pack_end(select, False, False, 0)
         items.pack_start(line, False, False, 0)
     undo = Gtk.Button(label="Restore previous appearance")
+    undo.get_style_context().add_class("titan-restore")
     def undo_action(_button):
         try:
             rollback()

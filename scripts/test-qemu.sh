@@ -39,12 +39,15 @@ case "$VIDEO" in
 esac
 # Opt-in monitor EDID for full-screen quality testing. These are QEMU video
 # device properties, NOT a claim that Xfce accepted the display mode.
-# The current Windows logical display is 1536x864, exactly 16:9. A
-# diskless TCG guest rendered this geometry without visible distortion.
-# The superficially valid 1366x768 EDID yielded a corrupted 1360x768
-# framebuffer and is deliberately NOT offered. Set auto to use old QEMU VGA
-# behavior, or select a listed mode explicitly for another monitor.
-VIDEO_RES="${TITANOS_VM_VIDEO_RES:-1536x864}"
+# The laptop has a PHYSICAL 1920x1080 panel at Windows 125% DPI (120 DPI).
+# Windows reports a LOGICAL 1536x864 viewport. Launching the guest at that
+# smaller size can be upscaled by the host and look blurry even at 16:9.
+# Prefer 1920x1080 source pixels, and use fullscreen at the physical panel
+# resolution for a fair sharpness test. 1536x864 remains a lower-workload
+# diagnostic mode, not native-resolution verification.
+# 1366x768 EDID previously produced a corrupted framebuffer; don't select
+# it by default. Set auto for QEMU's original VGA fallback if needed.
+VIDEO_RES="${TITANOS_VM_VIDEO_RES:-1920x1080}"
 case "$VIDEO_RES" in
   auto) VIDEO_ARGS=(-vga "$VIDEO") ;;
   1536x864|1920x1080|2560x1440|3840x2160)
