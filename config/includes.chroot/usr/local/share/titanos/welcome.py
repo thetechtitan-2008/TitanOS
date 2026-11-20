@@ -32,6 +32,11 @@ window.titan { background-color: #070b18; color: #e7eef8; }
  border: none; box-shadow: none; padding: 10px 12px; border-radius: 8px; }
 .titan .nav:checked { background-color: #30274f; }
 .titan .nav:hover { background-color: #1d2743; }
+.titan .card, .titan .icon-well, .titan .nav { transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 180ms ease-out; }
+.titan .card:hover { box-shadow: 0 3px 8px alpha(#000000, 0.32); }
+.titan .card:hover .icon-well { border-color: #aaa0f5; }
+.titan .card:active { background-color: #313058; box-shadow: inset 0 1px 4px alpha(#000000, 0.40); }
+.titan .nav:checked:hover { background-color: #3b365d; }
 .titan .facts { background-color: #17213c; border-radius: 12px; padding: 18px; }
 """
 
@@ -223,6 +228,8 @@ class Welcome(Gtk.Window):
             desc.set_max_width_chars(32)
             content.pack_start(desc, False, False, 0)
             button.add(content)
+            button.search_terms = " ".join((title, description, argv[0])).casefold()
+            button.get_accessible().set_name(title)
             button.set_hexpand(True)
             button.set_tooltip_text(description)
             if shutil.which(argv[0]):
@@ -264,7 +271,11 @@ class Welcome(Gtk.Window):
         page = self.page(
             "MISSION CONTROL", "Everything within reach.",
             "Useful applications that are actually installed on your TitanOS system.")
-        page.pack_start(self.cards([
+        search = Gtk.SearchEntry()
+        search.set_placeholder_text("Search applications")
+        search.get_accessible().set_name("Search applications")
+        page.pack_start(search, False, False, 0)
+        grid = self.cards([
             ("Software Center", "Find and update Debian applications.", "titanos-software", ["gnome-software"]),
             ("Files", "Explore, organize and manage drives.", "system-file-manager", ["thunar"]),
             ("Web Browser", "Browse securely with Firefox ESR.", "web-browser", ["firefox-esr"]),
@@ -275,7 +286,31 @@ class Welcome(Gtk.Window):
             ("Screenshot", "Capture part or all of your screen.", "preferences-desktop-display", ["xfce4-screenshooter"]),
             ("Archive Manager", "Browse and extract archive files.", "system-file-manager", ["file-roller"]),
             ("System Settings", "Display, sound and appearance.", "preferences-system", ["xfce4-settings-manager"]),
-        ]), False, False, 0)
+        ])
+        page.pack_start(grid, False, False, 0)
+        empty = text("No matching applications. Try another name or activity.", "muted")
+        empty.set_no_show_all(True)
+        page.pack_start(empty, False, False, 0)
+        cards = list(reversed(grid.get_children()))
+
+        def filter_apps(entry):
+            terms = entry.get_text().casefold().split()
+            matches = [card for card in cards if all(term in card.search_terms for term in terms)]
+            for card in grid.get_children():
+                grid.remove(card)
+            for index, card in enumerate(matches):
+                grid.attach(card, index % 2, index // 2, 1, 1)
+                card.show_all()
+            empty.set_visible(not matches)
+
+        def open_match(entry):
+            for card in cards:
+                if card.get_parent() is grid and card.get_sensitive():
+                    card.clicked()
+                    break
+
+        search.connect("changed", filter_apps)
+        search.connect("activate", open_match)
         if is_live_session():
             notice = box(6)
             notice.get_style_context().add_class("notice")

@@ -834,3 +834,5 @@ Source and checkpoint are committed; ISO, checksums and build logs are saved on 
 If work is interrupted, resume from this file instead of restarting completed work.
 The assistant cannot guarantee monitoring of the remaining allowance or automatic continuation after a reset.
 When usage is available, send: "Resume TitanOS from ~/my-os/PROGRESS.md. Inspect current state first and continue with Alpha 0.3 boot testing."
+
+Stage 4 App Hub search and hover feedback passed native GTK interaction checks and full source QA. ISO rebuild and Software Center transactions pending.
