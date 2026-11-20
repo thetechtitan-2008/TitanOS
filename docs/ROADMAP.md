@@ -1,5 +1,14 @@
 # TitanOS release roadmap
 
+## Stage 4 alpha live desktop and applications complete (20 November 2026)
+
+The branded live ISO passed the checksum, boot catalog, package and 95 UI asset checks. Diskless guests displayed the boot fade, branded wallpaper, Welcome and App Hub. App Hub search for files followed by Enter opened Thunar. Mousepad launched from its card and Ctrl+A, Ctrl+C and Ctrl+V reproduced the selected text.
+
+In a 2560 MiB, two-vCPU KVM live guest, Super+A opened dark GNOME Software. Explore populated, search found Mines, the Install button changed to Open, and Open launched Mines. The regular live account also installed hello 2.10-5 via PackageKit. Updates reported Up to Date. Disconnecting the virtual NIC produced No Connection and restoring it returned Updates to Up to Date. No newer package was offered for an upgrade transaction. Both guests were stopped. See docs/evidence/stage4-* for captures and the package transcript.
+
+The 1792 MiB single-vCPU emulated guest stalled during store refresh. Graphics performance on physical hardware, advanced desktop motion and full release qualification remain separate work.
+
+
 ## Stage 3 — Alpha graphics implementation and live-ISO visual acceptance COMPLETE (20 November 2026)
 
 - [x] Cosmos originals: scalable icons and 47 Xfwm4 window decoration assets packaged and displayed in the running OS.

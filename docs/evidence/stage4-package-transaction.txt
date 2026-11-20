@@ -1,0 +1,36 @@
+KVM live guest
+               total        used        free      shared  buff/cache   available
+Mem:            2474        1242         608          36         802        1231
+Swap:              0           0           0
+Resolving deb.debian.org (deb.debian.org)... 151.101.194.132, 151.101.130.132, 151.101.2.132, ...
+Connecting to deb.debian.org (deb.debian.org)|151.101.194.132|:80... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 140421 (137K)
+Remote file exists and could contain further links,
+but recursion is disabled -- not retrieving.
+
+hello:
+  Installed: (none)
+  Candidate: 2.10-5
+  Version table:
+     2.10-5 500
+        500 http://deb.debian.org/debian trixie/main amd64 Packages
+catalog status 0
+Identifier: org.gnome.Mines [desktop-application]
+Name: Mines
+Summary: Clear hidden mines from a minefield
+Package: gnome-mines
+Homepage: https://wiki.gnome.org/Apps/Mines
+Icon: gnome-mines_org.gnome.Mines.png
+install status 0
+Percentage:	40
+Percentage:	80
+Status: 	Finished
+Results:
+Downloaded   hello-2.10-5.amd64 (+manual:debian-stable-main)
+             hello-2.10-5.amd64 (+manual:debian-stable-main)
+             hello-2.10-5.amd64 (+manual:debian-stable-main)
+Installed    hello-2.10-5.amd64 (+manual:debian-stable-main)
+             hello-2.10-5.amd64 (+manual:debian-stable-main)
+Installed    hello-2.10-5.amd64 (+manual:debian-stable-main)
+hello	2.10-5

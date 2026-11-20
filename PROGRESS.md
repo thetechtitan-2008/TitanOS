@@ -843,3 +843,11 @@ Personal branding added to the 4K default wallpaper and matching boot artwork wi
 Build log build-20261120T093238Z.log completed successfully. Independent release-check passed SHA-256, BIOS/UEFI boot entries, package manifest and 95 packaged interface files. Single-vCPU diskless TCG reached the live boot menu. Guest desktop, branded fade, copy/paste and Software Center catalogue, install, update and offline behavior still require runtime verification. Retain this ISO for the next test.
 
 Branded ISO runtime: observed boot fade, desktop, Welcome, App Hub hover and Mousepad launch. Ctrl+A/C/V duplicated selected text. GNOME Software opened dark, PackageKit was active, DNS resolved Debian and the update query reported no available updates. Store refresh stalled in 1792 MiB diskless TCG. No successful package install recorded.
+
+## Stage 4 alpha live desktop and applications complete (20 November 2026)
+
+The branded live ISO passed the checksum, boot catalog, package and 95 UI asset checks. Diskless guests displayed the boot fade, branded wallpaper, Welcome and App Hub. App Hub search for files followed by Enter opened Thunar. Mousepad launched from its card and Ctrl+A, Ctrl+C and Ctrl+V reproduced the selected text.
+
+In a 2560 MiB, two-vCPU KVM live guest, Super+A opened dark GNOME Software. Explore populated, search found Mines, the Install button changed to Open, and Open launched Mines. The regular live account also installed hello 2.10-5 via PackageKit. Updates reported Up to Date. Disconnecting the virtual NIC produced No Connection and restoring it returned Updates to Up to Date. No newer package was offered for an upgrade transaction. Both guests were stopped. See docs/evidence/stage4-* for captures and the package transcript.
+
+The 1792 MiB single-vCPU emulated guest stalled during store refresh. Graphics performance on physical hardware, advanced desktop motion and full release qualification remain separate work.
