@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import math
+import os
 import statistics
 from pathlib import Path
 
@@ -17,12 +18,17 @@ if not source.exists():
 spec = importlib.util.spec_from_file_location("titan_welcome", source)
 welcome = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(welcome)
+motion = os.environ.get("TITANOS_BENCH_MOTION", "smooth")
+assert motion in ("smooth", "reduced")
+Gtk.Settings.get_default().set_property("gtk-enable-animations", motion == "smooth")
 window = welcome.Welcome()
 window.show_all()
+assert (window.stack.get_transition_type() == Gtk.StackTransitionType.NONE) == (motion == "reduced")
 pages = iter(["apps", "system", "personalize", "start"] * 3)
 frames = []
 intervals = []
 counts = []
+attempted = 0
 
 
 def painted(clock):
@@ -31,6 +37,7 @@ def painted(clock):
 
 
 def advance():
+    global attempted
     if window.stack.get_transition_running():
         return True
     if frames:
@@ -42,6 +49,7 @@ def advance():
         Gtk.main_quit()
         return False
     window.buttons[page].clicked()
+    attempted += 1
     return True
 
 
@@ -52,6 +60,9 @@ Gtk.main()
 intervals.sort()
 print(json.dumps({
     "scale": window.get_scale_factor(),
+    "requested_motion": motion,
+    "attempted_page_changes": attempted,
+    "reduced_motion_no_animation": window.stack.get_transition_type() == Gtk.StackTransitionType.NONE,
     "animations_enabled": Gtk.Settings.get_default().get_property("gtk-enable-animations"),
     "logical_window": list(window.get_size()),
     "sampled_transitions": len(counts),

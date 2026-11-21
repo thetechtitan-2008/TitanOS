@@ -102,6 +102,13 @@ with tempfile.TemporaryDirectory(prefix="titanos-persistence-test-") as scratch:
     assert settings()["xsettings|/Gtk/EnableAnimations"] == "true"
     launch("--motion", "reduced")
     assert settings()["xsettings|/Gtk/EnableAnimations"] == "false"
+    launch("--effects", "minimal")
+    assert settings()["xfwm4|/general/show_frame_shadow"] == "false"
+    launch("--effects", "balanced")
+    assert settings()["xfwm4|/general/show_frame_shadow"] == "true"
+    assert settings()["xfwm4|/general/show_popup_shadow"] == "true"
+    assert settings()["xfwm4|/general/shadow_opacity"] == "44"
+    assert settings()["xfwm4|/general/use_compositing"] == "false"
     invalid = subprocess.run([str(PYTHON), str(APP), "--scale", "3"],
                              capture_output=True, text=True, env=env, timeout=10)
     assert invalid.returncode != 0, "Invalid scaling must not be accepted"
@@ -128,5 +135,50 @@ with tempfile.TemporaryDirectory(prefix="titanos-persistence-test-") as scratch:
     assert settings()["xfwm4|/general/use_compositing"] == "false"
     css = (root / "config/gtk-3.0/gtk.css").read_text()
     assert css.count("/* BEGIN TITANOS MANAGED PALETTE */") == 1
-    print("PASS: separate CLI processes persist and restore themes on 2 monitors,"
-          " 3 workspaces, 2x HiDPI, reduced motion, software-safe compositor and GTK4")
+
+    # Simulate a newly started Xfce process that has lost part of its settings.
+    # A fresh Appearance --sync must repair EXPLICIT TitanOS selections without
+    # changing unrelated compositor policy or overwriting rollback history.
+    rollback_file = root / "state/titanos/appearance-rollback.json"
+    rollback_before = rollback_file.read_text()
+    props = settings()
+    for key in list(props):
+        if (key.startswith("xfce4-desktop|/backdrop/") or
+                key in ("xfwm4|/general/theme", "xsettings|/Net/ThemeName",
+                        "xsettings|/Net/IconThemeName", "xsettings|/Gtk/EnableAnimations",
+                        "xsettings|/Gdk/WindowScalingFactor",
+                        "xfwm4|/general/show_frame_shadow",
+                        "xfwm4|/general/shadow_opacity")):
+            del props[key]
+    (root / "xfconf.json").write_text(json.dumps(props))
+    (root / "gnome.json").write_text('{"color-scheme":"prefer-dark"}')
+    (root / "config/gtk-3.0/gtk.css").write_text("/* Existing user stylesheet */\n")
+    launch("--sync")
+    props = settings()
+    assert props["xfwm4|/general/theme"] == "Titan-Pearl"
+    assert props["xsettings|/Net/ThemeName"] == "Arc"
+    assert props["xsettings|/Gdk/WindowScalingFactor"] == "2"
+    assert props["xsettings|/Gtk/EnableAnimations"] == "false"
+    assert props["xfwm4|/general/show_frame_shadow"] == "true"
+    assert props["xfwm4|/general/shadow_opacity"] == "44"
+    assert props["xfwm4|/general/use_compositing"] == "false"
+    assert props["xfce4-desktop|/backdrop/screen0/monitorHDMI-1/workspace2/last-image"].endswith("titan-pearl.svg")
+    assert gnome() == "prefer-light"
+    assert rollback_file.read_text() == rollback_before, "Login sync overwrote theme rollback!"
+    css = (root / "config/gtk-3.0/gtk.css").read_text()
+    assert "Existing user stylesheet" in css
+    assert css.count("/* BEGIN TITANOS MANAGED PALETTE */") == 1
+
+    baseline = ((root / "xfconf.json").read_bytes(),
+                (root / "gnome.json").read_bytes(),
+                (root / "config/gtk-3.0/gtk.css").read_bytes(),
+                rollback_file.read_bytes())
+    launch("--sync")
+    assert baseline == ((root / "xfconf.json").read_bytes(),
+                        (root / "gnome.json").read_bytes(),
+                        (root / "config/gtk-3.0/gtk.css").read_bytes(),
+                        rollback_file.read_bytes()), "Repeated login rewrote preferences"
+
+    print("PASS: themes and Xfwm effects persist across fresh processes; login sync"
+          " repairs saved 2x HiDPI/reduced motion without compositor changes, is"
+          " idempotent and preserves rollback/user CSS")

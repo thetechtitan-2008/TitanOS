@@ -36,7 +36,9 @@ for check in \
   tests/validate-app-hub.py \
   tests/test-premium-appearance.py \
   tests/test-premium-contrast.py \
+  tests/test-display-advice-and-autostart.py \
   tests/test-appearance-persistence-process.py \
+  tests/test-real-xfconf-session.py \
   tests/desktop-startup.py
 do
   "$PYTHON" "$check"
@@ -47,6 +49,7 @@ done
 "$PYTHON" tests/verify-graphics-in-iso.py --source-only
 
 sh -n config/includes.chroot/usr/local/share/titanos/apply-desktop.sh
+sh -n config/includes.chroot/usr/local/share/titanos/sync-appearance.sh
 sh -n config/includes.chroot/usr/local/share/titanos/diagnose-system.sh
 sh -n config/includes.chroot/usr/local/share/titanos/diagnose-display.sh
 find scripts -maxdepth 1 -type f -name '*.sh' -exec bash -n {} +

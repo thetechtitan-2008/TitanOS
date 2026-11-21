@@ -25,7 +25,7 @@ else
 fi
 printf '\n--- Xfce compositor and decoration ---\n'
 if command -v xfconf-query >/dev/null 2>&1; then
-    for setting in /general/theme /general/use_compositing /general/show_frame_shadow; do
+    for setting in /general/theme /general/use_compositing /general/show_frame_shadow /general/show_dock_shadow /general/show_popup_shadow /general/shadow_opacity /general/inactive_opacity; do
         printf 'xfwm4 %s: ' "$setting"
         xfconf-query -c xfwm4 -p "$setting" 2>/dev/null || printf 'not configured\n'
     done
@@ -39,6 +39,14 @@ printf 'GDK_SCALE=%s GDK_DPI_SCALE=%s QT_SCALE_FACTOR=%s\n' \
     "${GDK_SCALE:-unset}" "${GDK_DPI_SCALE:-unset}" "${QT_SCALE_FACTOR:-unset}"
 printf 'Native 1920x1080 Windows panel at 125%% DPI: 1536x864 is the logical size, NOT the physical size.\n'
 printf 'Selecting a matching 16:9 mode prevents geometric stretch; matching physical pixels avoids upscaling blur.\n'
+printf '\n--- Conservative TitanOS display-scaling guidance ---\n'
+if command -v python3 >/dev/null 2>&1 &&
+   [ -r /usr/local/share/titanos/appearance.py ]; then
+    python3 /usr/local/share/titanos/appearance.py --display-advice 2>/dev/null ||
+        printf 'Display guidance unavailable; no settings changed.\n'
+fi
+printf 'Xfwm shadows require compositing; TitanOS never enables it automatically.\n'
+printf 'Native Xfwm4 cannot provide real-time background blur or macOS-style window physics.\n'
 printf '\n--- Renderer ---\n'
 if command -v glxinfo >/dev/null 2>&1; then
     glxinfo -B 2>&1 | sed -n '1,38p'

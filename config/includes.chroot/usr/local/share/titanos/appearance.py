@@ -212,6 +212,23 @@ def atomic_write(path, content):
     os.replace(temp_name, path)
 
 
+def save_user_preference(channel, key, kind, value, filename, data):
+    """Transactional, per-user Xfce preference with a login recovery copy."""
+    path = STATE / filename
+    prior = xfget(channel, key)
+    prior_file = path.read_text(encoding="utf-8") if path.exists() else None
+    try:
+        xfset(channel, key, kind, value)
+        atomic_write(path, json.dumps(data, indent=2))
+    except Exception:
+        restore_properties([(channel, key, kind, prior)])
+        if prior_file is None:
+            path.unlink(missing_ok=True)
+        else:
+            atomic_write(path, prior_file)
+        raise
+
+
 def session_refresh():
     # Existing applications need not be closed. They may pick up theme CSS
     # only when opened again; panel is restarted to update its CSS.
@@ -223,17 +240,13 @@ def session_refresh():
         pass
 
 
-def apply_theme(theme_id):
-    theme = THEME_BY_ID[theme_id]
-    errors = validate_assets()
-    if errors:
-        raise RuntimeError("; ".join(errors))
-    wallpaper, frame = asset_locations(theme)
+def theme_property_changes(theme):
+    wallpaper, _frame = asset_locations(theme)
     screen, monitors = display_outputs()
     changes = [
         ("xsettings", "/Net/ThemeName", "string", theme["gtk"]),
         ("xsettings", "/Net/IconThemeName", "string", theme["icon"]),
-        ("xfwm4", "/general/theme", "string", "Titan-" + theme_id.title()),
+        ("xfwm4", "/general/theme", "string", "Titan-" + theme["id"].title()),
         # Preserve the user-selected compositor state. Enabling effects on an
         # unstable or software-rendered GPU can hang the live desktop.
         ("xfce4-panel", "/panels/dark-mode", "bool", str(not theme["light"]).lower()),
@@ -252,6 +265,15 @@ def apply_theme(theme_id):
             ("xfce4-desktop", legacy + "/last-single-image", "string", str(wallpaper)),
             ("xfce4-desktop", legacy + "/image-style", "int", "5"),
         ])
+    return changes
+
+
+def apply_theme(theme_id):
+    theme = THEME_BY_ID[theme_id]
+    errors = validate_assets()
+    if errors:
+        raise RuntimeError("; ".join(errors))
+    changes = theme_property_changes(theme)
     css_before = CSS_PATH.read_text(encoding="utf-8") if CSS_PATH.exists() else ""
     css_next = managed_css(css_before, palette_css(theme))
     previous_rollback = STATE / "appearance-rollback.json"
@@ -330,9 +352,12 @@ def animations_enabled():
 
 
 def set_animations(enabled):
-    """Opt-in, per-user motion control; never changes the GPU/compositor."""
-    xfset("xsettings", "/Gtk/EnableAnimations", "bool",
-          "true" if enabled else "false")
+    """Opt-in per-user motion setting, saved separately for login recovery."""
+    if not isinstance(enabled, bool):
+        raise ValueError("Expected a boolean animation preference.")
+    save_user_preference("xsettings", "/Gtk/EnableAnimations", "bool",
+                         "true" if enabled else "false", "motion-preference.json",
+                         {"enabled": enabled})
 
 
 def display_scale():
@@ -345,10 +370,188 @@ def display_scale():
 
 
 def set_display_scale(scale):
-    """Opt-in per-user HiDPI scaling; no resolution, driver or GPU changes."""
-    if scale not in (1, 2):
+    """Opt-in per-user HiDPI scaling; never alters display mode or drivers."""
+    if type(scale) is not int or scale not in (1, 2):
         raise ValueError("TitanOS supports only 1x or 2x integer GTK scaling.")
-    xfset("xsettings", "/Gdk/WindowScalingFactor", "int", str(scale))
+    save_user_preference("xsettings", "/Gdk/WindowScalingFactor", "int",
+                         str(scale), "scale-preference.json", {"scale": scale})
+
+
+def display_scale_advice():
+    """Conservative guidance, never silently changes a display or setting."""
+    try:
+        response = run(["xrandr", "--query"], required=False)
+        if response.returncode:
+            return "Display detection unavailable; choose 1× or 2× manually."
+        sizes = []
+        for line in response.stdout.splitlines():
+            if not re.match(r"^\S+\s+connected\b", line):
+                continue
+            match = re.search(r"\b(\d{3,5})x(\d{3,5})\+\d+\+\d+", line)
+            if match:
+                sizes.append(tuple(map(int, match.groups())))
+        if not sizes:
+            return "Active monitor dimensions unavailable; scaling is manual."
+        hi_dpi = [max(w, h) >= 3000 and min(w, h) >= 1700 for w, h in sizes]
+        if all(hi_dpi):
+            return "HiDPI display detected: 2× GTK scaling is a useful starting point."
+        if any(hi_dpi):
+            return "Mixed-resolution monitors: GTK scaling is global. Choose carefully."
+        return "Standard-resolution display: 1× GTK scaling is a useful starting point."
+    except (OSError, RuntimeError, subprocess.SubprocessError):
+        return "Display detection unavailable; choose 1× or 2× manually."
+
+
+WINDOW_EFFECT_PRESETS = {
+    # Xfwm4-supported knobs only (Debian/Xfce own xfwm4 defaults).
+    # Do NOT switch the compositor on, since the VM may be software-rendered.
+    "balanced": [
+        ("xfwm4", "/general/show_frame_shadow", "bool", "true"),
+        ("xfwm4", "/general/show_popup_shadow", "bool", "true"),
+        ("xfwm4", "/general/show_dock_shadow", "bool", "true"),
+        ("xfwm4", "/general/shadow_opacity", "int", "44"),
+        ("xfwm4", "/general/frame_opacity", "int", "100"),
+        ("xfwm4", "/general/inactive_opacity", "int", "100"),
+        ("xfwm4", "/general/move_opacity", "int", "100"),
+        ("xfwm4", "/general/resize_opacity", "int", "100"),
+    ],
+    "minimal": [
+        ("xfwm4", "/general/show_frame_shadow", "bool", "false"),
+        ("xfwm4", "/general/show_popup_shadow", "bool", "false"),
+        ("xfwm4", "/general/show_dock_shadow", "bool", "false"),
+        ("xfwm4", "/general/shadow_opacity", "int", "0"),
+        ("xfwm4", "/general/frame_opacity", "int", "100"),
+        ("xfwm4", "/general/inactive_opacity", "int", "100"),
+        ("xfwm4", "/general/move_opacity", "int", "100"),
+        ("xfwm4", "/general/resize_opacity", "int", "100"),
+    ],
+}
+
+
+def current_window_effects():
+    try:
+        saved = json.loads((STATE / "window-effects.json").read_text(encoding="utf-8"))
+        if saved.get("profile") in WINDOW_EFFECT_PRESETS:
+            return saved["profile"]
+    except (OSError, AttributeError, ValueError):
+        pass
+    return "system"
+
+
+def set_window_effects(profile):
+    """Persist tested Xfwm4 settings, without touching GPU or compositing mode.
+
+    The saved preference can be restored on next login, but a disabled or
+    unsupported compositor is always left unchanged for guest safety.
+    """
+    if profile not in WINDOW_EFFECT_PRESETS:
+        raise ValueError("Choose balanced or minimal TitanOS window effects.")
+    changes = WINDOW_EFFECT_PRESETS[profile]
+    previous = set_properties(changes)
+    save = STATE / "window-effects.json"
+    prior_save = save.read_text(encoding="utf-8") if save.is_file() else None
+    try:
+        for channel, key, kind, value in changes:
+            if xfget(channel, key) != value:
+                xfset(channel, key, kind, value)
+        atomic_write(save, json.dumps({"profile": profile}, indent=2))
+    except Exception:
+        restore_properties(previous)
+        if prior_save is None:
+            save.unlink(missing_ok=True)
+        else:
+            atomic_write(save, prior_save)
+        raise
+
+
+def sync_saved_session():
+    """Repair only missing/different settings after Xfce logs in.
+
+    Never rewrites appearance-rollback.json, never enables compositing, and
+    does not override preferences unless the user explicitly saved TitanOS
+    selections. This is idempotent and safe to retry on another login.
+    """
+    changes = []
+    theme = None
+    desired_css = None
+    saved_css = None
+    saved_gnome = None
+    target_gnome = None
+    theme_changes_needed = False
+
+    for filename, field, channel, key, kind, valid in (
+        ("scale-preference.json", "scale", "xsettings",
+         "/Gdk/WindowScalingFactor", "int", (1, 2)),
+        ("motion-preference.json", "enabled", "xsettings",
+         "/Gtk/EnableAnimations", "bool", (True, False)),
+    ):
+        try:
+            value = json.loads((STATE / filename).read_text(encoding="utf-8"))[field]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if filename == "scale-preference.json" and type(value) is int and value in valid:
+            desired = str(value)
+        elif filename == "motion-preference.json" and type(value) is bool:
+            desired = "true" if value else "false"
+        else:
+            continue
+        if xfget(channel, key) != desired:
+            changes.append((channel, key, kind, desired))
+
+    effect_id = current_window_effects()
+    if effect_id in WINDOW_EFFECT_PRESETS:
+        for channel, key, kind, value in WINDOW_EFFECT_PRESETS[effect_id]:
+            if xfget(channel, key) != value:
+                changes.append((channel, key, kind, value))
+
+    selected_id = None
+    try:
+        candidate = json.loads((STATE / "appearance-current.json").read_text(encoding="utf-8"))
+        if candidate.get("theme") in THEME_BY_ID:
+            selected_id = candidate["theme"]
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    if selected_id is not None:
+        theme = THEME_BY_ID[selected_id]
+        if validate_assets():
+            raise RuntimeError("Saved TitanOS theme cannot be synced: missing artwork.")
+        for channel, key, kind, value in theme_property_changes(theme):
+            if xfget(channel, key) != value:
+                changes.append((channel, key, kind, value))
+                theme_changes_needed = True
+        saved_css = CSS_PATH.read_text(encoding="utf-8") if CSS_PATH.exists() else ""
+        desired_css = managed_css(saved_css, palette_css(theme))
+        if desired_css != saved_css:
+            theme_changes_needed = True
+        saved_gnome = gnome_color_scheme()
+        target_gnome = "prefer-light" if theme["light"] else "prefer-dark"
+        if saved_gnome == target_gnome:
+            target_gnome = None
+
+    if not changes and not theme_changes_needed and target_gnome is None:
+        return 0
+
+    previous = set_properties(changes)
+    try:
+        for channel, key, kind, value in changes:
+            xfset(channel, key, kind, value)
+        if target_gnome is not None and saved_gnome is not None:
+            set_gnome_color_scheme(target_gnome)
+        if desired_css is not None and desired_css != saved_css:
+            atomic_write(CSS_PATH, desired_css)
+    except Exception:
+        restore_properties(previous)
+        if saved_css is not None and desired_css != saved_css:
+            atomic_write(CSS_PATH, saved_css)
+        if saved_gnome is not None and target_gnome is not None:
+            try:
+                set_gnome_color_scheme(saved_gnome)
+            except (OSError, RuntimeError, subprocess.SubprocessError):
+                pass
+        raise
+    if theme_changes_needed:
+        session_refresh()
+    return len(changes) + int(desired_css is not None and desired_css != saved_css) + int(target_gnome is not None)
 
 
 def current_theme_id():
@@ -506,6 +709,26 @@ def gui():
         motion.pack_end(button, False, False, 0)
     outer.pack_start(motion, False, False, 0)
 
+    effects = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+    effect_status = label("Window effects: " + current_window_effects().title())
+    effects.pack_start(effect_status, True, True, 0)
+    def select_effects(_button, preset):
+        try:
+            set_window_effects(preset)
+            active = xfget("xfwm4", "/general/use_compositing") != "false"
+            effect_status.set_text("Window effects: " + preset.title() +
+                                   (" — saved" if active else
+                                    " — saved (compositor currently off)"))
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+            error(exc)
+    for text_value, preset in (("Balanced shadows", "balanced"),
+                               ("Minimal effects", "minimal")):
+        button = Gtk.Button(label=text_value)
+        button.get_style_context().add_class("titan-restore")
+        button.connect("clicked", select_effects, preset)
+        effects.pack_end(button, False, False, 0)
+    outer.pack_start(effects, False, False, 0)
+
     scaling = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
     scaling_status = label("Display: " + str(display_scale()) + "× GTK")
     scaling.pack_start(scaling_status, True, True, 0)
@@ -524,6 +747,9 @@ def gui():
         button.connect("clicked", select_scaling, factor)
         scaling.pack_end(button, False, False, 0)
     outer.pack_start(scaling, False, False, 0)
+    scaling_advice = label(display_scale_advice())
+    scaling_advice.get_style_context().add_class("titan-subtle")
+    outer.pack_start(scaling_advice, False, False, 0)
     outer.pack_start(label("Themes, motion and integer HiDPI scaling persist on installed TitanOS. "
                            "Reopen GTK apps (or sign out and back in) after changing 1×/2× scaling. "
                            "A live ISO resets on power-off. Native Xfce does not offer true blur."),
@@ -543,6 +769,12 @@ def main():
                          help="Set per-user GTK scaling to 1x or 2x; reopen apps")
     actions.add_argument("--motion", choices=("smooth", "reduced"),
                          help="Set the per-user reduced-motion preference")
+    actions.add_argument("--effects", choices=sorted(WINDOW_EFFECT_PRESETS),
+                         help="Use supported Xfwm4 shadows; never enables the compositor")
+    actions.add_argument("--sync", action="store_true",
+                         help="Restore explicit TitanOS user settings after login")
+    actions.add_argument("--display-advice", action="store_true",
+                         help="Read display sizes and recommend a starting GTK scale")
     options = parser.parse_args()
     if options.list:
         for t in THEMES:
@@ -565,6 +797,14 @@ def main():
     elif options.motion:
         set_animations(options.motion == "smooth")
         print(f"Saved {options.motion} motion preference.")
+    elif options.effects:
+        set_window_effects(options.effects)
+        print(f"Saved {options.effects} Xfwm4 effects without enabling compositing.")
+    elif options.sync:
+        repaired = sync_saved_session()
+        print(f"TitanOS restored {repaired} saved setting(s) after login.")
+    elif options.display_advice:
+        print(display_scale_advice())
     else:
         gui()
 

@@ -48,3 +48,25 @@ Keep working on the existing Git feature branch and checkpoint before edits. Pre
 - **Source fix:** Welcome now uses Gio directory events to react to atomic creation/updates of `appearance-current.json`; GTK3 runtime test covers first-selection, subsequent transitions, invalid theme, no-polling and observer cleanup. Reduced Motion disables GTK Welcome crossfade explicitly, including changes during the session.
 - **Supported settings controls:** Added `appearance.py --scale 1|2` and `--motion smooth|reduced` CLI options to the existing Appearance app, reusing safe Xfce user-settings helpers. A separate-process simulated profile tests valid/invalid options and preserves themes/workspaces. The latest additions need a **new** ISO rebuild; do not claim they are in the current rebuilt ISO.
 - **Unresolved:** Safe standard-VGA guest remains software llvmpipe; physical GPU accelerated 4K 60 FPS, true full-window blur/animations and installed-user reboot persistence not demonstrated. Stage 5 sign-off remains blocked.
+
+## Stage 5 priority change: complete non-GPU work first (21 November 2026)
+
+**Hardware acceleration is explicitly LAST.** Work before that gate stays on the existing Xfce/Xfwm4 stack, without risky virtio GPU/GL experimentation or replacing the desktop.
+
+| Non-GPU acceptance item | New result | Exact scope |
+|---|---|---|
+| Five premium themes and rollback | Previously passed live ISO tests | Genuine live Xfce desktop, earlier rebuilt ISO |
+| Theme/Welcome coordination | GTK runtime passed | Atomic theme file observer, Pearl/Imperial refresh, unknown-theme fallback |
+| Native window shadows and opt-out | PASS source/runtime preferences | Balanced vs Minimal using shipped Xfwm4 knobs, no compositor override |
+| HiDPI 1×/2× and mixed monitor advice | PASS source tests | Real scaling preference stored; advice never changes resolution |
+| Safe motion and Reduced Motion | PASS WSLg GTK benchmark | 1×/2× ~16.67 ms p95 Welcome frame clock; Reduced Motion emitted no transition frames |
+| User preference recovery at next login | PASS simulated profile and **real isolated xfconfd** sessions | Three private D-Bus sessions, settings removed then repaired; NOT OS reboot |
+| User CSS and previous-theme rollback | PASS fault-injection and idempotence tests | Preserved, no extra writes on a second sync |
+| Existing apps and keyboard shortcuts | Covered by existing source regression suite | No foundation/shortcut changes |
+| New ISO parity and installed reboot | **Not yet verified** | New source modifications need privileged rebuild; installed user session credentials unavailable |
+| Real-time blur/full-window physics | **Not supported by native Xfwm4** | Requires separately approved compatible compositor; cannot be claimed complete |
+| 4K all-app/dock FPS and physical compatibility | **Not yet verified** | Source/WSLg frame timing is not physical 4K GPU evidence |
+
+The new `/etc/xdg/autostart/titanos-appearance-session.desktop` and shell wrapper are user-session only; they never run as root. Hardware GPU acceleration remains the final Stage 5 gate, but Stage 5 is **not complete** until the other unverified runtime items are resolved too.
+
+**Source regression outcome (21 Nov 2026): PASS.** `bash tools/run-local-source-qa.sh` completed in 121 seconds with exit code 0. The tests include a private real xfconfd daemon restart/repair test, all five GTK/CSS themes and 4K SVG rasters, native Xfwm4 effects, reduced-motion and monitor advice, original app shortcuts and safety guards. The last rebuilt ISO has not incorporated this source update. Stage 5 is not signed off; installed-user reboot and all-application 4K runtime checks remain, while hardware acceleration is explicitly deferred to the final task.

@@ -93,6 +93,37 @@ with tempfile.TemporaryDirectory() as temp:
         pass
     else:
         raise AssertionError("Invalid fractional/oversize GTK scaling accepted")
+    assert json.loads((app.STATE / "scale-preference.json").read_text())["scale"] == 2
+    assert json.loads((app.STATE / "motion-preference.json").read_text())["enabled"] is True
+
+    # Native Xfwm4 profile writes are opt-in, compositor-safe and atomic.
+    app.set_window_effects("minimal")
+    assert properties[("xfwm4", "/general/show_frame_shadow")] == "false"
+    assert app.current_window_effects() == "minimal"
+    app.set_window_effects("balanced")
+    assert properties[("xfwm4", "/general/show_frame_shadow")] == "true"
+    assert properties[("xfwm4", "/general/show_popup_shadow")] == "true"
+    assert properties[("xfwm4", "/general/shadow_opacity")] == "44"
+    assert properties[("xfwm4", "/general/use_compositing")] == "false"
+    effect_before = (app.STATE / "window-effects.json").read_text()
+    original_write_effect = app.atomic_write
+    def fail_effect_save(path, content):
+        if path.name == "window-effects.json":
+            raise OSError("simulated effects save failure")
+        return original_write_effect(path, content)
+    app.atomic_write = fail_effect_save
+    try:
+        try:
+            app.set_window_effects("minimal")
+        except OSError as exc:
+            assert "simulated effects save failure" in str(exc)
+        else:
+            raise AssertionError("Effects must rollback if profile save fails")
+    finally:
+        app.atomic_write = original_write_effect
+    assert properties[("xfwm4", "/general/show_frame_shadow")] == "true"
+    assert properties[("xfwm4", "/general/shadow_opacity")] == "44"
+    assert (app.STATE / "window-effects.json").read_text() == effect_before
     app.apply_theme("aurora")
     assert app.display_scale() == 2, "Theme switching must not reset HiDPI"
     assert properties[("xsettings", "/Gtk/EnableAnimations")] == "true"
