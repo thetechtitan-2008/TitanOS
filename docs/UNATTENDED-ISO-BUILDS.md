@@ -18,9 +18,16 @@ left unchanged by the GitHub workflow.
    `titanos-iso-<first 12 commit characters>` containing the ISO and checksum.
    Each asset must remain under GitHub's 2 GiB file limit.
 5. On the connected laptop, the assistant can run
-   `bash scripts/fetch-cloud-iso.sh` without sudo to download/verify the
-   matching commit's ISO under `releases/cloud-<commit>/`. The currently
-   working root ISO is NOT silently overwritten.
+   `bash scripts/fetch-cloud-iso.sh` without sudo. It selects the newest
+   **successful build release in the current Git branch's ancestry**, so
+   documentation-only follow-up commits do not cause nonexistent-release
+   errors. It downloads/verifies that commit's ISO under
+   `releases/cloud-<commit>/`. The currently working root ISO is NOT
+   silently overwritten.
+6. Run `bash scripts/smoke-cloud-iso.sh` for a headless, disposable
+   standard-VGA QEMU boot and screenshot of that exact downloaded ISO.
+   This neither mounts a hard drive nor changes the last working image.
+   The screenshot must be visually inspected before accepting the desktop.
 
 The build uses `actions/checkout` with `persist-credentials: false`. The
 short-lived repository token is passed only to the private prerelease step,
