@@ -534,10 +534,15 @@ def gui():
 
 def main():
     parser = argparse.ArgumentParser(description="TitanOS five-theme Appearance")
-    parser.add_argument("--validate", action="store_true")
-    parser.add_argument("--list", action="store_true")
-    parser.add_argument("--apply", choices=sorted(THEME_BY_ID))
-    parser.add_argument("--restore", action="store_true")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--validate", action="store_true")
+    actions.add_argument("--list", action="store_true")
+    actions.add_argument("--apply", choices=sorted(THEME_BY_ID))
+    actions.add_argument("--restore", action="store_true")
+    actions.add_argument("--scale", type=int, choices=(1, 2),
+                         help="Set per-user GTK scaling to 1x or 2x; reopen apps")
+    actions.add_argument("--motion", choices=("smooth", "reduced"),
+                         help="Set the per-user reduced-motion preference")
     options = parser.parse_args()
     if options.list:
         for t in THEMES:
@@ -554,6 +559,12 @@ def main():
     elif options.restore:
         rollback()
         print("Restored previous appearance")
+    elif options.scale is not None:
+        set_display_scale(options.scale)
+        print(f"Saved {options.scale}x GTK scaling; reopen applications to apply.")
+    elif options.motion:
+        set_animations(options.motion == "smooth")
+        print(f"Saved {options.motion} motion preference.")
     else:
         gui()
 

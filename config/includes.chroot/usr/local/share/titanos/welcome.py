@@ -11,7 +11,7 @@ import subprocess
 import sys
 import gi
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, GLib, Gtk, Pango
+from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
 CSS = b"""
 window.titan { background-color: #070b18; color: #e7eef8; }
@@ -136,9 +136,12 @@ class Welcome(Gtk.Window):
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.connect("destroy", lambda _win: Gtk.StyleContext.remove_provider_for_screen(
             screen, self._theme_provider))
-        # Appearance is a separate app: when Welcome regains focus, update
-        # colors without restarting the desktop or introducing polling.
+        # Focus refresh remains a fallback when file monitoring is unavailable.
+        # The file observer also updates the UI immediately after atomic saves.
         self.connect("focus-in-event", self.refresh_theme)
+        self._theme_monitor = None
+        self._setup_theme_observer()
+        self.connect("destroy", self._dispose_theme_observer)
         root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.add(root)
         side = box(12)
@@ -153,10 +156,12 @@ class Welcome(Gtk.Window):
         side.pack_start(text("Powered by Abhiram R Ajay", "muted"), False, False, 0)
         side.pack_start(Gtk.Separator(), False, False, 12)
         self.stack = Gtk.Stack()
-        # Native GTK animation follows the user's gtk-enable-animations setting.
-        # Small crossfades remain usable with software rendering and reduced motion.
-        self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
-        self.stack.set_transition_duration(220)
+        # Respect reduced motion explicitly, even if a GTK implementation
+        # would otherwise animate crossfades. Listen for runtime changes.
+        self._gtk_settings = Gtk.Settings.get_default()
+        self._gtk_settings.connect(
+            "notify::gtk-enable-animations", self._update_motion)
+        self._update_motion()
         root.pack_start(self.stack, True, True, 0)
         self.buttons = {}
         self._selecting = False
@@ -178,6 +183,36 @@ class Welcome(Gtk.Window):
         self.buttons["start"].set_active(True)
         self.stack.set_visible_child_name("start")
         side.pack_end(text("Debian foundation\nTitanOS " + release(), "muted"), False, False, 0)
+
+    def _update_motion(self, *_args) -> None:
+        enabled = bool(self._gtk_settings.get_property("gtk-enable-animations"))
+        self.stack.set_transition_type(
+            Gtk.StackTransitionType.CROSSFADE if enabled else
+            Gtk.StackTransitionType.NONE)
+        self.stack.set_transition_duration(190 if enabled else 0)
+
+    def _setup_theme_observer(self) -> None:
+        """Refresh on atomic Appearance saves, without polling or app restart."""
+        try:
+            THEME_STATE.parent.mkdir(parents=True, exist_ok=True)
+            directory = Gio.File.new_for_path(str(THEME_STATE.parent))
+            self._theme_monitor = directory.monitor_directory(
+                Gio.FileMonitorFlags.NONE, None)
+            self._theme_monitor.connect("changed", self._on_theme_changed)
+        except (OSError, GLib.Error):
+            # A read-only or unsupported home still supports focus refresh.
+            self._theme_monitor = None
+
+    def _dispose_theme_observer(self, *_args) -> None:
+        if self._theme_monitor is not None:
+            self._theme_monitor.cancel()
+            self._theme_monitor = None
+
+    def _on_theme_changed(self, _monitor, file, other_file, _event) -> None:
+        target = THEME_STATE.name
+        if file.get_basename() == target or (
+                other_file is not None and other_file.get_basename() == target):
+            GLib.idle_add(self.refresh_theme)
 
     def refresh_theme(self, *_args) -> bool:
         theme = selected_theme()

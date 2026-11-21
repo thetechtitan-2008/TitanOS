@@ -92,6 +92,20 @@ with tempfile.TemporaryDirectory(prefix="titanos-persistence-test-") as scratch:
     props = settings()
     assert props["xsettings|/Gdk/WindowScalingFactor"] == "2"
     assert props["xsettings|/Gtk/EnableAnimations"] == "false"
+    # Supported CLI commands use exactly the same safe per-user path as
+    # the GUI buttons. No fragile direct xfconf --create launcher strings.
+    launch("--scale", "1")
+    assert settings()["xsettings|/Gdk/WindowScalingFactor"] == "1"
+    launch("--scale", "2")
+    assert settings()["xsettings|/Gdk/WindowScalingFactor"] == "2"
+    launch("--motion", "smooth")
+    assert settings()["xsettings|/Gtk/EnableAnimations"] == "true"
+    launch("--motion", "reduced")
+    assert settings()["xsettings|/Gtk/EnableAnimations"] == "false"
+    invalid = subprocess.run([str(PYTHON), str(APP), "--scale", "3"],
+                             capture_output=True, text=True, env=env, timeout=10)
+    assert invalid.returncode != 0, "Invalid scaling must not be accepted"
+    assert current()["theme"] == "pearl"
     for monitor in ("Virtual-1", "HDMI-1"):
         for workspace in range(3):
             key = f"xfce4-desktop|/backdrop/screen0/monitor{monitor}/workspace{workspace}/last-image"

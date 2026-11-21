@@ -64,7 +64,9 @@ startup = (ROOT / "config/includes.chroot/usr/local/share/titanos/apply-desktop.
 assert "set_setting xfwm4 /general/theme string Titan-Cosmos" in startup
 welcome = (ROOT / "config/includes.chroot/usr/local/share/titanos/welcome.py").read_text()
 assert "Gtk.StackTransitionType.CROSSFADE" in welcome
-assert "set_transition_duration(220)" in welcome
+assert "set_transition_duration(190 if enabled else 0)" in welcome
+assert "Gtk.StackTransitionType.NONE" in welcome
+assert 'notify::gtk-enable-animations' in welcome
 assert "screen.get_width() - 96" in welcome
 # GTK4/libadwaita applications must request dark mode independently from
 # Xfce's GTK3 Arc-Dark theme, without resetting existing user preferences.
@@ -72,4 +74,4 @@ assert "gsettings writable org.gnome.desktop.interface color-scheme" in startup
 assert "gsettings set org.gnome.desktop.interface color-scheme prefer-dark" in startup
 assert startup.index('[ -f "$MARKER" ] && exit 0') < startup.index("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
 
-print("PASS: 47 valid, original, optical-size Xfwm4 assets; theme defaults; responsive animated Welcome.")
+print("PASS: 47 valid original Xfwm4 assets; theme defaults; responsive Welcome with accessible reduced motion.")

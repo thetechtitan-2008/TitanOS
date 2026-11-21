@@ -19,8 +19,8 @@ my %commands = (
     welcome  => 'python3 /usr/local/share/titanos/welcome.py',
     display_4k => 'xrandr -s 3840x2160',
     display_1080 => 'xrandr -s 1920x1080',
-    scale_2 => 'xfconf-query -c xsettings -p /Gdk/WindowScalingFactor -n -t int -s 2',
-    scale_1 => 'xfconf-query -c xsettings -p /Gdk/WindowScalingFactor -s 1',
+    scale_2 => 'python3 /usr/local/share/titanos/appearance.py --scale 2',
+    scale_1 => 'python3 /usr/local/share/titanos/appearance.py --scale 1',
 );
 my $action = shift @ARGV // '';
 die "Use an allowlisted TitanOS appearance or display action only\n"

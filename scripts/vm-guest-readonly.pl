@@ -11,6 +11,7 @@ use Time::HiRes qw(usleep);
 my %commands = (
     probe => 'pwd',
     display => 'DISPLAY=:0 xrandr',
+    display_scale => 'xfconf-query -c xsettings -p /Gdk/WindowScalingFactor',
     renderer => 'DISPLAY=:0 glxinfo -B',
     theme_current => 'cat /home/titan/.local/state/titanos/appearance-current.json',
     theme_assets => 'python3 /usr/local/share/titanos/appearance.py --validate',
@@ -28,7 +29,7 @@ my %commands = (
     wallpaper_properties => 'xfconf-query -c xfce4-desktop -lv',
 );
 my $action = $ARGV[0] // '';
-die "Use: probe, display, renderer, theme_current, theme_assets, theme_wm, processes, memory, software_version, files_version, browser_version, editor_version, xorg_vt, pkg_service, pkg_repos, guest_network, wallpaper_properties (guest tty2 only)\n"
+die "Use: probe, display, display_scale, renderer, theme_current, theme_assets, theme_wm, processes, memory, software_version, files_version, browser_version, editor_version, xorg_vt, pkg_service, pkg_repos, guest_network, wallpaper_properties (guest tty2 only)\n"
     unless exists $commands{$action};
 my $root = abs_path("$Bin/..");
 my $socket = IO::Socket::UNIX->new(
