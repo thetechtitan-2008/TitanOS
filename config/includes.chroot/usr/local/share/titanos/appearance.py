@@ -624,6 +624,20 @@ window.titan-appearance {{ background-color: {theme['bg']}; color: {theme['fg']}
 """.encode("utf-8")
 
 
+def appearance_geometry(screen_width, screen_height):
+    """Fit available GTK logical pixels rather than the physical framebuffer.
+
+    At 2× scaling, 1920×1080 becomes roughly 960×540 logical pixels.
+    Compact screens scroll ALL theme and control rows without losing
+    Restore/Reduced Motion/HiDPI access off the bottom of the display.
+    """
+    sw, sh = max(320, screen_width), max(280, screen_height)
+    compact = sw < 840 or sh < 680
+    width = min(sw - 8, 770 if not compact else max(400, sw - 48))
+    height = min(sh - 8, 670 if not compact else max(300, sh - 40))
+    return width, height, compact
+
+
 def gui():
     import gi
     gi.require_version("Gtk", "3.0")
@@ -634,8 +648,10 @@ def gui():
     app.set_icon_name("preferences-desktop-theme")
     # Keep the entire panel on screen at compact laptop sizes and HiDPI.
     screen = Gdk.Screen.get_default()
-    app.set_default_size(min(770, max(580, screen.get_width() - 90)),
-                         min(670, max(440, screen.get_height() - 100)))
+    width, height, compact = appearance_geometry(
+        screen.get_width(), screen.get_height())
+    app.set_default_size(width, height)
+    app.set_size_request(min(width, 440), min(height, 290))
     app.set_position(Gtk.WindowPosition.CENTER)
     appearance_css = panel_css(THEME_BY_ID[current_theme_id()])
     provider = Gtk.CssProvider()
@@ -646,7 +662,7 @@ def gui():
         screen, provider))
     app.connect("destroy", Gtk.main_quit)
     outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-    outer.set_border_width(24)
+    outer.set_border_width(12 if compact else 24)
     app.add(outer)
 
     def label(value):
@@ -671,6 +687,9 @@ def gui():
     outer.pack_start(scroll, True, True, 0)
     items = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=13)
     scroll.add(items)
+    # On HiDPI laptop screens all controls must remain reachable via the
+    # scroll area. On larger desktops retain the familiar pinned controls.
+    controls_parent = items if compact else outer
 
     def error(exc):
         dlg = Gtk.MessageDialog(transient_for=app, modal=True, message_type=Gtk.MessageType.ERROR,
@@ -725,7 +744,7 @@ def gui():
         except (OSError, ValueError, RuntimeError) as exc:
             error(exc)
     undo.connect("clicked", undo_action)
-    outer.pack_start(undo, False, False, 0)
+    controls_parent.pack_start(undo, False, False, 0)
     motion = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
     motion_status = label("Motion: " + ("Smooth" if animations_enabled() else "Reduced"))
     motion.pack_start(motion_status, True, True, 0)
@@ -741,7 +760,7 @@ def gui():
         button.get_style_context().add_class("titan-restore")
         button.connect("clicked", select_motion, enabled)
         motion.pack_end(button, False, False, 0)
-    outer.pack_start(motion, False, False, 0)
+    controls_parent.pack_start(motion, False, False, 0)
 
     effects = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
     effect_status = label("Window effects: " + current_window_effects().title())
@@ -761,7 +780,7 @@ def gui():
         button.get_style_context().add_class("titan-restore")
         button.connect("clicked", select_effects, preset)
         effects.pack_end(button, False, False, 0)
-    outer.pack_start(effects, False, False, 0)
+    controls_parent.pack_start(effects, False, False, 0)
 
     scaling = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
     scaling_status = label("Display: " + str(display_scale()) + "× GTK")
@@ -780,11 +799,11 @@ def gui():
         button.get_style_context().add_class("titan-restore")
         button.connect("clicked", select_scaling, factor)
         scaling.pack_end(button, False, False, 0)
-    outer.pack_start(scaling, False, False, 0)
+    controls_parent.pack_start(scaling, False, False, 0)
     scaling_advice = label(display_scale_advice())
     scaling_advice.get_style_context().add_class("titan-subtle")
-    outer.pack_start(scaling_advice, False, False, 0)
-    outer.pack_start(label("Themes, motion and integer HiDPI scaling persist on installed TitanOS. "
+    controls_parent.pack_start(scaling_advice, False, False, 0)
+    controls_parent.pack_start(label("Themes, motion and integer HiDPI scaling persist on installed TitanOS. "
                            "Reopen GTK apps (or sign out and back in) after changing 1×/2× scaling. "
                            "A live ISO resets on power-off. Native Xfce does not offer true blur."),
                      False, False, 0)

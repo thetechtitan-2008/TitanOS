@@ -44,6 +44,19 @@ with tempfile.TemporaryDirectory() as temp:
     assert screens[0].get_scale_factor() == expected_scale, (
         "Appearance GTK device scale mismatch", expected_scale,
         screens[0].get_scale_factor())
+    sw = screens[0].get_screen().get_width()
+    sh = screens[0].get_screen().get_height()
+    width, height, compact = appearance.appearance_geometry(sw, sh)
+    assert width <= sw and height <= sh
+    assert screens[0].get_default_size() == (width, height)
+    # A GTK default-size alone is NOT proof the content fits. Realize the
+    # widget and let GTK negotiate natural/minimum allocation.
+    while Gtk.events_pending():
+        Gtk.main_iteration_do(False)
+    allocated_w, allocated_h = screens[0].get_size()
+    assert allocated_w <= sw and allocated_h <= sh, (
+        "Actual Appearance window exceeds logical screen",
+        (allocated_w, allocated_h), (sw, sh))
     def all_buttons(node):
         found = []
         if isinstance(node, Gtk.Button):
@@ -61,6 +74,34 @@ with tempfile.TemporaryDirectory() as temp:
     assert any(btn.get_label() == "Minimal effects" for btn in buttons)
     assert any(btn.get_label() == "Standard 1×" for btn in buttons)
     assert any(btn.get_label() == "4K HiDPI 2×" for btn in buttons)
+    def inside_scroll(widget):
+        parent = widget.get_parent()
+        while parent is not None:
+            if isinstance(parent, Gtk.ScrolledWindow):
+                return True
+            parent = parent.get_parent()
+        return False
+    for label_text in ("Restore previous appearance", "4K HiDPI 2×",
+                       "Reduce motion", "Balanced shadows"):
+        control = next(btn for btn in buttons if btn.get_label() == label_text)
+        assert inside_scroll(control) == compact, (
+            label_text, "scrolls on compact screens", compact)
+    if compact:
+        scrollers = []
+        def find_scroll(node):
+            if isinstance(node, Gtk.ScrolledWindow):
+                scrollers.append(node)
+            if isinstance(node, Gtk.Container):
+                for child in node.get_children():
+                    find_scroll(child)
+        find_scroll(screens[0])
+        assert scrollers
+        adjustment = scrollers[0].get_vadjustment()
+        assert adjustment.get_upper() > adjustment.get_page_size(), (
+            "Compact Appearance controls did not create a usable scroll area",
+            adjustment.get_upper(), adjustment.get_page_size())
+        adjustment.set_value(adjustment.get_upper() - adjustment.get_page_size())
+        assert adjustment.get_value() > 0
     screens[0].disconnect_by_func(Gtk.main_quit)
     screens[0].destroy()
 print("PASS: real GTK3 TitanOS Appearance builds five themes, rollback, window shadows, motion and HiDPI controls")

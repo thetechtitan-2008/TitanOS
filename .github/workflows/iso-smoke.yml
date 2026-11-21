@@ -148,5 +148,6 @@ jobs:
             .vm-state/cloud-boot-*.png
             .vm-state/cloud-hidpi-scale-tty.png
             .vm-state/cloud-qemu.log
-          if-no-files-found: warn
+          if-no-files-found: error
+          include-hidden-files: true
           retention-days: 7
