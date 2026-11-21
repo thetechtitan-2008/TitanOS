@@ -27,7 +27,7 @@ THEME = (PLYMOUTH / "titanos.plymouth").read_text()
 assert SETTINGS.splitlines().count("branding: titanos") == 1
 assert "branding: debian" not in SETTINGS
 for required in ("- partition", "- mount", "- unpackfs", "- bootloader",
-                 "- users", "- initramfs", "prompt-install: false",
+                 "- users", "- initramfs", "prompt-install: true",
                  "dont-chroot: false"):
     assert required in SETTINGS, required
 assert "componentName: titanos" in DESC
