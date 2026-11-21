@@ -57,7 +57,11 @@ Original. Real Galculator, Gsimplecal, Ristretto and Parole windows also painted
 at 4K, but media playback, calculations and all interactive features were not
 functionally benchmarked. Native Xfwm shadows, 1×/2× controls, Reduced Motion
 and WSLg GTK transition timing pass their limited checks; the software VM
-does not prove 60 FPS or hardware-accelerated graphics.
+does not prove 60 FPS or hardware-accelerated graphics. A new **read-only WSLg
+GLX test** proves per-process D3D12/Intel Iris Xe acceleration is available
+to the *development host*, whereas the default GL renderer is llvmpipe;
+this is **not** TitanOS guest GPU sign-off. See `docs/STAGE5-GPU-EVIDENCE.md`.
+The GPU/installed-reboot/performance gates therefore remain open.
 
 **Still required for complete Stage 5 acceptance:** complete 4K/2× dock
 and third-party app QA;
