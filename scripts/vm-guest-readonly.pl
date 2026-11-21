@@ -11,6 +11,7 @@ use Time::HiRes qw(usleep);
 my %commands = (
     probe => 'pwd',
     display => 'DISPLAY=:0 xrandr',
+    renderer => 'DISPLAY=:0 glxinfo -B',
     processes => 'ps -eo comm',
     memory => 'free -h',
     software_version => 'gnome-software --version',
@@ -24,7 +25,7 @@ my %commands = (
     wallpaper_properties => 'xfconf-query -c xfce4-desktop -lv',
 );
 my $action = $ARGV[0] // '';
-die "Use: probe, display, processes, memory, software_version, files_version, browser_version, editor_version, xorg_vt, pkg_service, pkg_repos, guest_network, wallpaper_properties (guest tty2 only)\n"
+die "Use: probe, display, renderer, processes, memory, software_version, files_version, browser_version, editor_version, xorg_vt, pkg_service, pkg_repos, guest_network, wallpaper_properties (guest tty2 only)\n"
     unless exists $commands{$action};
 my $root = abs_path("$Bin/..");
 my $socket = IO::Socket::UNIX->new(
