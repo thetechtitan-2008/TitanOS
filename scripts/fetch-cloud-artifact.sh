@@ -23,8 +23,16 @@ if [[ -f "$dest/titanos-amd64.hybrid.iso" &&
   echo "Reusing verified ISO from private workflow artifact."
 else
   echo "Downloading verified private Actions artifact from build run $run_id."
-  gh run download "$run_id" --repo thetechtitan-2008/TitanOS \
-    --name "titanos-iso-$sha" --dir "$dest"
+  # Some laptop connections stall on the ~1.8 GB private Actions ZIP with no
+  # bytes written. Avoid hanging an unattended user session indefinitely.
+  # A failed/partial transfer must never replace the previous working ISO.
+  if ! timeout --signal=TERM --kill-after=5s 1200 \
+      gh run download "$run_id" --repo thetechtitan-2008/TitanOS \
+      --name "titanos-iso-$sha" --dir "$dest"; then
+    echo "Cloud artifact download did not complete; existing ISO untouched." >&2
+    echo "The verified cloud build remains available in GitHub Actions run $run_id." >&2
+    exit 1
+  fi
 fi
 (cd "$dest" && sha256sum -c titanos-amd64.hybrid.iso.sha256)
 bash scripts/release-check.sh "$dest/titanos-amd64.hybrid.iso"

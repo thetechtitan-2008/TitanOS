@@ -44,11 +44,17 @@ Run `44922497592` confirms real 4K/2× Appearance and Thunar, and successful
 Imperial→Original preference saves, but the wallpaper rendering **lags** the
 saved theme in the software guest. A serialized latest-wins theme refresh
 worker at commit `4f6b883` passed both mocked and **two actual isolated Linux
-worker processes**, plus the full source regression; a fresh cloud ISO build
-`44924828523` and real 4K visual re-test are pending. The new 4K utility-app
-capture option is test infrastructure, not a 4K acceptance result. Native
-Xfwm shadows, 1×/2× controls, Reduced Motion and WSLg GTK transition timing
-pass their limited checks; software VM graphics do not prove 60 FPS.
+worker processes**, plus the full source regression. The corrected ISO
+build `44924828523` passed checksum and 398 UI asset inspections and was
+saved as private artifact `14716006219`. The subsequent cloud guest run
+`44926345169` completed successfully: inspected 3840×2160 / GTK 2× screenshots
+show real Appearance and Thunar windows, Imperial visibly applied, then the
+**original black-hole wallpaper visibly restored** after the return to Titan
+Original. Real Galculator, Gsimplecal, Ristretto and Parole windows also painted
+at 4K, but media playback, calculations and all interactive features were not
+functionally benchmarked. Native Xfwm shadows, 1×/2× controls, Reduced Motion
+and WSLg GTK transition timing pass their limited checks; the software VM
+does not prove 60 FPS or hardware-accelerated graphics.
 
 **Still required for complete Stage 5 acceptance:** complete 4K/2× dock
 and third-party app QA;

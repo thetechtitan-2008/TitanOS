@@ -83,6 +83,16 @@ for required in (
     'bash scripts/test-qemu.sh "$ISO"',
 ):
     assert required in preview, required
+# Never silently open an old alpha image just because its SHA-256 is valid.
+# Real Stage 5 demos must match the latest tracked OS source commit.
+for required in (
+    'git log -1 --format=%H -- config/includes.chroot config/package-lists',
+    'CURRENT_DIR="$ROOT/.vm-state/cloud-releases/cloud-${SOURCE_SHA:0:12}"',
+    'sha256sum -c titanos-amd64.hybrid.iso.sha256',
+    'TITANOS_PREVIEW_ALLOW_LEGACY:-0',
+    'Refusing to open an older alpha',
+):
+    assert required in preview, required
 for forbidden in ("sudo ", "/dev/sd", "/dev/nvme", "TITANOS_VM_INSTALL_TEST=1"):
     assert forbidden not in preview, forbidden
-print("PASS: preview VM and installed-boot launcher source guardrails.")
+print("PASS: preview VM source provenance and installed-boot guardrails.")

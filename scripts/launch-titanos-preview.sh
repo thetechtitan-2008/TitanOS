@@ -4,21 +4,33 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-ISO="$ROOT/titanos-amd64.hybrid.iso"
-best_time=0
-shopt -s nullglob
-for candidate in "$ROOT"/.vm-state/cloud-releases/cloud-*/titanos-amd64.hybrid.iso; do
-  [[ -f "$candidate" && ! -L "$candidate" && -f "$candidate.sha256" ]] || continue
-  stamp="$(stat -c %Y "$candidate")"
-  if (( stamp > best_time )) &&
-     (cd "$(dirname "$candidate")" && sha256sum -c titanos-amd64.hybrid.iso.sha256 >/dev/null); then
-    ISO="$candidate"
-    best_time="$stamp"
-  fi
-done
-[[ -f "$ISO" ]] || { echo "No verified TitanOS ISO found" >&2; exit 1; }
-if [[ "$ISO" == "$ROOT/titanos-amd64.hybrid.iso" ]]; then
-  (cd "$ROOT" && sha256sum -c titanos-amd64.hybrid.iso.sha256 >/dev/null) || exit 1
+# Only show an ISO that contains the latest tracked OS source. A valid
+# checksum on an older Alpha ISO does NOT mean it contains today's six themes,
+# app changes and graphics improvements. Do not silently misrepresent it.
+SOURCE_SHA="$(git log -1 --format=%H -- config/includes.chroot config/package-lists)"
+[[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+  echo "Cannot establish current TitanOS source provenance." >&2; exit 1;
+}
+CURRENT_DIR="$ROOT/.vm-state/cloud-releases/cloud-${SOURCE_SHA:0:12}"
+ISO="$CURRENT_DIR/titanos-amd64.hybrid.iso"
+if [[ ! -L "$CURRENT_DIR" && -f "$ISO" && ! -L "$ISO" &&
+      -f "$ISO.sha256" ]] &&
+   (cd "$CURRENT_DIR" && sha256sum -c titanos-amd64.hybrid.iso.sha256 >/dev/null); then
+  echo "Previewing source-matched Stage 5 ISO from commit ${SOURCE_SHA:0:12}."
+elif [[ "${TITANOS_PREVIEW_ALLOW_LEGACY:-0}" == 1 ]]; then
+  ISO="$ROOT/titanos-amd64.hybrid.iso"
+  [[ -f "$ISO" && ! -L "$ISO" ]] &&
+    (cd "$ROOT" && sha256sum -c titanos-amd64.hybrid.iso.sha256 >/dev/null) || {
+      echo "Older preview ISO could not be verified." >&2; exit 1;
+    }
+  echo "WARNING: launching an explicitly requested LEGACY alpha ISO."
+  echo "Its app set, six-theme support and responsiveness may differ."
+else
+  echo "The current six-theme ISO (${SOURCE_SHA:0:12}) is not verified in the local cache." >&2
+  echo "Refusing to open an older alpha and present it as the new TitanOS." >&2
+  echo "A verified image is available as a PRIVATE GitHub Actions artifact;" >&2
+  echo "the laptop download has not yet completed. No files or disks changed." >&2
+  exit 2
 fi
 printf 'TitanOS live preview from %s\n' "$ISO"
 printf 'No installation, bootloader changes or physical disks attached.\n'
