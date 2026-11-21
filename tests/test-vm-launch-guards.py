@@ -72,4 +72,17 @@ assert 'trap \'rm -f -- "$UEFI_TMP"\' EXIT' in installed
 assert 'if [[ "${TITANOS_VM_EPHEMERAL:-0}" == 1 ]]' in installed
 assert '"${VIDEO_ARGS[@]}"' in installed
 assert "-cdrom" not in installed, "Installed boot must not depend on the live ISO"
+preview = (root / "scripts/launch-titanos-preview.sh").read_text()
+for required in (
+    "sha256sum -c",
+    "TITANOS_VM_RAM_MB=1536",
+    "TITANOS_VM_ACCEL=tcg",
+    "TITANOS_VM_VIDEO_RES=1920x1080",
+    "TITANOS_VM_HEADLESS=0",
+    "TITANOS_VM_INSTALL_TEST=0",
+    'bash scripts/test-qemu.sh "$ISO"',
+):
+    assert required in preview, required
+for forbidden in ("sudo ", "/dev/sd", "/dev/nvme", "TITANOS_VM_INSTALL_TEST=1"):
+    assert forbidden not in preview, forbidden
 print("PASS: preview VM and installed-boot launcher source guardrails.")
