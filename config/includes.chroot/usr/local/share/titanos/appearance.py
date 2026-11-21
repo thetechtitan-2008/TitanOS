@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 
 HERE = Path(__file__).resolve().parent
@@ -56,14 +57,64 @@ def run(argv, required=True):
     return result
 
 
+def _cached_display_outputs():
+    """Reuse a recent, same-DISPLAY XRandR result only during transient stalls.
+
+    Never trust arbitrary cached monitor names, stale/moved sessions or
+    unbounded workspace/output counts. Fresh XRandR remains authoritative.
+    """
+    path = STATE / "display-outputs-last-good.json"
+    try:
+        if not 0 <= time.time() - path.stat().st_mtime <= 900:
+            return None
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data.get("display") != os.environ.get("DISPLAY", ""):
+            return None
+        screen, monitors = data["screen"], data["monitors"]
+        if not isinstance(screen, str) or not re.fullmatch(r"[0-9]{1,2}", screen):
+            return None
+        if not isinstance(monitors, list) or not 1 <= len(monitors) <= 8:
+            return None
+        if len(set(map(str, monitors))) != len(monitors):
+            return None
+        if any(not isinstance(name, str) or not
+               re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", name)
+               for name in monitors):
+            return None
+        return screen, monitors
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return None
+
+
 def display_outputs():
-    output = run(["xrandr", "--query"]).stdout
+    try:
+        output = run(["xrandr", "--query"]).stdout
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+        # Slow software-rendered Xfce can temporarily stall XRandR. Reuse
+        # only a recently verified monitor profile from this DISPLAY.
+        saved = _cached_display_outputs()
+        if saved is not None:
+            return saved
+        raise RuntimeError(
+            "Display query unavailable and no recent monitor snapshot exists; "
+            "retry when the Xfce desktop responds.") from exc
     screen = re.search(r"^Screen\s+(\d+):", output, re.MULTILINE)
     devices = [cols[0] for line in output.splitlines()
                if len(cols := line.split()) >= 2 and cols[1] == "connected"]
     if not screen or not devices:
         raise RuntimeError("No connected XRandR display; open TitanOS in an Xfce desktop.")
-    return screen.group(1), devices
+    screen_id = screen.group(1)
+    if len(devices) <= 8 and re.fullmatch(r"[0-9]{1,2}", screen_id) and all(
+            re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", name)
+            for name in devices):
+        try:
+            atomic_write(STATE / "display-outputs-last-good.json", json.dumps({
+                "display": os.environ.get("DISPLAY", ""),
+                "screen": screen_id, "monitors": devices}))
+        except OSError:
+            # Cache is optional; usable live XRandR need not have writable home.
+            pass
+    return screen_id, devices
 
 
 def xfget(channel, key):

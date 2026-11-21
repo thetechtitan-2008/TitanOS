@@ -177,6 +177,14 @@ jobs:
           file ".vm-state/cloud-boot-$GUEST_MODE.png"
           display_size="${GUEST_MODE/x/ x }"
           file ".vm-state/cloud-boot-$GUEST_MODE.png" | grep -q "$display_size"
+          if [[ "$GUEST_MODE" == 1920x1080 ]]; then
+            # Under TCG a window frame may paint before its GTK body.
+            # Record a later, independent GUI frame instead of assuming
+            # the first correctly sized framebuffer is a usable desktop.
+            sleep 120
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-boot-1920x1080-late.png
+          fi
           if [[ "$GUEST_MODE" == 3840x2160 ]]; then
             # The diagnostic runs only inside this disposable VM. Capture
             # a guest-side Xfce preference value; do not infer GTK scale

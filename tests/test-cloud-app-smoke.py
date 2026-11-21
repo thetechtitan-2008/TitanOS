@@ -37,6 +37,8 @@ for theme in ("original", "obsidian", "aurora", "pearl", "imperial", "cosmos"):
 assert 'for theme in original obsidian aurora pearl imperial cosmos original; do' in workflow
 assert 'if [[ "$THEMES_SMOKE" == 1 && "$GUEST_MODE" != 1920x1080 ]]' in workflow
 assert '.vm-state/cloud-theme-*.png' in workflow
+assert 'cloud-boot-1920x1080-late.png' in workflow, (
+    '1080p TCG requires a late GTK-body visual capture before acceptance')
 assert 'perl scripts/vm-guest-readonly.pl theme_current' in workflow
 assert "THEMES_SMOKE:" in workflow and "test_themes:" in workflow
 print("PASS: 4 installed-app GUIs and all 6 safe theme actions are available for diskless cloud smoke")

@@ -252,4 +252,46 @@ with tempfile.TemporaryDirectory() as temp:
     finally:
         app.run = base_run
 
-print("PASS: all 6 theme switches, GTK4 palette coordination, missing GNOME fallback, HiDPI, compositor safety and transactional rollback (mocked Xfce)")
+    # Reproduces an actual cloud-QEMU Pearl failure: xrandr --query timed
+    # out after 8 seconds while the previous Aurora theme was visible.
+    # A recent same-session XRandR snapshot allows theme selection without
+    # trusting arbitrary or stale cached monitor names.
+    assert app.display_outputs() == ("0", ["Virtual-1"])
+    display_snapshot = app.STATE / "display-outputs-last-good.json"
+    assert display_snapshot.is_file()
+    normal_run = app.run
+    def stalled_xrandr(args, required=True):
+        if args[:2] == ["xrandr", "--query"]:
+            raise subprocess.TimeoutExpired(args, 8)
+        return normal_run(args, required=required)
+    app.run = stalled_xrandr
+    try:
+        app.apply_theme("cosmos")
+        assert app.current_theme() == "Titan Cosmos"
+        assert properties[("xfce4-desktop",
+            "/backdrop/screen0/monitorVirtual-1/workspace0/last-image")].endswith(
+                "titan-cosmos.svg")
+        # Invalid cached output names, unrelated DISPLAY and expired entries
+        # are never used as xfconf property paths.
+        original_snapshot = display_snapshot.read_text()
+        data = json.loads(original_snapshot)
+        data["monitors"] = ["../unsafe/monitor"]
+        display_snapshot.write_text(json.dumps(data))
+        assert app._cached_display_outputs() is None
+        display_snapshot.write_text(original_snapshot)
+        with mock.patch.dict("os.environ", {"DISPLAY": "other-desktop"}):
+            assert app._cached_display_outputs() is None
+        import os
+        import time
+        os.utime(display_snapshot, (time.time() - 1800, time.time() - 1800))
+        assert app._cached_display_outputs() is None
+        try:
+            app.display_outputs()
+        except RuntimeError as exc:
+            assert "no recent monitor snapshot" in str(exc)
+        else:
+            raise AssertionError("Missing/stale XRandR data must not be trusted")
+    finally:
+        app.run = normal_run
+
+print("PASS: six themes, durable rollback, safe XRandR timeout recovery and cached-output rejection (mocked Xfce)")
