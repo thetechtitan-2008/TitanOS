@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "config/includes.chroot/usr/local/share/titanos/appearance.py"
@@ -19,6 +20,17 @@ assert set(app.THEME_BY_ID) == {"original", "cosmos", "pearl", "aurora", "imperi
 assert not app.validate_assets(), app.validate_assets()
 assert app.THEMES[0]["id"] == "original"
 assert len(app.THEMES) == 6
+# Real cloud 4K QEMU demonstrated that xfdesktop --reload could hang beyond
+# eight seconds AFTER saved Imperial settings were committed. Neither a
+# missing desktop process nor a slow one may break a theme switch.
+with mock.patch.object(app, "run", side_effect=AssertionError("Blocking desktop refresh")):
+    with mock.patch.object(app.subprocess, "Popen") as launches:
+        launches.side_effect = [OSError("xfdesktop temporarily unavailable"), object()]
+        app.session_refresh()
+        assert [c.args[0] for c in launches.call_args_list] == [
+            ["xfdesktop", "--reload"], ["xfce4-panel", "-r"]]
+        assert all(c.kwargs.get("start_new_session") is True
+                   for c in launches.call_args_list)
 for theme in app.THEMES:
     wp, wm = app.asset_locations(theme)
     if theme["id"] == "original":
