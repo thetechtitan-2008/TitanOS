@@ -190,6 +190,37 @@ jobs:
             sleep 38
             perl scripts/vm-monitor.pl screenshot
             cp .vm-state/screen.png .vm-state/cloud-hidpi-files.png
+            # Exercise two genuine themes from the new six-theme ISO in
+            # the disposable live session, not only artwork/source snapshots.
+            # Preserve the real Xfce wallpaper/window/UI after each switch.
+            perl scripts/vm-monitor.pl close-window
+            sleep 2
+            perl scripts/vm-monitor.pl tty2
+            sleep 2
+            perl scripts/vm-guest-ui-smoke.pl theme_imperial
+            sleep 6
+            perl scripts/vm-monitor.pl tty7
+            sleep 28
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial.png
+            perl scripts/vm-monitor.pl tty2
+            sleep 2
+            perl scripts/vm-guest-readonly.pl theme_current
+            sleep 5
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial-tty.png
+            perl scripts/vm-guest-ui-smoke.pl theme_original
+            sleep 6
+            perl scripts/vm-monitor.pl tty7
+            sleep 30
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-original.png
+            perl scripts/vm-monitor.pl tty2
+            sleep 2
+            perl scripts/vm-guest-readonly.pl theme_current
+            sleep 5
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-original-tty.png
           fi
           echo "Captured guest QEMU frames. A wallpaper or EDID alone does NOT certify full GTK/HiDPI readiness."
           echo "Inspect the actual desktop and optional tty2 scaling screenshot."
@@ -206,6 +237,10 @@ jobs:
             .vm-state/cloud-hidpi-scale-tty.png
             .vm-state/cloud-hidpi-appearance.png
             .vm-state/cloud-hidpi-files.png
+            .vm-state/cloud-hidpi-imperial.png
+            .vm-state/cloud-hidpi-imperial-tty.png
+            .vm-state/cloud-hidpi-original.png
+            .vm-state/cloud-hidpi-original-tty.png
             .vm-state/cloud-qemu.log
           if-no-files-found: error
           include-hidden-files: true
