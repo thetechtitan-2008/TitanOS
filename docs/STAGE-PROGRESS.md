@@ -38,13 +38,17 @@ Guest QEMU non-GL Virtio showed **1920×1080 full desktop** (run
 TitanOS Appearance panel and actual **Thunar file manager** (run
 `44920101231`). Preserved unscaled captures:
 `docs/evidence/stage5-six-theme-4k-{appearance,thunar,original,original-state}-20261121.png`.
-The original theme's user-state readback passed. Cloud theme switch to Imperial
-on the older `f810895` ISO did save Imperial, but the synchronous desktop
-refresh timed out in the slow guest; subsequent return to Original saved
-successfully. New `3feb6c7` nonblocking refresh passed local tests but requires
-a **new ISO boot**, with visual follow-through before runtime acceptance. Native
-Xfwm shadows, 1×/2× controls, Reduced Motion, and WSLg GTK transition timing
-were validated in their limited scope; software VM graphics do not prove 60 FPS.
+The 1080p artifact from cloud run `44922490078` visually shows working
+Galculator, Gsimplecal, Ristretto and Parole **windows** in the real VM.
+Run `44922497592` confirms real 4K/2× Appearance and Thunar, and successful
+Imperial→Original preference saves, but the wallpaper rendering **lags** the
+saved theme in the software guest. A serialized latest-wins theme refresh
+worker at commit `4f6b883` passed both mocked and **two actual isolated Linux
+worker processes**, plus the full source regression; a fresh cloud ISO build
+`44924828523` and real 4K visual re-test are pending. The new 4K utility-app
+capture option is test infrastructure, not a 4K acceptance result. Native
+Xfwm shadows, 1×/2× controls, Reduced Motion and WSLg GTK transition timing
+pass their limited checks; software VM graphics do not prove 60 FPS.
 
 **Still required for complete Stage 5 acceptance:** complete 4K/2× dock
 and third-party app QA;
