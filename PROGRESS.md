@@ -1193,3 +1193,20 @@ Automated the existing installed TitanOS QCOW2's **non-destructive UEFI graphica
 ## 22 Nov — measured late-boot recovery and stricter real-pixel Stage 5 acceptance
 
 The 1080p cloud framebuffer that showed only a TitanOS Welcome titlebar had a measured **0.00 center difference** from the original wallpaper. Independently retrieved/checksummed cloud run `44945786037`'s **later** screenshot and confirmed the Welcome body is fully visible (wallpaper exterior difference **0.00**, center difference **34.40**, 23/63 changed samples). This demonstrates a slow software-TCG initial render—not permanent UI disappearance. New source-only `tests/verify-live-welcome-frame.py` rejects the earlier false-positive and requires live theme-specific background and central application content; its own black-frame, wallpaper-only, wrong-theme and synthetic-painted regression tests pass. The cloud smoke workflow now uses that validator as an acceptance gate and retries real theme repaint up to a bounded limit rather than returning green on a merely saved preference. Original artwork SHA256 unchanged. The five additional themes now have losslessly pre-rendered 4K PNG backgrounds (commit `bf2a007`) to substantially reduce per-theme decode cost, but **no revised ISO live six-theme success or installed-user reboot/GPU signoff is yet claimed**. Stage 5 remains unfinished.
+
+## 22 Nov — KVM-accelerated installed TitanOS greeter is verified without writes
+
+The laptop's Debian WSL now exposes a functioning KVM device. Independently
+booted the existing **older** installed QCOW2 with KVM enabled/present, UEFI,
+non-GL Virtio 1920x1080, `-snapshot` and a **temporary copy** of OVMF
+variables. The actual graphical greeter screenshot passed the original-art
+pixel verifier (background MAE **0.00**, centered login UI difference
+**58.64**). Original 6.6 GiB QCOW2 SHA256 **unchanged** after QMP shutdown.
+No Windows disk/SSD, graphics driver or host bootloader touched. Evidence
+and exact limits: `docs/STAGE5-LOCAL-KVM-BOOT.md`. KVM virtualizes CPU;
+**guest hardware-accelerated graphics is still NOT verified**: EGL-headless
+reported no accessible DRM render node and GTK-OpenGL could not find
+libEGL.so.1. No security permission changes or driver installation made.
+The cloud fresh two-authentication installed-profile run
+`44947358162` and updated 4K PNG ISO build `44947358089` remain
+separate acceptance checks. Stage 5 is not complete.
