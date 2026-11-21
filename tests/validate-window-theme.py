@@ -67,7 +67,10 @@ assert "Gtk.StackTransitionType.CROSSFADE" in welcome
 assert "set_transition_duration(190 if enabled else 0)" in welcome
 assert "Gtk.StackTransitionType.NONE" in welcome
 assert 'notify::gtk-enable-animations' in welcome
-assert "screen.get_width() - 96" in welcome
+assert "welcome_geometry(" in welcome
+assert "screen.get_width(), screen.get_height()" in welcome
+assert "self.columns = 1 if self._compact else 2" in welcome
+assert "min(width, 540 if compact else 680)" in welcome
 # GTK4/libadwaita applications must request dark mode independently from
 # Xfce's GTK3 Arc-Dark theme, without resetting existing user preferences.
 assert "gsettings writable org.gnome.desktop.interface color-scheme" in startup

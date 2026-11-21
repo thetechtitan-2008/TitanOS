@@ -2,6 +2,7 @@
 """Verify the real GTK3 theme chooser builds its controls without applying themes."""
 from __future__ import annotations
 import importlib.util
+import os
 from pathlib import Path
 import tempfile
 import gi
@@ -39,6 +40,10 @@ with tempfile.TemporaryDirectory() as temp:
     screens = [w for w in Gtk.Window.list_toplevels()
                if w.get_title() == "TitanOS Appearance"]
     assert len(screens) == 1
+    expected_scale = int(os.environ.get("GDK_SCALE", "1"))
+    assert screens[0].get_scale_factor() == expected_scale, (
+        "Appearance GTK device scale mismatch", expected_scale,
+        screens[0].get_scale_factor())
     def all_buttons(node):
         found = []
         if isinstance(node, Gtk.Button):

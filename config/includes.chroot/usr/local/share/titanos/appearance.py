@@ -377,6 +377,40 @@ def set_display_scale(scale):
                          str(scale), "scale-preference.json", {"scale": scale})
 
 
+def auto_display_scale():
+    """Choose 2× only for a brand-new profile on exclusively 4K displays.
+
+    An explicit 1×/2× choice, any existing Xfconf scaling value, missing
+    XRandR, or mixed-resolution outputs always wins. This runs once per
+    new user configuration, never overrides a previously selected scale,
+    and never changes XRandR resolution, hardware drivers or compositor.
+    """
+    if (STATE / "scale-preference.json").exists():
+        return "Existing TitanOS scale preserved"
+    if xfget("xsettings", "/Gdk/WindowScalingFactor") is not None:
+        return "Existing Xfce scale preserved"
+    try:
+        response = run(["xrandr", "--query"], required=False)
+        if response.returncode:
+            return "No connected screen detected; scaling unchanged"
+        active = []
+        for line in response.stdout.splitlines():
+            if not re.match(r"^\S+\s+connected\b", line):
+                continue
+            size = re.search(r"\b(\d{3,5})x(\d{3,5})\+\d+\+\d+", line)
+            if size:
+                w, h = (int(value) for value in size.groups())
+                active.append((w, h))
+        if not active:
+            return "No active display mode; scaling unchanged"
+        if all(max(w, h) >= 3000 and min(w, h) >= 1700 for w, h in active):
+            set_display_scale(2)
+            return "Automatically saved 2× GTK scale for new 4K-only profile"
+    except (OSError, RuntimeError, subprocess.SubprocessError):
+        return "Auto-scale unavailable; scaling unchanged"
+    return "Standard or mixed-resolution screens; scaling unchanged"
+
+
 def display_scale_advice():
     """Conservative guidance, never silently changes a display or setting."""
     try:
@@ -775,6 +809,8 @@ def main():
                          help="Restore explicit TitanOS user settings after login")
     actions.add_argument("--display-advice", action="store_true",
                          help="Read display sizes and recommend a starting GTK scale")
+    actions.add_argument("--auto-scale", action="store_true",
+                         help="First-login 4K-only detection; preserve existing user scaling")
     options = parser.parse_args()
     if options.list:
         for t in THEMES:
@@ -805,6 +841,8 @@ def main():
         print(f"TitanOS restored {repaired} saved setting(s) after login.")
     elif options.display_advice:
         print(display_scale_advice())
+    elif options.auto_scale:
+        print(auto_display_scale())
     else:
         gui()
 

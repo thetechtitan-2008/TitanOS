@@ -115,17 +115,33 @@ def is_live_session() -> bool:
     except OSError:
         return False
 
+def welcome_geometry(screen_width: int, screen_height: int) -> tuple[int, int, int, int, bool]:
+    """Return a window that fits the current logical GTK monitor geometry.
+
+    At GDK_SCALE=2, screen sizes are logical, not physical pixels. The cards
+    become one column on narrow screens, rather than stretching/clipping an
+    immovable two-column layout. Never force a window larger than the screen.
+    """
+    sw, sh = max(320, screen_width), max(280, screen_height)
+    compact = sw < 900
+    width = min(1040, max(520, sw - 72), sw - 8)
+    height = min(680, max(320, sh - 70), sh - 8)
+    return width, height, min(width, 540 if compact else 680), min(
+        height, 310 if compact else 460), compact
+
+
 class Welcome(Gtk.Window):
     def __init__(self) -> None:
         super().__init__(title="TitanOS • Welcome")
         self.get_style_context().add_class("titan")
         screen = Gdk.Screen.get_default()
-        # Read the actual display geometry; never force a 1080p-sized window
-        # off-screen on compact laptop screens or 1366x768 live guests.
-        width = min(1040, max(740, screen.get_width() - 96))
-        height = min(680, max(510, screen.get_height() - 86))
+        # Respect logical dimensions at 1×/2×, including compact 1366×768
+        # screens where GTK 2× leaves under 700 logical pixels of width.
+        width, height, min_width, min_height, self._compact = welcome_geometry(
+            screen.get_width(), screen.get_height())
+        self.columns = 1 if self._compact else 2
         self.set_default_size(width, height)
-        self.set_size_request(680, 460)
+        self.set_size_request(min_width, min_height)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.connect("destroy", Gtk.main_quit)
         self._theme_provider = Gtk.CssProvider()
@@ -144,12 +160,12 @@ class Welcome(Gtk.Window):
         self.connect("destroy", self._dispose_theme_observer)
         root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.add(root)
-        side = box(12)
-        side.set_size_request(180, -1)
+        side = box(6 if self._compact else 12)
+        side.set_size_request(145 if self._compact else 180, -1)
         side.get_style_context().add_class("sidebar")
         root.pack_start(side, False, False, 0)
         logo = Gtk.Image.new_from_icon_name("titanos", Gtk.IconSize.DIALOG)
-        logo.set_pixel_size(48)
+        logo.set_pixel_size(36 if self._compact else 48)
         logo.set_halign(Gtk.Align.START)
         side.pack_start(logo, False, False, 0)
         side.pack_start(text("TitanOS", "brand"), False, False, 0)
@@ -182,7 +198,9 @@ class Welcome(Gtk.Window):
             self.buttons[name] = button
         self.buttons["start"].set_active(True)
         self.stack.set_visible_child_name("start")
-        side.pack_end(text("Debian foundation\nTitanOS " + release(), "muted"), False, False, 0)
+        if not self._compact:
+            side.pack_end(text("Debian foundation\nTitanOS " + release(), "muted"),
+                          False, False, 0)
 
     def _update_motion(self, *_args) -> None:
         enabled = bool(self._gtk_settings.get_property("gtk-enable-animations"))
@@ -334,7 +352,7 @@ class Welcome(Gtk.Window):
             else:
                 button.set_sensitive(False)
                 button.set_tooltip_text("Not installed in this build")
-            grid.attach(button, index % 2, index // 2, 1, 1)
+            grid.attach(button, index % self.columns, index // self.columns, 1, 1)
         return grid
 
     def start_page(self) -> Gtk.Box:
@@ -396,7 +414,7 @@ class Welcome(Gtk.Window):
             for card in grid.get_children():
                 grid.remove(card)
             for index, card in enumerate(matches):
-                grid.attach(card, index % 2, index // 2, 1, 1)
+                grid.attach(card, index % self.columns, index // self.columns, 1, 1)
                 card.show_all()
             empty.set_visible(not matches)
 

@@ -6,6 +6,7 @@ This test uses mock XRandR replies only; never changes real display modes.
 import importlib.util
 from pathlib import Path
 import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "config/includes.chroot/usr/local/share/titanos/appearance.py"
@@ -31,6 +32,42 @@ try:
 finally:
     app.run = base_run
 
+# Auto HiDPI must NEVER override an explicit user selection or other XFCE
+# applications' scaling, and must never guess on mixed/missing displays.
+old_xfget, old_set, old_state = app.xfget, app.set_display_scale, app.STATE
+with tempfile.TemporaryDirectory(prefix="titanos-auto-4k-") as tmp:
+    app.STATE = Path(tmp)
+    chosen = []
+    app.set_display_scale = lambda factor: chosen.append(factor)
+    app.xfget = lambda _channel, _key: None
+    def auto(modes):
+        def simulated(args, required=True):
+            if args == ["xrandr", "--query"]:
+                return subprocess.CompletedProcess(args, 0, "Screen 0: current 3840 x 2160\n" + modes)
+            return base_run(args, required=required)
+        app.run = simulated
+        return app.auto_display_scale()
+
+    assert "2×" in auto("Virtual-1 connected primary 3840x2160+0+0\n")
+    assert chosen == [2]
+    chosen.clear()
+    assert "scaling unchanged" in auto("Virtual-1 connected 1920x1080+0+0\n")
+    assert not chosen
+    assert "scaling unchanged" in auto("eDP-1 connected 1920x1080+0+0\n"
+                                       "HDMI-1 connected 3840x2160+1920+0\n")
+    assert not chosen
+    assert "unchanged" in auto("Virtual-1 disconnected\n")
+    assert not chosen
+    (app.STATE / "scale-preference.json").write_text('{"scale": 1}')
+    assert "preserved" in auto("Virtual-1 connected 3840x2160+0+0\n")
+    assert not chosen
+    (app.STATE / "scale-preference.json").unlink()
+    app.xfget = lambda _channel, _key: "1"
+    assert "preserved" in auto("Virtual-1 connected 3840x2160+0+0\n")
+    assert not chosen
+app.run, app.xfget, app.set_display_scale, app.STATE = (
+    base_run, old_xfget, old_set, old_state)
+
 auto = (ROOT / "config/includes.chroot/etc/xdg/autostart/"
         "titanos-appearance-session.desktop").read_text()
 assert "OnlyShowIn=XFCE;" in auto
@@ -39,6 +76,7 @@ assert "Exec=/bin/sh /usr/local/share/titanos/sync-appearance.sh" in auto
 assert "sudo" not in auto and "pkexec" not in auto
 sync_script = (ROOT / "config/includes.chroot/usr/local/share/titanos/sync-appearance.sh").read_text()
 assert sync_script.count("python3 /usr/local/share/titanos/appearance.py --sync") == 2
+assert sync_script.count("python3 /usr/local/share/titanos/appearance.py --auto-scale") == 2
 assert "sleep 3" in sync_script and "sleep 4" in sync_script
 assert "sudo" not in sync_script and "pkexec" not in sync_script
 

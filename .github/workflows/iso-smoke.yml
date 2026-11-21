@@ -15,6 +15,14 @@ on:
         description: "Existing private ISO prerelease tag"
         required: true
         type: string
+      display_resolution:
+        description: "Guest VGA framebuffer for live display validation"
+        required: true
+        default: "1920x1080"
+        type: choice
+        options:
+          - "1920x1080"
+          - "3840x2160"
 
 permissions:
   contents: read
@@ -60,14 +68,21 @@ jobs:
 
       - name: Boot verified ISO disklessly and capture actual framebuffer
         shell: bash
+        env:
+          GUEST_MODE: ${{ inputs.display_resolution || '1920x1080' }}
         run: |
           set -euo pipefail
           mkdir -p .vm-state
-          TITANOS_VM_RAM_MB=2048 \
+          case "$GUEST_MODE" in
+            1920x1080) ram=2048 ;;
+            3840x2160) ram=3072 ;;
+            *) echo "Invalid test resolution" >&2; exit 1 ;;
+          esac
+          TITANOS_VM_RAM_MB="$ram" \
           TITANOS_VM_CPUS=2 \
           TITANOS_VM_ACCEL=auto \
           TITANOS_VM_VIDEO=std \
-          TITANOS_VM_VIDEO_RES=1920x1080 \
+          TITANOS_VM_VIDEO_RES="$GUEST_MODE" \
           TITANOS_VM_HEADLESS=1 \
           TITANOS_VM_INSTALL_TEST=0 \
             bash scripts/test-qemu.sh "$GITHUB_WORKSPACE/cloud-iso/titanos-amd64.hybrid.iso" > .vm-state/cloud-qemu.log 2>&1 &
@@ -103,11 +118,24 @@ jobs:
           cp .vm-state/screen.png .vm-state/cloud-boot-middle.png
           sleep 110
           perl scripts/vm-monitor.pl screenshot
-          cp .vm-state/screen.png .vm-state/cloud-boot-1920x1080.png
-          file .vm-state/cloud-boot-1920x1080.png
-          file .vm-state/cloud-boot-1920x1080.png | grep -q '1920 x 1080'
-          echo "Captured real QEMU frames at three boot phases. Visual review is required."
-          echo "A wallpaper-only capture does NOT establish a loaded Xfce session."
+          cp .vm-state/screen.png ".vm-state/cloud-boot-$GUEST_MODE.png"
+          file ".vm-state/cloud-boot-$GUEST_MODE.png"
+          display_size="${GUEST_MODE/x/ x }"
+          file ".vm-state/cloud-boot-$GUEST_MODE.png" | grep -q "$display_size"
+          if [[ "$GUEST_MODE" == 3840x2160 ]]; then
+            # The diagnostic runs only inside this disposable VM. Capture
+            # a guest-side Xfce preference value; do not infer GTK scale
+            # merely from QEMU's virtual monitor framebuffer size.
+            perl scripts/vm-monitor.pl tty2
+            sleep 3
+            perl scripts/vm-guest-readonly.pl display_scale
+            sleep 6
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-scale-tty.png
+            perl scripts/vm-monitor.pl tty7
+          fi
+          echo "Captured guest QEMU frames. A wallpaper or EDID alone does NOT certify full GTK/HiDPI readiness."
+          echo "Inspect the actual desktop and optional tty2 scaling screenshot."
 
       - name: Upload cloud-boot screenshot and VM diagnostics
         if: always()
@@ -117,7 +145,8 @@ jobs:
           path: |
             .vm-state/cloud-boot-early.png
             .vm-state/cloud-boot-middle.png
-            .vm-state/cloud-boot-1920x1080.png
+            .vm-state/cloud-boot-*.png
+            .vm-state/cloud-hidpi-scale-tty.png
             .vm-state/cloud-qemu.log
           if-no-files-found: warn
           retention-days: 7

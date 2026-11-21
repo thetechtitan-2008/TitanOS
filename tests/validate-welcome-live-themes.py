@@ -26,6 +26,18 @@ spec.loader.exec_module(welcome)
 
 catalog = json.loads((SOURCE.parent / "themes.json").read_text())["themes"]
 
+# Logical geometry must fit compact monitors, including 1366×768 at 2×
+# (683×384 logical pixels); full 4K at 2× remains two-column.
+for sw, sh, expected_compact in (
+    (1920, 1080, False), (960, 540, False),
+    (683, 384, True), (640, 480, True),
+):
+    w, h, minw, minh, compact = welcome.welcome_geometry(sw, sh)
+    assert w <= sw and h <= sh, (sw, sh, w, h)
+    assert 0 < minw <= w and 0 < minh <= h
+    assert compact == expected_compact
+assert welcome.welcome_geometry(1920, 1080)[:2] == (1040, 680)
+
 with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     welcome.THEME_STATE = Path(temp) / "appearance-current.json"
     assert welcome.selected_theme() is None
@@ -45,6 +57,10 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     window = welcome.Welcome()
     window.show_all()
     assert window._selected_theme is None
+    expected_scale = int(os.environ.get("GDK_SCALE", "1"))
+    assert window.get_scale_factor() == expected_scale, (
+        "Welcome GTK device-pixel scale does not match requested HiDPI",
+        expected_scale, window.get_scale_factor())
     assert window._theme_monitor is not None
     gtk_settings = Gtk.Settings.get_default()
     original_motion = gtk_settings.get_property("gtk-enable-animations")
@@ -88,5 +104,33 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     window.disconnect_by_func(Gtk.main_quit)
     window.destroy()
     assert window._theme_monitor is None, "GTK file observer must close with Welcome"
+
+    # Exercise the ACTUAL single-column GTK grid on narrow 2×-style screens,
+    # not only the pure geometry helper. Avoid modifying global GDK geometry.
+    original_geometry = welcome.welcome_geometry
+    try:
+        welcome.welcome_geometry = lambda _sw, _sh: (611, 340, 540, 310, True)
+        compact = welcome.Welcome()
+        compact.show_all()
+        assert compact.columns == 1 and compact._compact
+        start_scroll = compact.stack.get_child_by_name("start")
+        def find_grid(widget):
+            if isinstance(widget, Gtk.Grid):
+                return widget
+            if isinstance(widget, Gtk.Container):
+                for descendant in widget.get_children():
+                    found = find_grid(descendant)
+                    if found is not None:
+                        return found
+            return None
+        card_grid = find_grid(start_scroll)
+        assert card_grid is not None, "Missing compact Welcome app grid"
+        assert card_grid.get_child_at(0, 0) is not None
+        assert card_grid.get_child_at(0, 1) is not None
+        assert card_grid.get_child_at(1, 0) is None, "Narrow layout must not show two cards side by side"
+        compact.disconnect_by_func(Gtk.main_quit)
+        compact.destroy()
+    finally:
+        welcome.welcome_geometry = original_geometry
 
 print("PASS: Welcome GTK runtime parses five palettes, observes atomic theme saves and enforces reduced motion")

@@ -38,7 +38,10 @@ def run_child(phase):
         time.sleep(.7)
         assert proc.poll() is None, "Isolated xfconfd exited early"
         if phase == "seed":
-            exec_check([str(PY), str(APP), "--scale", "2"])
+            # The real xfconfd daemon must accept an automatic first-login
+            # 4K choice, then retain it through later private DBus sessions.
+            assert "2×" in exec_check([str(PY), str(APP), "--auto-scale"])
+            assert get("xsettings", "/Gdk/WindowScalingFactor") == "2"
             exec_check([str(PY), str(APP), "--motion", "reduced"])
             exec_check([str(PY), str(APP), "--effects", "balanced"])
         else:
@@ -78,6 +81,13 @@ def main():
         bin_dir = temporary / "bin"
         bin_dir.mkdir()
         (bin_dir / "xfconf-query").symlink_to(XFC)
+        fake_xrandr = bin_dir / "xrandr"
+        fake_xrandr.write_text(
+            "#!/bin/sh\n"
+            "[ \"$1\" = --query ] || exit 1\n"
+            "printf 'Screen 0: current 3840 x 2160\\nVirtual-1 connected primary 3840x2160+0+0\\n'\n"
+        )
+        fake_xrandr.chmod(0o700)
         env = dict(os.environ)
         env.update({
             "HOME": str(temporary),
