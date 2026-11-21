@@ -234,14 +234,22 @@ def save_user_preference(channel, key, kind, value, filename, data):
 
 
 def session_refresh():
-    # Existing applications need not be closed. They may pick up theme CSS
-    # only when opened again; panel is restarted to update its CSS.
-    run(["xfdesktop", "--reload"], required=False)
-    try:
-        subprocess.Popen(["xfce4-panel", "-r"], stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, start_new_session=True)
-    except OSError:
-        pass
+    """Request a live desktop refresh without blocking or failing a saved theme.
+
+    Under slow QEMU/TCG and high-DPI graphics, `xfdesktop --reload` can take
+    longer than the eight-second timeout for ordinary settings queries.
+    Theme preferences and rollback are already committed at this point.
+    Run only these fixed desktop commands without waiting: a lagging panel
+    must never produce a traceback or invalidate a successful theme change.
+    """
+    for command in (["xfdesktop", "--reload"], ["xfce4-panel", "-r"]):
+        try:
+            subprocess.Popen(command, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError:
+            # A desktop component may be missing in a minimal Xfce session.
+            # The committed settings remain intact for next login.
+            continue
 
 
 def theme_property_changes(theme):
