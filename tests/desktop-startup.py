@@ -90,4 +90,16 @@ if count >= 3 and os.environ.get('NO_DISPLAY') != '1':
         result = subprocess.run(["sh", str(script)], env=dict(env, **{failure: "1"}))
         assert result.returncode != 0
         assert not marker.exists()
-print("PASS: delayed/multiple displays, both workspaces, preserved preferences, retryable failures.")
+    # A user may customize their appearance before first-run wallpaper
+    # detection ever finishes. That choice must survive the next login,
+    # even when there is no display connected at startup.
+    theme_state = root / "state/titanos/appearance-current.json"
+    theme_state.write_text('{"theme":"pearl","name":"Titan Pearl"}')
+    previous_calls = (root / "calls").read_text()
+    previous_gsettings = (root / "gsettings-calls").read_text()
+    subprocess.run([ "sh", str(script)], env=dict(env, NO_DISPLAY="1"), check=True)
+    assert marker.exists()
+    assert (root / "calls").read_text() == previous_calls
+    assert (root / "gsettings-calls").read_text() == previous_gsettings
+    assert '"theme":"pearl"' in theme_state.read_text()
+print("PASS: delayed/multiple displays, both workspaces, preserved preferences, retryable failures and user-theme reboot guard.")

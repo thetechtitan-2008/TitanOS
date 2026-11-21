@@ -38,6 +38,7 @@ with tempfile.TemporaryDirectory() as temp:
     app.CSS_PATH.parent.mkdir(parents=True)
     original_css = "window { border-color: #123456; }\n"
     app.CSS_PATH.write_text(original_css)
+    gnome_scheme = {"value": "prefer-dark"}
     properties = {
         ("xsettings", "/Net/ThemeName"): "Arc-Dark",
         ("xsettings", "/Net/IconThemeName"): "Titan-Cosmos",
@@ -46,6 +47,13 @@ with tempfile.TemporaryDirectory() as temp:
     }
 
     def fake_run(args, required=True):
+        if args[0] == "gsettings":
+            if args[1] == "get":
+                return subprocess.CompletedProcess(args, 0, "'" + gnome_scheme["value"] + "'\n", "")
+            if args[1] == "set":
+                gnome_scheme["value"] = args[-1]
+                return subprocess.CompletedProcess(args, 0, "", "")
+            raise AssertionError("Unexpected gsettings command")
         if args[0] == "xrandr":
             return subprocess.CompletedProcess(args, 0,
                 "Screen 0: minimum 320 x 200, current 1536 x 864\n"
@@ -102,7 +110,9 @@ with tempfile.TemporaryDirectory() as temp:
     assert app.CSS_PATH.read_text().count(app.BEGIN) == 1
     assert app.CSS_PATH.read_text().count(app.END) == 1
     assert "Titan Pearl" == app.current_theme()
+    assert gnome_scheme["value"] == "prefer-light", "Light GTK4 apps should match Titan Pearl"
     app.rollback()
+    assert gnome_scheme["value"] == "prefer-dark", "Rollback must restore previous GTK4 choice"
     assert properties[("xfwm4", "/general/theme")] == "Titan-Aurora"
     assert properties[("xsettings", "/Net/ThemeName")] == "Arc-Dark"
     assert "titan-aurora.svg" in properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace1/last-image")]
@@ -111,6 +121,7 @@ with tempfile.TemporaryDirectory() as temp:
 
     # An interrupted theme change must leave both rollback and current-theme
     # checkpoints intact, instead of corrupting the last successful choice.
+    old_gnome = gnome_scheme["value"]
     old_css = app.CSS_PATH.read_text()
     old_current = (app.STATE / "appearance-current.json").read_text()
     old_rollback = (app.STATE / "appearance-rollback.json").read_text()
@@ -130,6 +141,7 @@ with tempfile.TemporaryDirectory() as temp:
     finally:
         app.atomic_write = original_write
     assert app.CSS_PATH.read_text() == old_css
+    assert gnome_scheme["value"] == old_gnome, "Failed transaction must restore GTK4 color scheme"
     assert (app.STATE / "appearance-current.json").read_text() == old_current
     assert (app.STATE / "appearance-rollback.json").read_text() == old_rollback
     assert app.current_theme() == "Titan Aurora"
@@ -147,4 +159,19 @@ with tempfile.TemporaryDirectory() as temp:
         assert app.CSS_PATH.read_text().count(app.BEGIN) == 1
         assert properties[("xfwm4", "/general/use_compositing")] == "false"
 
-print("PASS: all 5 theme switches, 4K assets, compositor safety, rollback and injected-failure recovery (mocked Xfce)")
+    # GNOME/GTK4 tooling is optional on installations with only Xfce.
+    # The core theme must still apply if that schema is unavailable.
+    base_run = app.run
+    def no_gsettings(args, required=True):
+        if args[0] == "gsettings":
+            return subprocess.CompletedProcess(args, 1, "", "schema unavailable")
+        return base_run(args, required=required)
+    app.run = no_gsettings
+    try:
+        app.apply_theme("pearl")
+        assert app.current_theme() == "Titan Pearl"
+        assert properties[("xfwm4", "/general/theme")] == "Titan-Pearl"
+    finally:
+        app.run = base_run
+
+print("PASS: all 5 theme switches, GTK4 palette coordination, missing GNOME fallback, HiDPI, compositor safety and transactional rollback (mocked Xfce)")

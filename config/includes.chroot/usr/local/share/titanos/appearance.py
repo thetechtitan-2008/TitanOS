@@ -91,6 +91,30 @@ def restore_properties(snapshot):
             pass
 
 
+def gnome_color_scheme():
+    """Optional GTK4/libadwaita preference, never a hard dependency."""
+    try:
+        result = run(["gsettings", "get", "org.gnome.desktop.interface",
+                      "color-scheme"], required=False)
+        scheme = result.stdout.strip().strip("'")
+        if result.returncode == 0 and scheme in (
+                "default", "prefer-dark", "prefer-light"):
+            return scheme
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def set_gnome_color_scheme(value):
+    # Do not let an unavailable GNOME schema break the Xfce theme transaction.
+    # Only called when gsettings get already proved this key is supported.
+    if value is not None:
+        result = run(["gsettings", "set", "org.gnome.desktop.interface",
+                      "color-scheme", value], required=False)
+        if result.returncode != 0:
+            raise RuntimeError("Could not update the GNOME application color preference")
+
+
 def palette_css(t):
     # Lightweight, compositor-compatible translucency rather than an
     # unsupported Xfce blur shader. Hover changes use GTK native easing.
@@ -218,17 +242,30 @@ def apply_theme(theme_id):
     rollback_before = previous_rollback.read_text(encoding="utf-8") if previous_rollback.exists() else None
     current_before = previous_current.read_text(encoding="utf-8") if previous_current.exists() else None
     original = set_properties(changes)
+    previous_gnome_scheme = gnome_color_scheme()
     try:
         for channel, key, kind, value in changes:
             xfset(channel, key, kind, value)
+        # Keep GTK4/libadwaita applications coordinated with light/dark Xfce
+        # without replacing GNOME Software or its working native components.
+        if previous_gnome_scheme is not None:
+            set_gnome_color_scheme("prefer-light" if theme["light"] else "prefer-dark")
         atomic_write(CSS_PATH, css_next)
         STATE.mkdir(parents=True, exist_ok=True)
         atomic_write(previous_rollback, json.dumps(
-            {"settings": original, "css": css_before, "previous_theme": current_before}, indent=2))
+            {"settings": original, "css": css_before, "previous_theme": current_before,
+             "gnome_scheme": previous_gnome_scheme}, indent=2))
         atomic_write(previous_current, json.dumps(
             {"theme": theme_id, "name": theme["name"]}, indent=2))
     except Exception:
         restore_properties(original)
+        if previous_gnome_scheme is not None:
+            try:
+                set_gnome_color_scheme(previous_gnome_scheme)
+            except (OSError, RuntimeError, subprocess.SubprocessError):
+                # Always restore the Xfce/CSS rollback snapshot, even if the
+                # optional GNOME settings service itself stopped responding.
+                pass
         atomic_write(CSS_PATH, css_before)
         # A failed theme change must not overwrite a previously working
         # rollback checkpoint or the user's last successful theme choice.
@@ -248,6 +285,8 @@ def rollback():
         raise RuntimeError("No earlier TitanOS theme settings are saved.")
     saved = json.loads(source.read_text(encoding="utf-8"))
     restore_properties(saved["settings"])
+    if saved.get("gnome_scheme") is not None:
+        set_gnome_color_scheme(saved["gnome_scheme"])
     atomic_write(CSS_PATH, saved["css"])
     current = STATE / "appearance-current.json"
     previous_theme = saved.get("previous_theme")

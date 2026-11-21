@@ -7,6 +7,14 @@ WALLPAPER=/usr/share/backgrounds/titanos/titan-cosmos.svg
 [ -r "$WALLPAPER" ] || WALLPAPER=/usr/share/backgrounds/titanos/cinematic-blackhole.png
 [ -r "$WALLPAPER" ] || WALLPAPER=/usr/share/backgrounds/titanos/nasa-binary-cosmos.png
 [ -f "$MARKER" ] && exit 0
+# If a user selected a premium theme while first-run wallpaper detection
+# was unavailable, never overwrite that choice on a later login/reboot.
+# Their explicit selection is stronger than incomplete automatic defaults.
+if [ -s "$STATE/appearance-current.json" ]; then
+    mkdir -p "$STATE" || exit 1
+    touch "$MARKER"
+    exit 0
+fi
 [ -r "$WALLPAPER" ] || exit 1
 command -v xfconf-query >/dev/null 2>&1 || exit 1
 mkdir -p "$STATE" || exit 1
