@@ -1,0 +1,112 @@
+# Disposable cloud QEMU smoke test. No local sudo or physical disk involved.
+name: TitanOS cloud ISO boot smoke
+
+on:
+  push:
+    branches:
+      - feature/cinematic-wallpapers-and-installer-guard
+    paths:
+      - ".github/workflows/iso-smoke.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing private ISO prerelease tag"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  headless-boot:
+    if: github.repository == 'thetechtitan-2008/TitanOS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install QEMU on isolated cloud runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils file
+
+      - name: Download and verify private TitanOS ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$RELEASE_TAG" ]]; then
+            # First feature-branch push: use the one private ISO already
+            # published by the earlier verified unattended-build workflow.
+            RELEASE_TAG="$(gh release list --repo "$GITHUB_REPOSITORY" \
+              --limit 1 --json tagName --jq '.[0].tagName')"
+          fi
+          [[ "$RELEASE_TAG" =~ ^titanos-iso-[0-9a-f]{12}$ ]] || {
+            echo "Invalid prerelease tag" >&2; exit 1;
+          }
+          mkdir -p cloud-iso
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern 'titanos-amd64.hybrid.iso' \
+            --pattern 'titanos-amd64.hybrid.iso.sha256' \
+            --dir cloud-iso
+          cd cloud-iso
+          sha256sum -c titanos-amd64.hybrid.iso.sha256
+
+      - name: Boot verified ISO disklessly and capture actual framebuffer
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .vm-state
+          TITANOS_VM_RAM_MB=1536 \
+          TITANOS_VM_CPUS=1 \
+          TITANOS_VM_ACCEL=auto \
+          TITANOS_VM_VIDEO=std \
+          TITANOS_VM_VIDEO_RES=1920x1080 \
+          TITANOS_VM_HEADLESS=1 \
+          TITANOS_VM_INSTALL_TEST=0 \
+            bash scripts/test-qemu.sh "$GITHUB_WORKSPACE/cloud-iso/titanos-amd64.hybrid.iso" > .vm-state/cloud-qemu.log 2>&1 &
+          guest_pid=$!
+          cleanup() {
+            perl scripts/vm-monitor.pl quit >/dev/null 2>&1 || true
+            wait "$guest_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          ready=0
+          for i in $(seq 1 25); do
+            if ! kill -0 "$guest_pid" 2>/dev/null; then
+              cat .vm-state/cloud-qemu.log
+              exit 1
+            fi
+            if perl scripts/vm-monitor.pl status >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          [[ "$ready" == 1 ]] || { echo "QMP never became ready" >&2; exit 1; }
+          sleep 12
+          perl scripts/vm-monitor.pl enter >/dev/null
+          sleep 95
+          perl scripts/vm-monitor.pl screenshot
+          file .vm-state/screen.png
+          file .vm-state/screen.png | grep -q '1920 x 1080'
+          cp .vm-state/screen.png .vm-state/cloud-boot-1920x1080.png
+          echo "Captured real QEMU framebuffer. Manual visual review is still required."
+          echo "This does not certify a full GTK desktop, 4K performance, or GPU acceleration."
+
+      - name: Upload cloud-boot screenshot and VM diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: titanos-cloud-boot-${{ github.run_number }}
+          path: |
+            .vm-state/cloud-boot-1920x1080.png
+            .vm-state/cloud-qemu.log
+          if-no-files-found: warn
+          retention-days: 7

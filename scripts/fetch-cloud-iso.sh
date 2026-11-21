@@ -15,13 +15,24 @@ git cat-file -e "$short^{commit}" 2>/dev/null &&
     exit 1
   }
 tag="titanos-iso-$short"
-dest="$ROOT/releases/cloud-$short"
+# The legacy releases/ archive belongs to root after sudo live-build. Never
+# change its ownership, permissions, or contents to make cloud testing work.
+# Keep unattended downloads in the existing user-owned disposable VM area.
+[[ ! -L "$ROOT/.vm-state" ]] || { echo "Unsafe VM state symlink" >&2; exit 1; }
+mkdir -p "$ROOT/.vm-state/cloud-releases"
+dest="$ROOT/.vm-state/cloud-releases/cloud-$short"
 mkdir -p "$dest"
 echo "Retrieving private, commit-pinned TitanOS ISO $tag"
-gh release download "$tag" --repo thetechtitan-2008/TitanOS \
-  --pattern "titanos-amd64.hybrid.iso" \
-  --pattern "titanos-amd64.hybrid.iso.sha256" \
-  --dir "$dest" --clobber
+if [[ -f "$dest/titanos-amd64.hybrid.iso" &&
+      -f "$dest/titanos-amd64.hybrid.iso.sha256" ]] &&
+   (cd "$dest" && sha256sum -c titanos-amd64.hybrid.iso.sha256 >/dev/null); then
+  echo "Reusing previously verified cloud ISO; skipping redundant download."
+else
+  gh release download "$tag" --repo thetechtitan-2008/TitanOS \
+    --pattern "titanos-amd64.hybrid.iso" \
+    --pattern "titanos-amd64.hybrid.iso.sha256" \
+    --dir "$dest" --clobber
+fi
 (
   cd "$dest"
   sha256sum -c titanos-amd64.hybrid.iso.sha256

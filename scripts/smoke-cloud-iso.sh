@@ -12,7 +12,7 @@ fi
 
 short="$(bash scripts/resolve-cloud-iso.sh)"
 bash scripts/fetch-cloud-iso.sh "$short"
-ISO="$ROOT/releases/cloud-$short/titanos-amd64.hybrid.iso"
+ISO="$ROOT/.vm-state/cloud-releases/cloud-$short/titanos-amd64.hybrid.iso"
 test -f "$ISO"
 mkdir -p "$ROOT/.vm-state"
 

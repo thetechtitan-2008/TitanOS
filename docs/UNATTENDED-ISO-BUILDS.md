@@ -22,12 +22,18 @@ left unchanged by the GitHub workflow.
    **successful build release in the current Git branch's ancestry**, so
    documentation-only follow-up commits do not cause nonexistent-release
    errors. It downloads/verifies that commit's ISO under
-   `releases/cloud-<commit>/`. The currently working root ISO is NOT
-   silently overwritten.
-6. Run `bash scripts/smoke-cloud-iso.sh` for a headless, disposable
-   standard-VGA QEMU boot and screenshot of that exact downloaded ISO.
-   This neither mounts a hard drive nor changes the last working image.
-   The screenshot must be visually inspected before accepting the desktop.
+   `.vm-state/cloud-releases/cloud-<commit>/`, because the existing
+   `releases/` archive is root-owned from past manual builds. No
+   permissions are weakened; the currently working root ISO is NOT overwritten.
+6. A separate `.github/workflows/iso-smoke.yml` can run the same
+   **diskless, headless 1920×1080 QEMU framebuffer smoke test entirely
+   on a cloud runner**, with a private screenshot artifact (no laptop sudo
+   and no need to transfer the full ISO to the laptop). It triggers on
+   this workflow's first feature-branch push and supports manual dispatch.
+   Its screenshot needs visual review; no claim of GPU/FPS validation.
+7. Optionally run `bash scripts/smoke-cloud-iso.sh` for a corresponding
+   local, standard-VGA QEMU screenshot once the private ISO has downloaded.
+   This neither mounts a hard drive nor replaces the last working image.
 
 The build uses `actions/checkout` with `persist-credentials: false`. The
 short-lived repository token is passed only to the private prerelease step,
