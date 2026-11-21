@@ -7,16 +7,27 @@ cd "$ROOT"
 # Only show an ISO that contains the latest tracked OS source. A valid
 # checksum on an older Alpha ISO does NOT mean it contains today's six themes,
 # app changes and graphics improvements. Do not silently misrepresent it.
-SOURCE_SHA="$(git log -1 --format=%H -- config/includes.chroot config/package-lists)"
-[[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || {
-  echo "Cannot establish current TitanOS source provenance." >&2; exit 1;
-}
-CURRENT_DIR="$ROOT/.vm-state/cloud-releases/cloud-${SOURCE_SHA:0:12}"
-ISO="$CURRENT_DIR/titanos-amd64.hybrid.iso"
-if [[ ! -L "$CURRENT_DIR" && -f "$ISO" && ! -L "$ISO" &&
-      -f "$ISO.sha256" ]] &&
-   (cd "$CURRENT_DIR" && sha256sum -c titanos-amd64.hybrid.iso.sha256 >/dev/null); then
-  echo "Previewing source-matched Stage 5 ISO from commit ${SOURCE_SHA:0:12}."
+inputs=(config auto scripts/configure.sh scripts/build.sh scripts/rebuild.sh .github/workflows/iso-build.yml)
+SOURCE_SHA=$(git log -1 --format=%H -- "${inputs[@]}")
+ISO=""
+for dir in "$ROOT"/.vm-state/cloud-releases/cloud-*; do
+  [[ -d "$dir" && ! -L "$dir" ]] || continue
+  short=${dir##*/cloud-}
+  [[ "$short" =~ ^[0-9a-f]{12}$ ]] || continue
+  candidate=$(git rev-parse --verify "$short^{commit}" 2>/dev/null) || continue
+  git merge-base --is-ancestor "$candidate" HEAD || continue
+  git diff --quiet "$candidate" -- "${inputs[@]}" || continue
+  file="$dir/titanos-amd64.hybrid.iso"
+  [[ -f "$file" && ! -L "$file" && -f "$file.sha256" && ! -L "$file.sha256" ]] || continue
+  read -r digest filename < "$file.sha256" || continue
+  [[ "$digest" =~ ^[0-9a-f]{64}$ && "${filename#./}" == titanos-amd64.hybrid.iso ]] || continue
+  if (cd "$dir" && printf '%s  %s\n' "$digest" titanos-amd64.hybrid.iso | sha256sum -c - >/dev/null); then
+    ISO="$file"
+    break
+  fi
+done
+if [[ -n "$ISO" ]]; then
+  echo "Previewing verified TitanOS build $short."
 elif [[ "${TITANOS_PREVIEW_ALLOW_LEGACY:-0}" == 1 ]]; then
   ISO="$ROOT/titanos-amd64.hybrid.iso"
   [[ -f "$ISO" && ! -L "$ISO" ]] &&
