@@ -11,33 +11,40 @@ performance, or the probability of completing development.
 | 2 — Installer and integration | 100% | 0% | Alpha milestone complete; virtual install/UEFI greeter tested |
 | 3 — Visual foundations | 100% | 0% | Alpha milestone complete; 4K art, icons, Xfce chrome |
 | 4 — Applications/shortcuts | 100% | 0% | Alpha milestone complete; app and shortcut source regressions |
-| 5 — Premium UI, persistence, performance | **~75%** | **~25%** | Partially validated, NOT complete |
+| 5 — Premium UI, persistence, performance | **~80%** | **~20%** | Six themes and 4K Thunar/Appearance live-checked; NOT complete |
 | 6 — Final release QA/hardware/security | 0% | 100% | Not signed off |
 
 **Two different overall views:**
 
 - **4/6 complete stage milestones = 67%**, since Stage 5 and Stage 6 are not
   completed.
-- **~79% estimated weighted alpha milestone progress**, computed as
-  `(100 + 100 + 100 + 100 + 75 + 0) / 6`. This does **not** mean TitanOS is
-  79% production-ready; Stage 6 could reveal substantial work.
+- **~80% estimated weighted alpha milestone progress**, computed as
+  `(100 + 100 + 100 + 100 + 80 + 0) / 6`. This does **not** mean TitanOS is
+  80% production-ready; Stage 6 could reveal substantial work.
 
-## Stage 5 — basis for the ~75% estimate
+## Stage 5 — basis for the ~80% estimate
 
-**Working or verified in their stated scope:** TitanOS branding; five themes
-actually rendered in previous live guests; 1080p guest mode; 4K framebuffer and
-artwork; GTK Welcome/Appearance palettes; supported 1×/2× per-user preferences;
-reduced-motion UI behavior; safe native Xfwm effects; Xfce source regressions;
-real isolated xfconfd recovery across private bus restarts; WSLg GTK frame
-timing; cloud-build **SHA-256/BIOS/UEFI/graphics static checks** and a real,
-disposable **1920×1080 cloud-QEMU TCG boot** showing the actual top bar, dock,
-Welcome, desktop wallpaper and branding (evidence:
-`docs/evidence/stage5-cloud-iso-full-desktop-20261121.png`).
-A separate non-GL Virtio 3840×2160 guest now also **visually paints the
-Welcome window, dock and wallpaper at 2× GTK scaling** (evidence:
-`docs/evidence/stage5-cloud-4k-nongl-virtio-welcome-20261121.png`);
-standard VGA 4K still fails to paint reliably, and Thunar/other app QA
-on this newest source has not yet passed.
+**Working or verified in their stated scope:** original 3840×2160
+wallpaper preserved unchanged and Titan Original retained as the first/default
+new-profile appearance alongside **five additional selectable themes**.
+Six theme palettes, native icon families (272 verified variant SVGs),
+rollback/persistence across real isolated xfconfd sessions, original shortcuts,
+a dynamic native Gio App Hub and 14 real featured launch targets all pass
+source and real GTK integration tests. Four new utility packages (Parole,
+Ristretto, Galculator, Gsimplecal) are included in the successful cloud-built
+ISO at commit `f810895`; hardware application use of each is not claimed.
+Guest QEMU non-GL Virtio showed **1920×1080 full desktop** (run
+`44920104014`) and a genuine **3840×2160 / GTK 2×** desktop with functional
+TitanOS Appearance panel and actual **Thunar file manager** (run
+`44920101231`). Preserved unscaled captures:
+`docs/evidence/stage5-six-theme-4k-{appearance,thunar,original,original-state}-20261121.png`.
+The original theme's user-state readback passed. Cloud theme switch to Imperial
+on the older `f810895` ISO did save Imperial, but the synchronous desktop
+refresh timed out in the slow guest; subsequent return to Original saved
+successfully. New `3feb6c7` nonblocking refresh passed local tests but requires
+a **new ISO boot**, with visual follow-through before runtime acceptance. Native
+Xfwm shadows, 1×/2× controls, Reduced Motion, and WSLg GTK transition timing
+were validated in their limited scope; software VM graphics do not prove 60 FPS.
 
 **Still required for complete Stage 5 acceptance:** complete 4K/2× dock
 and third-party app QA;
