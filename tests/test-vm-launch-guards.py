@@ -76,7 +76,10 @@ preview = (root / "scripts/launch-titanos-preview.sh").read_text()
 for required in (
     "sha256sum -c",
     "TITANOS_VM_RAM_MB=1536",
-    "TITANOS_VM_ACCEL=tcg",
+    'TITANOS_VM_ACCEL="$PREVIEW_ACCEL"',
+    'TITANOS_PREVIEW_ACCEL:-auto',
+    'if [[ -r /dev/kvm && -w /dev/kvm ]]',
+    'PREVIEW_ACCEL=tcg',
     "TITANOS_VM_VIDEO_RES=1920x1080",
     "TITANOS_VM_HEADLESS=0",
     "TITANOS_VM_INSTALL_TEST=0",

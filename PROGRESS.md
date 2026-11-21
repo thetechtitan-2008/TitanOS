@@ -1210,3 +1210,18 @@ libEGL.so.1. No security permission changes or driver installation made.
 The cloud fresh two-authentication installed-profile run
 `44947358162` and updated 4K PNG ISO build `44947358089` remain
 separate acceptance checks. Stage 5 is not complete.
+
+**22 Nov — verified fast KVM live GUI and safe preview selection:** The
+checksum-verified **legacy** TitanOS ISO booted locally under genuinely
+enabled KVM with no guest/host disk attached and rendered the complete 1080p
+Cosmos desktop, Welcome, branding, panel and app dock. Actual screenshot
+passed the theme-specific pixel check (Cosmos exterior MAE **0.29**,
+Welcome center **14.53**, 10 marked samples). The original-only poll
+was inapplicable to this legacy Cosmos-default image; the correct Cosmos
+comparison **passed**. The guarded preview launcher now chooses **KVM by
+default only if accessible**, falling back to TCG when unavailable; explicit
+TCG fallback remains for WSL stability. Source-matched-ISO verification
+still refuses to present the older build as the new one. Hardware GPU still
+blocked; no host driver/permissions/disk changes. See
+`docs/STAGE5-LOCAL-KVM-BOOT.md`; Stage 5 remains open for current-ISO,
+two-authenticated-boot persistence and native 4K GPU signoff.

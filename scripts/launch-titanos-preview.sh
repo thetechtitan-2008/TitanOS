@@ -45,7 +45,28 @@ else
 fi
 printf 'TitanOS live preview from %s\n' "$ISO"
 printf 'No installation, bootloader changes or physical disks attached.\n'
-TITANOS_VM_RAM_MB=1536 TITANOS_VM_CPUS=2 TITANOS_VM_ACCEL=tcg \
+# Stage 5 performance: prefer KVM when the current unprivileged WSL
+# session genuinely exposes it. A prior blanket TCG override made even
+# verified local KVM-capable laptops emulate every CPU instruction.
+# This accelerates the guest CPU only, NOT its GPU/compositor.
+PREVIEW_ACCEL="${TITANOS_PREVIEW_ACCEL:-auto}"
+case "$PREVIEW_ACCEL" in
+  auto|kvm|tcg) ;;
+  *) echo "Invalid preview acceleration (auto, kvm or tcg)" >&2; exit 2 ;;
+esac
+if [[ "$PREVIEW_ACCEL" == auto ]]; then
+  if [[ -r /dev/kvm && -w /dev/kvm ]]; then
+    PREVIEW_ACCEL=kvm
+  else
+    PREVIEW_ACCEL=tcg
+  fi
+fi
+echo "VM CPU acceleration: $PREVIEW_ACCEL (not GPU acceleration)."
+if [[ "$PREVIEW_ACCEL" == kvm ]]; then
+  echo "WSL nested KVM may be unstable under low-memory pressure."
+  echo "The VM launcher enforces host memory headroom; no overrides enabled."
+fi
+TITANOS_VM_RAM_MB=1536 TITANOS_VM_CPUS=2 TITANOS_VM_ACCEL="$PREVIEW_ACCEL" \
 TITANOS_VM_VIDEO=std TITANOS_VM_VIDEO_RES=1920x1080 \
 TITANOS_VM_HEADLESS=0 TITANOS_VM_INSTALL_TEST=0 \
   bash scripts/test-qemu.sh "$ISO" &

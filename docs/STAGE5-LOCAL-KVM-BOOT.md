@@ -44,3 +44,30 @@ six-theme ISO has been installed, that authenticated theme preferences
 survive reboot, or that the TitanOS guest can sustain native 4K/60 FPS,
 hardware-accelerated compositing, blur, dock animation or frame pacing.
 The separate cloud-based two-login profile test remains required.
+
+## KVM live GUI validation and safer fast-preview selection
+
+The existing local **legacy** ISO, independently checked against its own
+unchanged SHA256 manifest, booted as a **diskless** 1536 MiB, 2-vCPU KVM live
+guest with 1920x1080 Virtio graphics. QMP reported KVM enabled/present.
+Its real guest screenshot visibly rendered a complete **Titan Cosmos**
+desktop, TitanOS branding, Welcome cards, real panel/dock/icons and live
+session messaging. `tests/verify-live-welcome-frame.py --theme cosmos`
+returned **PASS**: selected Cosmos exterior MAE **0.29**, Welcome body MAE
+**14.53**, 10 materially changed pixels. Screenshot stored at
+`.vm-state/stage5-kvm-live-cosmos-accepted.png`. The earlier automatic
+**Original** check rejected this frame solely because this legacy image
+starts in Cosmos; the correctly selected Cosmos validator accepted it.
+The guest was stopped via QMP and no drive was attached.
+
+`scripts/launch-titanos-preview.sh` no longer forces slow TCG on a
+KVM-capable, unprivileged WSL host. Its default `auto` chooses KVM only when
+the device is accessible; otherwise it uses TCG, preserving the existing
+guarded RAM budget and SHA-matched ISO source selection. Explicit
+`TITANOS_PREVIEW_ACCEL=tcg` remains available for unstable WSL environments;
+`kvm` can be deliberately requested. Neither choice enables hardware
+GPU acceleration, passes physical storage, or permits an obsolete ISO
+to masquerade as the latest premium build. Local syntax/source guards PASS.
+
+**Scope remains legacy GUI evidence**, not the new PNG-backed ISO, a
+real installed-user reboot or native 4K GPU/FPS qualification.
