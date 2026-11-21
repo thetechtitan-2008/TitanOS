@@ -405,6 +405,8 @@ def gui():
     provider.load_from_data(appearance_css)
     Gtk.StyleContext.add_provider_for_screen(
         screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    app.connect("destroy", lambda _win: Gtk.StyleContext.remove_provider_for_screen(
+        screen, provider))
     app.connect("destroy", Gtk.main_quit)
     outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
     outer.set_border_width(24)

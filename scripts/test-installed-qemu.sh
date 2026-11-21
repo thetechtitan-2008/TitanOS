@@ -82,6 +82,19 @@ ARGS=(-name "TitanOS Installed Test" -m "$RAM" -smp "$CPUS"
   -drive "file=$DISK,format=qcow2,if=virtio"
   -boot c "${VIDEO_ARGS[@]}" -nic user,model=e1000 -no-reboot
   -qmp "unix:$ROOT/.vm-state/qmp.sock,server=on,wait=off")
+# Preserve the original Stage 2 installed QCOW2 during Stage 5 reboot QA.
+# QEMU -snapshot directs ALL guest writes into a temporary overlay discarded
+# when the QEMU process exits. This is opt-in, not enabled for normal testing.
+case "${TITANOS_VM_EPHEMERAL:-0}" in
+  0) ;;
+  1) ARGS+=(-snapshot); echo "Ephemeral disk mode: installed QCOW2 will not be modified." ;;
+  *) echo "TITANOS_VM_EPHEMERAL must be 0 or 1" >&2; exit 1 ;;
+esac
+case "${TITANOS_VM_HEADLESS:-0}" in
+  0) ;;
+  1) ARGS+=(-display none); echo "Headless QMP screenshot mode." ;;
+  *) echo "TITANOS_VM_HEADLESS must be 0 or 1" >&2; exit 1 ;;
+esac
 if [[ "$MODE" == kvm ]]; then ARGS+=(-accel kvm -cpu host)
 else ARGS+=(-accel tcg,thread=multi); fi
 case "${TITANOS_VM_FIRMWARE:-bios}" in
@@ -93,6 +106,15 @@ case "${TITANOS_VM_FIRMWARE:-bios}" in
       echo "UEFI test requires existing project-local OVMF variable file" >&2
       exit 1
     }
+    if [[ "${TITANOS_VM_EPHEMERAL:-0}" == 1 ]]; then
+      # QEMU's temporary disk overlay does not replace the need to protect
+      # persistent OVMF NVRAM separately. Copy only project-local variables.
+      UEFI_TMP="$(mktemp "$ROOT/.vm-state/titanos-stage5-uefi-XXXXXX.fd")"
+      cp -- "$VARS" "$UEFI_TMP"
+      trap 'rm -f -- "$UEFI_TMP"' EXIT
+      VARS="$UEFI_TMP"
+      echo "Temporary UEFI variable copy in use; original NVRAM unchanged."
+    fi
     ARGS+=(-drive "if=pflash,format=raw,readonly=on,file=$CODE"
       -drive "if=pflash,format=raw,file=$VARS")
     ;;
@@ -100,4 +122,13 @@ case "${TITANOS_VM_FIRMWARE:-bios}" in
 esac
 echo "Booting ONLY project-local QCOW2: $DISK"
 echo "No ISO or host disk is attached. An uninstalled test disk will not boot."
-exec qemu-system-x86_64 "${ARGS[@]}"
+if [[ "${TITANOS_VM_EPHEMERAL:-0}" != 1 ]]; then
+  echo "WARNING: normal mode writes to this project-local test disk. For zero-write rehearsal, select TITANOS_VM_EPHEMERAL=1."
+fi
+if [[ "${TITANOS_VM_EPHEMERAL:-0}" == 1 ]]; then
+  # Keep a shell alive for the UEFI copy's EXIT trap after the disposable VM
+  # terminates, rather than exec-replacing the process and skipping cleanup.
+  qemu-system-x86_64 "${ARGS[@]}"
+else
+  exec qemu-system-x86_64 "${ARGS[@]}"
+fi

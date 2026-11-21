@@ -13,3 +13,4 @@ export GDK_BACKEND=x11
 "$ROOT/chroot/usr/bin/python3" tests/validate-gtk-icons-runtime.py
 "$ROOT/chroot/usr/bin/python3" tests/validate-premium-wallpapers-runtime.py
 "$ROOT/chroot/usr/bin/python3" tests/validate-premium-gtk-ui.py
+"$ROOT/chroot/usr/bin/python3" tests/validate-welcome-live-themes.py

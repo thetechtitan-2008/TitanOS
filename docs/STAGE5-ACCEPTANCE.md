@@ -33,3 +33,10 @@
 Keep working on the existing Git feature branch and checkpoint before edits. Preserve the last working ISO and checksum (the rebuild script archives prior releases); do not touch Windows partitions or an external SSD. Test graphics in disposable diskless QEMU with standard VGA. Never report a simulated test as a reboot or a software renderer as accelerated GPU.
 
 **Stage 5 is complete only once all critical acceptance requirements have independent runtime evidence.**
+
+## Additional Stage 5 verification — November 21, 2026
+
+- **Welcome styling:** all five theme palettes are now used by the real Welcome GTK app without changing its existing functions. Runtime tests check a real GTK window, Pearl → Imperial focus refresh, unknown theme fallback, and valid CSS parsing.
+- **Accessibility:** all five theme foregrounds pass >=4.5:1 contrast against their background, panel and surface; the WSLg GTK runtime suite exercises the new Welcome color overlays.
+- **Installed test UEFI boot:** separate older installed QCOW2 successfully reached its 1920×1080 UEFI LightDM greeter with `TITANOS_VM_EPHEMERAL=1` and a temporary OVMF NVRAM copy. See `docs/evidence/stage5-installed-uefi-ephemeral-greeter-20261121.png`. The disk and original UEFI variables passed *before/after SHA-256 comparisons*. Authentication was not attempted; **theme persistence after a logged-in reboot is still not verified**.
+- **Release state:** these updates are source-only until the existing ISO rebuild script is rerun and the full ISO validation performed. Hardware GPU/driver and native full-window animation acceptance is unchanged and outstanding. Do not sign off Stage 5 on the basis of UEFI greeter or WSLg-only GTK tests.

@@ -63,6 +63,13 @@ assert 'RAM="${TITANOS_VM_RAM_MB:-1536}"' in installed
 assert 'free_kb < RAM * 1024 + 786432' in installed
 assert 'Refusing low-headroom WSL installed guest' in installed
 assert 'TITANOS_VM_ALLOW_LOW_HEADROOM' in installed
+assert 'TITANOS_VM_EPHEMERAL' in installed
+assert 'ARGS+=(-snapshot)' in installed
+assert 'TITANOS_VM_HEADLESS' in installed
+assert 'ARGS+=(-display none)' in installed
+assert 'mktemp "$ROOT/.vm-state/titanos-stage5-uefi-XXXXXX.fd"' in installed
+assert 'trap \'rm -f -- "$UEFI_TMP"\' EXIT' in installed
+assert 'if [[ "${TITANOS_VM_EPHEMERAL:-0}" == 1 ]]' in installed
 assert '"${VIDEO_ARGS[@]}"' in installed
 assert "-cdrom" not in installed, "Installed boot must not depend on the live ISO"
 print("PASS: preview VM and installed-boot launcher source guardrails.")

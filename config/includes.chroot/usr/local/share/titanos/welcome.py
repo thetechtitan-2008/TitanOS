@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Native TitanOS welcome and settings hub. All actions open installed tools."""
 from __future__ import annotations
+import json
 import os
+import re
 from pathlib import Path
 import platform
 import shutil
@@ -39,6 +41,50 @@ window.titan { background-color: #070b18; color: #e7eef8; }
 .titan .nav:checked:hover { background-color: #3b365d; }
 .titan .facts { background-color: #17213c; border-radius: 12px; padding: 18px; }
 """
+
+THEMES_FILE = Path(__file__).resolve().with_name("themes.json")
+THEME_STATE = (Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state")))
+               / "titanos/appearance-current.json")
+_COLOR = re.compile(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\Z")
+
+
+def selected_theme() -> dict | None:
+    """Use only the saved user's valid theme ID from bundled TitanOS data."""
+    try:
+        selected = json.loads(THEME_STATE.read_text(encoding="utf-8"))["theme"]
+        catalog = json.loads(THEMES_FILE.read_text(encoding="utf-8"))["themes"]
+        return next((theme for theme in catalog if theme["id"] == selected), None)
+    except (OSError, KeyError, TypeError, ValueError, StopIteration):
+        return None
+
+
+def theme_overlay(theme: dict | None) -> bytes:
+    """Retain existing art/layout; coordinate its window with the active theme."""
+    if theme is None:
+        return b""
+    for key in ("bg", "surface", "panel", "dock", "fg", "muted", "accent", "accent2"):
+        if not isinstance(theme.get(key), str) or not _COLOR.fullmatch(theme[key]):
+            return b""
+    return f"""
+.titan {{ background-color: {theme['bg']}; color: {theme['fg']}; }}
+.titan label {{ color: {theme['fg']}; }}
+.titan .sidebar {{ background-image: linear-gradient(145deg, {theme['panel']}, {theme['bg']}); }}
+.titan .brand, .titan .hero, .titan .section, .titan .card-title {{ color: {theme['fg']}; }}
+.titan .muted {{ color: {theme['muted']}; }}
+.titan .eyebrow {{ color: {theme['accent']}; }}
+.titan .card {{ background-color: {theme['surface']};
+  border-color: {theme['accent2']}; }}
+.titan .card:hover {{ background-color: {theme['dock']};
+  border-color: {theme['accent']}; }}
+.titan .card:active {{ background-color: {theme['panel']}; }}
+.titan .notice, .titan .facts {{ background-color: {theme['surface']};
+  border-color: {theme['accent2']}; }}
+.titan .icon-well {{ background-image: none; background-color: {theme['dock']};
+  border-color: {theme['accent2']}; }}
+.titan .nav:checked {{ background-color: {theme['dock']}; }}
+.titan .nav:hover {{ background-color: {theme['surface']}; }}
+.titan .card:hover .icon-well {{ border-color: {theme['accent']}; }}
+""".encode("utf-8")
 
 def text(value: str, style: str = "", wrap: bool = True) -> Gtk.Label:
     widget = Gtk.Label(label=value, xalign=0)
@@ -82,10 +128,17 @@ class Welcome(Gtk.Window):
         self.set_size_request(680, 460)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.connect("destroy", Gtk.main_quit)
-        provider = Gtk.CssProvider()
-        provider.load_from_data(CSS)
+        self._theme_provider = Gtk.CssProvider()
+        self._selected_theme = selected_theme()
+        self._theme_provider.load_from_data(CSS + theme_overlay(self._selected_theme))
         Gtk.StyleContext.add_provider_for_screen(
-            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+            Gdk.Screen.get_default(), self._theme_provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.connect("destroy", lambda _win: Gtk.StyleContext.remove_provider_for_screen(
+            screen, self._theme_provider))
+        # Appearance is a separate app: when Welcome regains focus, update
+        # colors without restarting the desktop or introducing polling.
+        self.connect("focus-in-event", self.refresh_theme)
         root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.add(root)
         side = box(12)
@@ -125,6 +178,15 @@ class Welcome(Gtk.Window):
         self.buttons["start"].set_active(True)
         self.stack.set_visible_child_name("start")
         side.pack_end(text("Debian foundation\nTitanOS " + release(), "muted"), False, False, 0)
+
+    def refresh_theme(self, *_args) -> bool:
+        theme = selected_theme()
+        old_id = self._selected_theme["id"] if self._selected_theme else None
+        new_id = theme["id"] if theme else None
+        if new_id != old_id:
+            self._theme_provider.load_from_data(CSS + theme_overlay(theme))
+            self._selected_theme = theme
+        return False
 
     def select_page(self, button: Gtk.ToggleButton, name: str) -> None:
         if self._selecting:
