@@ -10,6 +10,10 @@ import importlib.util
 import json
 import math
 import random
+
+import gi
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import GdkPixbuf
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -180,6 +184,8 @@ def main():
         if t["id"] == "original":
             continue  # Reuse the original raster and Cosmos decorations.
         asset = wallpaper(t)
+        raster = GdkPixbuf.Pixbuf.new_from_file(str(asset))
+        raster.savev(str(BACKGROUNDS / t["wallpaper"]), "png", [], [])
         frame = build_xfwm(t)
         print(t["name"], asset.name, frame.name if frame else "(existing Cosmos)")
     print("4 coordinated XFWM4 variants + 5 new 4K wallpapers; immutable Titan Original retained.")

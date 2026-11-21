@@ -116,7 +116,7 @@ with tempfile.TemporaryDirectory(prefix="titanos-persistence-test-") as scratch:
     for monitor in ("Virtual-1", "HDMI-1"):
         for workspace in range(3):
             key = f"xfce4-desktop|/backdrop/screen0/monitor{monitor}/workspace{workspace}/last-image"
-            assert props[key].endswith("titan-pearl.svg"), key
+            assert props[key].endswith("titan-pearl.png"), key
 
     # A completely new Python process reads and replaces the same saved home.
     launch("--apply", "imperial")
@@ -162,7 +162,7 @@ with tempfile.TemporaryDirectory(prefix="titanos-persistence-test-") as scratch:
     assert props["xfwm4|/general/show_frame_shadow"] == "true"
     assert props["xfwm4|/general/shadow_opacity"] == "44"
     assert props["xfwm4|/general/use_compositing"] == "false"
-    assert props["xfce4-desktop|/backdrop/screen0/monitorHDMI-1/workspace2/last-image"].endswith("titan-pearl.svg")
+    assert props["xfce4-desktop|/backdrop/screen0/monitorHDMI-1/workspace2/last-image"].endswith("titan-pearl.png")
     assert gnome() == "prefer-light"
     assert rollback_file.read_text() == rollback_before, "Login sync overwrote theme rollback!"
     css = (root / "config/gtk-3.0/gtk.css").read_text()

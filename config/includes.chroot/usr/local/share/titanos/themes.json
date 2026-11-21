@@ -33,7 +33,8 @@
         142,
         162
       ],
-      "text": "#edf3ff"
+      "text": "#edf3ff",
+      "wallpaper": "titan-obsidian.png"
     },
     {
       "id": "aurora",
@@ -65,7 +66,8 @@
         142,
         227
       ],
-      "text": "#edf5ff"
+      "text": "#edf5ff",
+      "wallpaper": "titan-aurora.png"
     },
     {
       "id": "pearl",
@@ -97,7 +99,8 @@
         144,
         176
       ],
-      "text": "#122b44"
+      "text": "#122b44",
+      "wallpaper": "titan-pearl.png"
     },
     {
       "id": "imperial",
@@ -129,7 +132,8 @@
         149,
         124
       ],
-      "text": "#fff4db"
+      "text": "#fff4db",
+      "wallpaper": "titan-imperial.png"
     },
     {
       "id": "cosmos",
@@ -161,7 +165,8 @@
         121,
         180
       ],
-      "text": "#eaf3ff"
+      "text": "#eaf3ff",
+      "wallpaper": "titan-cosmos.png"
     },
     {
       "id": "original",

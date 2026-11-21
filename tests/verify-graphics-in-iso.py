@@ -67,6 +67,7 @@ files.extend((
 ))
 for name in ("obsidian", "aurora", "pearl", "imperial", "cosmos"):
     files.append(f"usr/share/backgrounds/titanos/titan-{name}.svg")
+    files.append(f"usr/share/backgrounds/titanos/titan-{name}.png")
     if name == "cosmos":
         continue  # Existing Cosmos window frame is already checked above.
     directory = source / "usr/share/themes" / ("Titan-" + name.title()) / "xfwm4"

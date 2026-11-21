@@ -50,7 +50,8 @@ for theme in app.THEMES:
             "4ef584596b8087e3849f47abc60fc7e6d936e65ea5d9fd1ebddc41fd14bb5c9d"), (
                 "Titan Original wallpaper must be preserved without changes")
     else:
-        image = ET.parse(wp).getroot()
+        assert wp.suffix == ".png"
+        image = ET.parse(wp.with_suffix(".svg")).getroot()
         assert image.get("width") == "3840" and image.get("height") == "2160"
     assert (wm / "themerc").is_file()
     icons = list(wm.glob("*.png"))
@@ -164,8 +165,8 @@ with tempfile.TemporaryDirectory() as temp:
     assert properties[("xfwm4", "/general/theme")] == "Titan-Aurora"
     assert properties[("xfwm4", "/general/use_compositing")] == "false", "Theme changes must preserve the GPU-safe compositor preference"
     assert properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace0/image-style")] == "5"
-    assert "titan-aurora.svg" in properties[("xfce4-desktop", "/backdrop/screen0/monitor0/last-image")]
-    assert "titan-aurora.svg" in properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace2/last-image")], "Additional Xfce workspaces must match the selected theme"
+    assert "titan-aurora.png" in properties[("xfce4-desktop", "/backdrop/screen0/monitor0/last-image")]
+    assert "titan-aurora.png" in properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace2/last-image")], "Additional Xfce workspaces must match the selected theme"
     assert properties[("xfwm4", "/general/workspace_count")] == "3", "Never change user's workspace count"
     assert app.CSS_PATH.read_text().startswith(original_css.rstrip())
     assert app.CSS_PATH.read_text().count(app.BEGIN) == 1
@@ -182,7 +183,7 @@ with tempfile.TemporaryDirectory() as temp:
     assert gnome_scheme["value"] == "prefer-dark", "Rollback must restore previous GTK4 choice"
     assert properties[("xfwm4", "/general/theme")] == "Titan-Aurora"
     assert properties[("xsettings", "/Net/ThemeName")] == "Arc-Dark"
-    assert "titan-aurora.svg" in properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace1/last-image")]
+    assert "titan-aurora.png" in properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace1/last-image")]
     assert app.CSS_PATH.read_text().count(app.BEGIN) == 1
     assert app.current_theme() == "Titan Aurora", "Rollback must restore the previous theme label"
 
@@ -222,7 +223,7 @@ with tempfile.TemporaryDirectory() as temp:
         assert app.current_theme() == app.THEME_BY_ID[variant]["name"]
         assert properties[("xfwm4", "/general/theme")] == ("Titan-Cosmos" if variant == "original" else "Titan-" + variant.title())
         image = properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace0/last-image")]
-        assert Path(image).name == ("cinematic-blackhole.png" if variant == "original" else "titan-" + variant + ".svg")
+        assert Path(image).name == ("cinematic-blackhole.png" if variant == "original" else "titan-" + variant + ".png")
         assert app.CSS_PATH.read_text().count(app.BEGIN) == 1
         assert properties[("xfwm4", "/general/use_compositing")] == "false"
 
@@ -270,7 +271,7 @@ with tempfile.TemporaryDirectory() as temp:
         assert app.current_theme() == "Titan Cosmos"
         assert properties[("xfce4-desktop",
             "/backdrop/screen0/monitorVirtual-1/workspace0/last-image")].endswith(
-                "titan-cosmos.svg")
+                "titan-cosmos.png")
         # Invalid cached output names, unrelated DISPLAY and expired entries
         # are never used as xfconf property paths.
         original_snapshot = display_snapshot.read_text()
