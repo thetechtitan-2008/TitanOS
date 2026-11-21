@@ -11,28 +11,31 @@ performance, or the probability of completing development.
 | 2 — Installer and integration | 100% | 0% | Alpha milestone complete; virtual install/UEFI greeter tested |
 | 3 — Visual foundations | 100% | 0% | Alpha milestone complete; 4K art, icons, Xfce chrome |
 | 4 — Applications/shortcuts | 100% | 0% | Alpha milestone complete; app and shortcut source regressions |
-| 5 — Premium UI, persistence, performance | **~70%** | **~30%** | Partially validated, NOT complete |
+| 5 — Premium UI, persistence, performance | **~75%** | **~25%** | Partially validated, NOT complete |
 | 6 — Final release QA/hardware/security | 0% | 100% | Not signed off |
 
 **Two different overall views:**
 
 - **4/6 complete stage milestones = 67%**, since Stage 5 and Stage 6 are not
   completed.
-- **~78% estimated weighted alpha milestone progress**, computed as
-  `(100 + 100 + 100 + 100 + 70 + 0) / 6`. This does **not** mean TitanOS is
-  78% production-ready; Stage 6 could reveal substantial work.
+- **~79% estimated weighted alpha milestone progress**, computed as
+  `(100 + 100 + 100 + 100 + 75 + 0) / 6`. This does **not** mean TitanOS is
+  79% production-ready; Stage 6 could reveal substantial work.
 
-## Stage 5 — basis for the ~70% estimate
+## Stage 5 — basis for the ~75% estimate
 
 **Working or verified in their stated scope:** TitanOS branding; five themes
 actually rendered in previous live guests; 1080p guest mode; 4K framebuffer and
 artwork; GTK Welcome/Appearance palettes; supported 1×/2× per-user preferences;
 reduced-motion UI behavior; safe native Xfwm effects; Xfce source regressions;
 real isolated xfconfd recovery across private bus restarts; WSLg GTK frame
-timing; release-check tooling and an automated private cloud-build workflow.
+timing; cloud-build **SHA-256/BIOS/UEFI/graphics static checks** and a real,
+disposable **1920×1080 cloud-QEMU TCG boot** showing the actual top bar, dock,
+Welcome, desktop wallpaper and branding (evidence:
+`docs/evidence/stage5-cloud-iso-full-desktop-20261121.png`).
 
-**Still required for complete Stage 5 acceptance:** cloud build and actual
-boot test of the latest source; complete 4K/2× dock and third-party app QA;
+**Still required for complete Stage 5 acceptance:** complete 4K/2× dock
+and third-party app QA;
 installed user profile preferences after a genuine reboot; advanced window
 effects consistent with existing compositor support; sustained full-desktop
 frame pacing. **Hardware acceleration is the final Stage 5 task**, at the
