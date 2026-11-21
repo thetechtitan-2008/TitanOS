@@ -30,7 +30,7 @@ Abhi's OS identity in Welcome/About are preserved.
 
 `tools/generate-theme-icons.py` uses the established Titan-Cosmos icon
 artwork and **recolors native SVG sources**, producing Obsidian, Aurora,
-Pearl and Imperial variants. Each family contains all 58 source SVG paths,
+Pearl and Imperial variants. Each family contains all 68 source SVG paths,
 including optical-size-adjusted 16×16 and 24×24 application symbols,
 48/64-scale icons, status indicators and application aliases. Titan Cosmos
 and Titan Original share the unmodified original family. Pearl inherits
@@ -39,14 +39,20 @@ Papirus Dark. No launcher command, app executable or package-manager
 backend is replaced.
 
 `tests/test-theme-icon-families.py` verifies icon metadata and source parity
-for all 232 new vectors. The GTK runtime verifies all variants resolve
+for all 272 new vectors. The GTK runtime verifies all variants resolve
 their real native-size symbols; original 4K bitmap and five 4K vector
 wallpapers are also rasterized/read by GTK.
 
 ## App Hub and genuine installed applications
 
 TitanOS Welcome retains the original ten functional **Featured Apps**
-cards. The **All Installed Applications** section now discovers the
+and adds real Media Player (Parole), Image Viewer (Ristretto),
+Calculator (Galculator) and Calendar (Gsimplecal) entries, totaling
+**fourteen** featured apps. These are actual Debian packages and commands,
+not mockups; verify the four new executables in the rebuilt ISO, since the
+prior local build predates their installation. Their four original vector
+symbols and six native application ID aliases are incorporated into all
+TitanOS icon variants. The **All Installed Applications** section discovers the
 system's real Gio/AppInfo desktop entries at runtime, respects the
 desktop's hidden/NoDisplay flags, deduplicates desktop IDs, uses each
 entry's own declared icon and launches through Gio's native application

@@ -27,7 +27,21 @@ wallpaper = BGS / "cinematic-blackhole.png"
 assert hashlib.sha256(wallpaper.read_bytes()).hexdigest() == (
     "4ef584596b8087e3849f47abc60fc7e6d936e65ea5d9fd1ebddc41fd14bb5c9d")
 originals = sorted((ICONS / "Titan-Cosmos").glob("**/*.svg"))
-assert len(originals) >= 50
+assert len(originals) >= 68
+# Real package-specific desktop IDs must resolve to the same crisp vector
+# as their TitanOS Featured App card, rather than a missing-icon fallback.
+app_aliases = {
+    "multimedia-video-player": ("parole", "org.xfce.parole"),
+    "image-x-generic": ("ristretto", "org.xfce.ristretto"),
+    "accessories-calculator": ("galculator",),
+    "x-office-calendar": ("gsimplecal",),
+}
+for generic, aliases in app_aliases.items():
+    primary = ICONS / "Titan-Cosmos/scalable/apps" / (generic + ".svg")
+    ET.parse(primary)
+    for alias in aliases:
+        target = primary.parent / (alias + ".svg")
+        assert target.read_bytes() == primary.read_bytes(), (generic, alias)
 count = 0
 for theme in themes:
     index = ICONS / theme["icon"] / "index.theme"

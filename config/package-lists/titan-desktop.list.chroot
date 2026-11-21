@@ -19,6 +19,11 @@ pipewire-audio
 wireplumber
 xfce4-power-manager
 xfce4-screenshooter
+# Functional video, image and essential daily-utility apps.
+parole
+ristretto
+galculator
+gsimplecal
 xfce4-notifyd
 xfce4-pulseaudio-plugin
 arc-theme

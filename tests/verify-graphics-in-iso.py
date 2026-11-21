@@ -78,6 +78,11 @@ for name in ("obsidian", "aurora", "pearl", "imperial", "cosmos"):
 # Verify each new theme's icon resolver and representative app-size vectors
 # against the actual shipped filesystem. Full vector parity is also checked
 # through test-theme-icon-families.py in the source QA pipeline.
+for app_icon in ("multimedia-video-player", "image-x-generic",
+                 "accessories-calculator", "x-office-calendar", "parole",
+                 "ristretto", "galculator", "gsimplecal"):
+    files.append(f"usr/share/icons/Titan-Cosmos/scalable/apps/{app_icon}.svg")
+
 for variant in ("Obsidian", "Aurora", "Pearl", "Imperial"):
     prefix = f"usr/share/icons/Titan-{variant}"
     files.append(prefix + "/index.theme")
@@ -85,7 +90,10 @@ for variant in ("Obsidian", "Aurora", "Pearl", "Imperial"):
         for name in ("titanos", "org.xfce.filemanager", "org.xfce.appfinder",
                      "org.xfce.terminalemulator", "titanos-software"):
             files.append(f"{prefix}/{size}x{size}/apps/{name}.svg")
-    for name in ("system-file-manager", "utilities-terminal", "web-browser"):
+    for name in ("system-file-manager", "utilities-terminal", "web-browser",
+                 "multimedia-video-player", "image-x-generic",
+                 "accessories-calculator", "x-office-calendar",
+                 "parole", "ristretto", "galculator", "gsimplecal"):
         files.append(f"{prefix}/scalable/apps/{name}.svg")
 
 if "--source-only" in sys.argv:

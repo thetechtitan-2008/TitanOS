@@ -19,15 +19,23 @@ calls = [n for n in ast.walk(app_page)
          and n.func.attr == "cards"]
 assert len(calls) == 1, "App Hub must contain exactly one primary card collection"
 cards = ast.literal_eval(calls[0].args[0])
-assert len(cards) >= 9
+assert len(cards) >= 14
 expected = {
     "gnome-software", "thunar", "firefox-esr", "mousepad", "xfce4-terminal",
     "xfce4-appfinder", "xfce4-taskmanager", "xfce4-screenshooter",
     "file-roller", "xfce4-settings-manager",
+    "parole", "ristretto", "galculator", "gsimplecal",
 }
 actual = {args[0] for title, desc, icon, args in cards}
 assert actual == expected, f"Unexpected/missing App Hub executables: {actual ^ expected}"
 assert all(title and desc and icon and len(args) == 1 for title, desc, icon, args in cards)
+# Every Featured App symbol must be present as real source art in the original
+# and all four recolored variants, not an absent system icon fallback.
+for title, desc, icon, args in cards:
+    for theme_name in ("Titan-Cosmos", "Titan-Obsidian", "Titan-Aurora",
+                       "Titan-Pearl", "Titan-Imperial"):
+        path = CHROOT / "usr/share/icons" / theme_name / "scalable/apps" / (icon + ".svg")
+        assert path.is_file(), (title, theme_name, icon)
 assert "if shutil.which(argv[0]):" in SRC.read_text(), "Do not advertise missing apps"
 assert "Gio.AppInfo.get_all()" in SRC.read_text(), "All installed applications must be dynamically discoverable"
 assert "info.should_show()" in SRC.read_text(), "Respect NoDisplay/hidden app entries"
@@ -42,14 +50,18 @@ for required in (
     "gnome-software", "gnome-software-plugin-deb", "packagekit", "appstream",
     "firefox-esr", "mousepad", "thunar", "file-roller", "xfce4-terminal",
     "xfce4-taskmanager", "xfce4-screenshooter",
+    "parole", "ristretto", "galculator", "gsimplecal",
 ):
     assert required in pkg, required
 # The installed build root may be absent from GitHub Actions checkout.
 build_root = ROOT / "chroot/usr/bin"
 if build_root.exists():
-    for command in sorted(expected):
+    # Existing local build predates the four new utility package additions.
+    # The fresh isolated cloud ISO build must verify them in its own manifest.
+    old_core = expected - {"parole", "ristretto", "galculator", "gsimplecal"}
+    for command in sorted(old_core):
         assert (build_root / command).exists(), f"Not present in built root: {command}"
-    print("PASS: all 10 App Hub executables present in the actual build root")
+    print("PASS: all 10 established App Hub executables present in prior build root")
 else:
     print("SOURCE-ONLY: no built chroot available in this environment")
 

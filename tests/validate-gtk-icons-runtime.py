@@ -56,7 +56,10 @@ for name in ("Titan-Obsidian", "Titan-Aurora", "Titan-Pearl", "Titan-Imperial"):
             expected = ICONS / name / f"{size}x{size}/apps/{icon}.svg"
             assert Path(found.get_filename()) == expected, (name, icon, size)
             themed_checks += 1
-    for icon in ("system-file-manager", "utilities-terminal", "web-browser"):
+    for icon in ("system-file-manager", "utilities-terminal", "web-browser",
+                 "multimedia-video-player", "image-x-generic",
+                 "accessories-calculator", "x-office-calendar",
+                 "parole", "ristretto", "galculator", "gsimplecal"):
         pixbuf = variant.load_icon(icon, 64, Gtk.IconLookupFlags.FORCE_SIZE)
         assert (pixbuf.get_width(), pixbuf.get_height()) == (64, 64)
         themed_checks += 1
