@@ -30,7 +30,13 @@ jobs:
           run="$SELECTED"
           for i in {1..120}; do
             if [[ -z "$run" ]]; then
-              run=$(gh run list -w iso-build.yml -b "$GITHUB_REF_NAME" -L 10 --json headSha,databaseId --jq ".[] | select(.headSha == \"$GITHUB_SHA\") | .databaseId" | head -1)
+              while read -r candidate commit; do
+                if git merge-base --is-ancestor "$commit" HEAD &&
+                   git diff --quiet "$commit" HEAD -- config scripts/configure.sh scripts/build.sh; then
+                  run="$candidate"
+                  break
+                fi
+              done < <(gh run list -w iso-build.yml -b "$GITHUB_REF_NAME" -L 30 --json headSha,databaseId,conclusion --jq '.[]|select(.conclusion=="success" or .conclusion=="")|[.databaseId,.headSha]|@tsv')
             fi
             if [[ "$run" =~ ^[0-9]+$ ]]; then
               read -r sha status <<< "$(gh run view "$run" --json headSha,status --jq '[.headSha,.status]|@tsv')"
@@ -48,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 squashfs-tools xorriso
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 squashfs-tools xorriso python3-gi gir1.2-gdkpixbuf-2.0
           lab="$RUNNER_TEMP/titan-profile"
           mkdir -p "$lab/mount"
           iso="$RUNNER_TEMP/iso/titanos-amd64.hybrid.iso"
@@ -72,6 +78,19 @@ jobs:
           printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=QA profile verification' 'Exec=/usr/local/bin/qa-session' 'OnlyShowIn=XFCE;' | sudo tee "$r/etc/xdg/autostart/qa-session.desktop" >/dev/null
       - name: Sign in twice and verify persisted settings
         run: python3 scripts/qa-persistence-boot.py "$RUNNER_TEMP/titan-profile"
+      - name: Collect guest login diagnostics
+        if: failure()
+        run: |
+          lab="$RUNNER_TEMP/titan-profile"
+          if [[ -f "$lab/root.ext4" ]]; then
+            sudo mount -o ro,noload,loop "$lab/root.ext4" "$lab/mount"
+            trap 'sudo umount "$lab/mount"' EXIT
+            for file in lightdm/lightdm.log lightdm/seat0-greeter.log; do
+              if sudo test -f "$lab/mount/var/log/$file"; then
+                sudo cat "$lab/mount/var/log/$file" > "$lab/$(basename "$file")"
+              fi
+            done
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

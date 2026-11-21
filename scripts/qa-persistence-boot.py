@@ -63,8 +63,16 @@ def boot(n, expected):
                             command("send-key", {"keys":[{"type":"qcode","data":k}],"hold-time":80})
                             time.sleep(.25)
                     wait_for(lambda: seen("QA_GREETER"), 360, "graphical greeter", vm)
-                    time.sleep(12)
-                    command("screendump", {"filename":str(lab/f"greeter-{n}.png"),"format":"png"})
+                    frame = lab / f"greeter-{n}.png"
+                    def painted_greeter():
+                        command("screendump", {"filename":str(frame),"format":"png"})
+                        result = subprocess.run(
+                            ["/usr/bin/python3", "tests/verify-installed-uefi-greeter.py", str(frame)],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                        if result.returncode:
+                            time.sleep(4)
+                        return result.returncode == 0
+                    wait_for(painted_greeter, 240, "painted LightDM login controls", vm)
                     keys("titanqa")
                     time.sleep(3)
                     keys(password)
