@@ -39,6 +39,8 @@ for check in \
   tests/test-theme-refresh-queue.py \
   tests/test-theme-refresh-process.py \
   tests/test-stage5-gpu-probe.py \
+  tests/test-display-renderer-diagnostics.py \
+  tests/test-installed-greeter-runner.py \
   tests/test-theme-icon-families.py \
   tests/test-premium-contrast.py \
   tests/test-display-advice-and-autostart.py \

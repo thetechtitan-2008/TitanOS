@@ -81,3 +81,7 @@ and remaining percentage, plus **both** the count of fully completed stages
 and the estimated weighted alpha milestone total. Update this file only when
 new evidence materially changes acceptance; never increment progress simply
 because time passed or a task was attempted.
+
+### 22 Nov — Verified installed greeter, without rebranding the old disk as a new ISO
+
+Non-destructive 1920×1080 UEFI graphical login on existing installed test disk **PASSED twice** with TCG resources 1536 MiB/2 vCPU (**95 sec**) and 2048 MiB/4 vCPU (**90 sec**). Pixel-matched preserved Original artwork outside the centered LightDM login overlay, guarded against wallpaper-only/black false successes, and confirmed both disk/NVRAM SHA-256 values unchanged. See `docs/STAGE5-INSTALLED-GREETER.md`. Because this is the **older installed disk**, not a complete fresh six-theme logged-in reboot test, the Stage 5 alpha-progress estimate remains conservative; full GPU/blur/60FPS acceptance is still not established. Ephemeral cloud KVM probe returned no unprivileged KVM access, so security permissions were not changed.

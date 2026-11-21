@@ -47,9 +47,31 @@ if command -v python3 >/dev/null 2>&1 &&
 fi
 printf 'Xfwm shadows require compositing; TitanOS never enables it automatically.\n'
 printf 'Native Xfwm4 cannot provide real-time background blur or macOS-style window physics.\n'
-printf '\n--- Renderer ---\n'
+printf '\n--- Renderer (time-limited, read-only) ---\n'
 if command -v glxinfo >/dev/null 2>&1; then
-    glxinfo -B 2>&1 | sed -n '1,38p'
+    if command -v timeout >/dev/null 2>&1; then
+        report="$(timeout --signal=TERM --kill-after=2s 10s glxinfo -B 2>&1)"
+        gl_status=$?
+    else
+        report="$(glxinfo -B 2>&1)"
+        gl_status=$?
+    fi
+    printf '%s\n' "$report" | sed -n '1,38p'
+    if [ "$gl_status" -eq 124 ] || [ "$gl_status" -eq 137 ]; then
+        printf 'Graphics status: renderer probe timed out; no settings changed.\n'
+    elif [ "$gl_status" -ne 0 ]; then
+        printf 'Graphics status: renderer unavailable; hardware acceleration NOT verified.\n'
+    elif printf '%s\n' "$report" | grep -Eiq 'llvmpipe|softpipe|Accelerated:[[:space:]]*no'; then
+        printf 'Graphics status: SOFTWARE RENDERING detected.\n'
+        printf 'This can make full-screen 4K QEMU software-CPU sessions very slow.\n'
+        printf 'For a VM preview, try 1920x1080 and TitanOS Appearance > Reduced Motion.\n'
+        printf 'This report does NOT modify GPU drivers, compositor or saved settings.\n'
+    elif printf '%s\n' "$report" | grep -Eiq 'Accelerated:[[:space:]]*yes'; then
+        printf 'Graphics status: a hardware-accelerated renderer is reported.\n'
+        printf 'Acceleration alone does NOT certify frame pacing, stability or 4K 60 FPS.\n'
+    else
+        printf 'Graphics status: unconfirmed; benchmark before claiming GPU acceleration.\n'
+    fi
 else
     printf 'glxinfo unavailable: GPU hardware acceleration NOT verified.\n'
 fi
