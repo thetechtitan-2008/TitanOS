@@ -44,11 +44,18 @@ def run_child(phase):
             assert get("xsettings", "/Gdk/WindowScalingFactor") == "2"
             exec_check([str(PY), str(APP), "--motion", "reduced"])
             exec_check([str(PY), str(APP), "--effects", "balanced"])
+            exec_check([str(PY), str(APP), "--apply", "pearl"])
+            assert get("xfwm4", "/general/theme") == "Titan-Pearl"
         else:
+            assert get("xfwm4", "/general/theme") == "Titan-Pearl"
             assert get("xsettings", "/Gdk/WindowScalingFactor") == "2"
             assert get("xsettings", "/Gtk/EnableAnimations") == "false"
             assert get("xfwm4", "/general/show_frame_shadow") == "true"
             assert get("xfwm4", "/general/shadow_opacity") == "44"
+            css = Path(os.environ["XDG_CONFIG_HOME"]) / "gtk-3.0/gtk.css"
+            rollback = Path(os.environ["XDG_STATE_HOME"]) / "titanos/appearance-rollback.json"
+            assert "BEGIN TITANOS MANAGED PALETTE" in css.read_text()
+            assert rollback.is_file()
             if phase == "recover":
                 # Reproduce Xfconf dropping preferences on session reload;
                 # TitanOS login sync must recover the user's saved choices.
@@ -56,9 +63,19 @@ def run_child(phase):
                             "/Gdk/WindowScalingFactor", "-r"])
                 exec_check([str(XFC), "-c", "xfwm4", "-p",
                             "/general/show_frame_shadow", "-r"])
+                exec_check([str(XFC), "-c", "xfwm4", "-p",
+                            "/general/theme", "-r"])
+                exec_check([str(XFC), "-c", "xsettings", "-p",
+                            "/Net/IconThemeName", "-r"])
+                rollback_bytes = rollback.read_bytes()
+                css_bytes = css.read_bytes()
                 exec_check([str(PY), str(APP), "--sync"])
+                assert rollback.read_bytes() == rollback_bytes
+                assert css.read_bytes() == css_bytes
                 assert get("xsettings", "/Gdk/WindowScalingFactor") == "2"
                 assert get("xfwm4", "/general/show_frame_shadow") == "true"
+                assert get("xfwm4", "/general/theme") == "Titan-Pearl"
+                assert get("xsettings", "/Net/IconThemeName") == "Papirus"
         print("PASS: private real Xfce xfconfd session", phase, flush=True)
     finally:
         if proc.poll() is None:
@@ -88,6 +105,12 @@ def main():
             "printf 'Screen 0: current 3840 x 2160\\nVirtual-1 connected primary 3840x2160+0+0\\n'\n"
         )
         fake_xrandr.chmod(0o700)
+        for executable in ("xfdesktop", "xfce4-panel"):
+            # Avoid launching the actual host's Xfce panel or desktop when
+            # appearance.py asks to refresh the isolated test session.
+            stub = bin_dir / executable
+            stub.write_text("#!/bin/sh\nexit 0\n")
+            stub.chmod(0o700)
         env = dict(os.environ)
         env.update({
             "HOME": str(temporary),
@@ -108,8 +131,9 @@ def main():
                 text=True, capture_output=True, env=env, timeout=40, check=False)
             assert result.returncode == 0, (phase, result.stdout, result.stderr)
             print(result.stdout.strip())
-    print("PASS: actual isolated xfconfd persisted TitanOS 2x scaling, reduced motion"
-          " and balanced shadows across three new D-Bus sessions")
+    print("PASS: real isolated xfconfd persisted Titan Pearl GTK icons/window theme,"
+          " 2x scaling, reduced motion and balanced shadows across three D-Bus"
+          " sessions; lost values restored without touching rollback/CSS")
 
 if __name__ == "__main__":
     main()
