@@ -10,7 +10,18 @@ if pgrep -f '^qemu-system-x86_64' >/dev/null 2>&1; then
   exit 1
 fi
 
-short="$(bash scripts/resolve-cloud-iso.sh)"
+# Prefer a newer Actions artifact if GitHub rejected prerelease creation.
+artifact_selection="$(bash scripts/resolve-cloud-artifact.sh 2>/dev/null || true)"
+release_short="$(bash scripts/resolve-cloud-iso.sh 2>/dev/null || true)"
+short="$release_short"
+if [[ -n "$artifact_selection" ]]; then
+  read -r artifact_sha artifact_run <<< "$artifact_selection"
+  if [[ -z "$release_short" ]] ||
+     git merge-base --is-ancestor "$release_short" "$artifact_sha"; then
+    short="${artifact_sha:0:12}"
+  fi
+fi
+[[ -n "$short" ]] || { echo "No verified private cloud ISO yet" >&2; exit 1; }
 bash scripts/fetch-cloud-iso.sh "$short"
 ISO="$ROOT/.vm-state/cloud-releases/cloud-$short/titanos-amd64.hybrid.iso"
 test -f "$ISO"

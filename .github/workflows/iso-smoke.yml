@@ -12,8 +12,12 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing private ISO prerelease tag"
-        required: true
+        description: "Optional existing private ISO prerelease tag"
+        required: false
+        type: string
+      artifact_run_id:
+        description: "Optional successful ISO build run ID (private artifact fallback)"
+        required: false
         type: string
       display_resolution:
         description: "Guest VGA framebuffer for live display validation"
@@ -34,6 +38,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # Avoid repeated software-emulated 4K tests of the same target while still
 # allowing separate 1080p/4K and standard/non-GL Virtio comparisons.
@@ -60,23 +65,38 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name || '' }}
+          ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id || '' }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "$RELEASE_TAG" ]]; then
-            # First feature-branch push: use the one private ISO already
-            # published by the earlier verified unattended-build workflow.
-            RELEASE_TAG="$(gh release list --repo "$GITHUB_REPOSITORY" \
-              --limit 1 --json tagName --jq '.[0].tagName')"
-          fi
-          [[ "$RELEASE_TAG" =~ ^titanos-iso-[0-9a-f]{12}$ ]] || {
-            echo "Invalid prerelease tag" >&2; exit 1;
-          }
           mkdir -p cloud-iso
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern 'titanos-amd64.hybrid.iso' \
-            --pattern 'titanos-amd64.hybrid.iso.sha256' \
-            --dir cloud-iso
+          if [[ -n "$ARTIFACT_RUN_ID" ]]; then
+            # A successful, private ISO build can be fetched without Release
+            # write permission. Never execute the downloaded ISO on the host.
+            [[ "$ARTIFACT_RUN_ID" =~ ^[0-9]+$ ]] || {
+              echo "Invalid build run ID" >&2; exit 1;
+            }
+            read -r build_sha conclusion <<< "$(gh run view "$ARTIFACT_RUN_ID" \
+              --repo "$GITHUB_REPOSITORY" --json headSha,conclusion \
+              --jq '[.headSha, .conclusion] | @tsv')"
+            [[ "$build_sha" =~ ^[0-9a-f]{40}$ && "$conclusion" == success ]] || {
+              echo "Refusing an unverified cloud ISO build" >&2; exit 1;
+            }
+            gh run download "$ARTIFACT_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+              --name "titanos-iso-$build_sha" --dir cloud-iso
+          else
+            if [[ -z "$RELEASE_TAG" ]]; then
+              RELEASE_TAG="$(gh release list --repo "$GITHUB_REPOSITORY" \
+                --limit 1 --json tagName --jq '.[0].tagName')"
+            fi
+            [[ "$RELEASE_TAG" =~ ^titanos-iso-[0-9a-f]{12}$ ]] || {
+              echo "Invalid prerelease tag" >&2; exit 1;
+            }
+            gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --pattern 'titanos-amd64.hybrid.iso' \
+              --pattern 'titanos-amd64.hybrid.iso.sha256' \
+              --dir cloud-iso
+          fi
           cd cloud-iso
           sha256sum -c titanos-amd64.hybrid.iso.sha256
 
@@ -151,18 +171,23 @@ jobs:
             sleep 6
             perl scripts/vm-monitor.pl screenshot
             cp .vm-state/screen.png .vm-state/cloud-hidpi-scale-tty.png
+            # Launch real GTK apps from the already-authenticated LIVE tty2,
+            # avoiding the Alt+F2 finder focus race observed under slow TCG.
+            # These are allowlisted guest commands, not host execution.
+            perl scripts/vm-guest-ui-smoke.pl appearance
+            sleep 5
             perl scripts/vm-monitor.pl tty7
-            # Inspect actual 4K GTK windows, not merely the root wallpaper.
-            # All keystrokes go through allowlisted commands in disposable QEMU.
-            sleep 8
-            perl scripts/vm-guest-appearance-smoke.pl panel
-            sleep 35
+            sleep 38
             perl scripts/vm-monitor.pl screenshot
             cp .vm-state/screen.png .vm-state/cloud-hidpi-appearance.png
             perl scripts/vm-monitor.pl close-window
             sleep 3
-            perl scripts/vm-monitor.pl files-shortcut
-            sleep 35
+            perl scripts/vm-monitor.pl tty2
+            sleep 2
+            perl scripts/vm-guest-ui-smoke.pl files
+            sleep 5
+            perl scripts/vm-monitor.pl tty7
+            sleep 38
             perl scripts/vm-monitor.pl screenshot
             cp .vm-state/screen.png .vm-state/cloud-hidpi-files.png
           fi

@@ -14,17 +14,22 @@ left unchanged by the GitHub workflow.
    This is not administrator access to the owner's laptop.
 3. The workflow verifies the ISO SHA-256, BIOS/UEFI boot entries, package
    manifest and all critical graphics files against the built filesystem.
-4. On success it creates a **private prerelease** named
-   `titanos-iso-<first 12 commit characters>` containing the ISO and checksum.
-   Each asset must remain under GitHub's 2 GiB file limit.
+4. On success it uploads the checksum-verified ISO, checksum, and package
+   manifest as a **private GitHub Actions artifact**, named
+   `titanos-iso-<full 40-character commit SHA>` with 7-day retention.
+   It then attempts an optional private GitHub prerelease, named
+   `titanos-iso-<first 12 commit characters>`. **GitHub may return HTTP 403**
+   even when the workflow requests Contents:write; the private Actions
+   artifact is the primary no-sudo fallback, not proof a release was published.
+   Each ISO must be below the release's 2 GiB single-file cap.
 5. On the connected laptop, the assistant can run
    `bash scripts/fetch-cloud-iso.sh` without sudo. It selects the newest
-   **successful build release in the current Git branch's ancestry**, so
-   documentation-only follow-up commits do not cause nonexistent-release
-   errors. It downloads/verifies that commit's ISO under
-   `.vm-state/cloud-releases/cloud-<commit>/`, because the existing
-   `releases/` archive is root-owned from past manual builds. No
-   permissions are weakened; the currently working root ISO is NOT overwritten.
+   verified source-ancestor **Actions artifact or prerelease**, even when
+   docs/tests-only follow-up commits did not trigger a build. The artifact
+   resolver accepts only a successful ISO workflow and exact SHA-matched
+   artifact name. It downloads and verifies under
+   `.vm-state/cloud-releases/cloud-<commit>/`. The previous local ISO is
+   never overwritten, and the root-owned `releases/` archive is unchanged.
 6. A separate `.github/workflows/iso-smoke.yml` can run the same
    **diskless, headless 1920×1080 QEMU framebuffer smoke test entirely
    on a cloud runner**, with a private screenshot artifact (no laptop sudo

@@ -71,7 +71,24 @@ jobs:
           echo "ISO size: $bytes bytes"
           test "$bytes" -lt 2147483648
 
-      - name: Publish private prerelease with checksum
+      # Publish verified files as a private Actions artifact FIRST. GitHub
+      # may reject release creation from an ephemeral GITHUB_TOKEN (HTTP 403);
+      # the ISO must remain retrievable without local sudo or a rebuild.
+      - name: Preserve verified private ISO as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: titanos-iso-${{ github.sha }}
+          path: |
+            titanos-amd64.hybrid.iso
+            titanos-amd64.hybrid.iso.sha256
+            titanos-amd64.packages
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+      - name: Publish private prerelease with checksum when permitted
+        id: publish
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -86,3 +103,15 @@ jobs:
             --title "TitanOS ISO ${GITHUB_SHA:0:12}" \
             --notes "Automated Debian 13 ISO from commit $GITHUB_SHA. SHA-256, BIOS/UEFI boot catalog, package manifest and graphics assets passed static verification. Live boot and hardware performance are NOT certified by this workflow." \
             --prerelease
+
+      - name: Explain artifact-only release when GitHub token cannot publish
+        if: steps.publish.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "::warning::Release creation was denied. The verified ISO is still preserved in the PRIVATE Actions artifact for this run."
+          {
+            echo "## TitanOS ISO ready as private Actions artifact"
+            echo "Build, SHA-256 and static ISO verification passed."
+            echo "GitHub denied prerelease creation; use private Actions artifact: titanos-iso-$GITHUB_SHA"
+            echo "No changes were made to Windows, WSL administrator permissions or physical disks."
+          } >> "$GITHUB_STEP_SUMMARY"

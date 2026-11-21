@@ -38,6 +38,7 @@ for check in \
   tests/test-premium-contrast.py \
   tests/test-display-advice-and-autostart.py \
   tests/test-cloud-release-selection.py \
+  tests/test-cloud-artifact-selection.py \
   tests/test-appearance-persistence-process.py \
   tests/test-real-xfconf-session.py \
   tests/desktop-startup.py

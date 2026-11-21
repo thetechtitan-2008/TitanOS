@@ -33,6 +33,11 @@ timing; cloud-build **SHA-256/BIOS/UEFI/graphics static checks** and a real,
 disposable **1920×1080 cloud-QEMU TCG boot** showing the actual top bar, dock,
 Welcome, desktop wallpaper and branding (evidence:
 `docs/evidence/stage5-cloud-iso-full-desktop-20261121.png`).
+A separate non-GL Virtio 3840×2160 guest now also **visually paints the
+Welcome window, dock and wallpaper at 2× GTK scaling** (evidence:
+`docs/evidence/stage5-cloud-4k-nongl-virtio-welcome-20261121.png`);
+standard VGA 4K still fails to paint reliably, and Thunar/other app QA
+on this newest source has not yet passed.
 
 **Still required for complete Stage 5 acceptance:** complete 4K/2× dock
 and third-party app QA;

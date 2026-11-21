@@ -5,6 +5,25 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 command -v gh >/dev/null || { echo "GitHub CLI required." >&2; exit 1; }
+# GitHub may deny prerelease creation (HTTP 403) despite a fully verified
+# Debian build. Prefer a newer successful PRIVATE Actions artifact when one
+# exists. Never accept an ISO from a non-ancestor branch commit.
+artifact_selection="$(bash scripts/resolve-cloud-artifact.sh 2>/dev/null || true)"
+artifact_sha=""
+artifact_run=""
+if [[ -n "$artifact_selection" ]]; then
+  read -r artifact_sha artifact_run <<< "$artifact_selection"
+fi
+release_short="$(bash scripts/resolve-cloud-iso.sh 2>/dev/null || true)"
+if [[ -n "$artifact_sha" ]]; then
+  if [[ -z "${1:-}" || "${1:-}" == "${artifact_sha:0:12}" ]]; then
+    if [[ -z "$release_short" ]] ||
+       git merge-base --is-ancestor "$release_short" "$artifact_sha"; then
+      bash scripts/fetch-cloud-artifact.sh "$artifact_selection"
+      exit 0
+    fi
+  fi
+fi
 # Use the newest successful ISO built from a commit in this branch's
 # ancestry. README/docs-only commits intentionally do not trigger rebuilds.
 short="${1:-$(bash scripts/resolve-cloud-iso.sh)}"
