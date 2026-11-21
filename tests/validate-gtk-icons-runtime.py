@@ -41,4 +41,23 @@ for name in compact_names:
         expected = THEME / f"{size}x{size}/apps/{name}.svg"
         chosen = Path(found.get_filename())
         assert chosen == expected, f"{name} at {size}px uses {chosen}, expected {expected}"
-print(f"PASS: {count} GTK3 vector rasterizations; 16 compact icon resolver checks.")
+# Every user-selectable icon family must resolve real files for dock/launcher
+# and render correct device pixels, not silently fall back to another theme.
+themed_checks = 0
+for name in ("Titan-Obsidian", "Titan-Aurora", "Titan-Pearl", "Titan-Imperial"):
+    variant = Gtk.IconTheme.new()
+    variant.append_search_path(str(ICONS))
+    variant.append_search_path(str(ROOT / "chroot/usr/share/icons"))
+    variant.set_custom_theme(name)
+    for icon in compact_names:
+        for size in (16, 24):
+            found = variant.lookup_icon(icon, size, Gtk.IconLookupFlags.FORCE_SIZE)
+            assert found is not None
+            expected = ICONS / name / f"{size}x{size}/apps/{icon}.svg"
+            assert Path(found.get_filename()) == expected, (name, icon, size)
+            themed_checks += 1
+    for icon in ("system-file-manager", "utilities-terminal", "web-browser"):
+        pixbuf = variant.load_icon(icon, 64, Gtk.IconLookupFlags.FORCE_SIZE)
+        assert (pixbuf.get_width(), pixbuf.get_height()) == (64, 64)
+        themed_checks += 1
+print(f"PASS: {count} original plus {themed_checks} GTK theme-specific icon checks at native pixel sizes.")

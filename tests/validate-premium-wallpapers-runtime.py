@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rasterize all five production SVG wallpapers using the actual GdkPixbuf loader."""
+"""Rasterize five 4K SVG themes plus the immutable Titan Original 4K bitmap."""
 from pathlib import Path
 import gi
 
@@ -20,3 +20,6 @@ for variant in ("obsidian", "aurora", "pearl", "imperial", "cosmos"):
     assert (full.get_width(), full.get_height()) == (3840, 2160)
     assert full.get_rowstride() >= 3840 * full.get_n_channels()
     print(f"PASS 4K native SVG raster: {variant} (3840x2160)")
+original = GdkPixbuf.Pixbuf.new_from_file(str(BACKGROUNDS / "cinematic-blackhole.png"))
+assert (original.get_width(), original.get_height()) == (3840, 2160)
+print("PASS: original 4K cinematic wallpaper preserved at native 3840x2160")

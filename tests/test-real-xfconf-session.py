@@ -75,7 +75,7 @@ def run_child(phase):
                 assert get("xsettings", "/Gdk/WindowScalingFactor") == "2"
                 assert get("xfwm4", "/general/show_frame_shadow") == "true"
                 assert get("xfwm4", "/general/theme") == "Titan-Pearl"
-                assert get("xsettings", "/Net/IconThemeName") == "Papirus"
+                assert get("xsettings", "/Net/IconThemeName") == "Titan-Pearl"
         print("PASS: private real Xfce xfconfd session", phase, flush=True)
     finally:
         if proc.poll() is None:

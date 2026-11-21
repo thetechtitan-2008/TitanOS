@@ -40,6 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/validate-assets.py
+          python3 tests/test-theme-icon-families.py
           python3 tests/validate-window-theme.py
           python3 tests/test-vm-launch-guards.py
 

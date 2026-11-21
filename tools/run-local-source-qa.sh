@@ -35,6 +35,7 @@ for check in \
   tests/validate-window-theme.py \
   tests/validate-app-hub.py \
   tests/test-premium-appearance.py \
+  tests/test-theme-icon-families.py \
   tests/test-premium-contrast.py \
   tests/test-display-advice-and-autostart.py \
   tests/test-cloud-release-selection.py \
@@ -46,7 +47,7 @@ do
   "$PYTHON" "$check"
 done
 
-# Check that all five themes, boot art and launchers are represented in the
+# Check that all six themes, boot art and launchers are represented in the
 # ISO contents manifest without requiring an elevated live-build rebuild.
 "$PYTHON" tests/verify-graphics-in-iso.py --source-only
 

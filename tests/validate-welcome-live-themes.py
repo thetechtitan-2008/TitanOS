@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the actual Welcome GTK3 app follows all five TitanOS palettes.
+"""Validate the actual Welcome GTK3 app follows all six TitanOS palettes.
 
 Runs against a temporary fake XDG state in WSLg, not an installed user's files.
 No QEMU, storage, desktop environment or other application is modified.
@@ -16,7 +16,7 @@ import time
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import GLib, Gtk
+from gi.repository import Gio, GLib, Gtk
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "config/includes.chroot/usr/local/share/titanos/welcome.py"
@@ -40,7 +40,7 @@ assert welcome.welcome_geometry(1920, 1080)[:2] == (1040, 680)
 
 with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     welcome.THEME_STATE = Path(temp) / "appearance-current.json"
-    assert welcome.selected_theme() is None
+    assert welcome.selected_theme()["id"] == "original"
     assert welcome.theme_overlay(None) == b""
     for theme in catalog:
         welcome.THEME_STATE.write_text(json.dumps({"theme": theme["id"]}))
@@ -51,12 +51,33 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
         parser = Gtk.CssProvider()
         parser.load_from_data(welcome.CSS + css)
 
-    # A live first boot begins with no saved premium theme. The appearance
-    # file is CREATED on the first selection, not merely modified.
+    # A new profile starts with Titan Original until the first selection.
+    # The appearance file is CREATED on selection, not merely modified.
     welcome.THEME_STATE.unlink(missing_ok=True)
     window = welcome.Welcome()
     window.show_all()
-    assert window._selected_theme is None
+    assert window._selected_theme["id"] == "original"
+    class TestAppInfo:
+        def __init__(self, shown=True):
+            self.shown = shown
+        def should_show(self):
+            return self.shown
+        def get_id(self):
+            return "titanos-test.desktop"
+        def get_display_name(self):
+            return "TitanOS Test Application"
+        def get_description(self):
+            return "Discoverable native application"
+        def get_categories(self):
+            return "Utility;"
+        def get_icon(self):
+            return Gio.ThemedIcon.new("system-file-manager")
+    native_grid, native_cards = window.installed_app_cards(
+        [TestAppInfo(), TestAppInfo(), TestAppInfo(shown=False)])
+    assert len(native_cards) == 1, "Installed desktop IDs must be deduplicated"
+    assert native_cards[0].get_parent() is native_grid
+    assert "utility" in native_cards[0].search_terms
+    assert native_cards[0].get_sensitive(), "Visible installed applications must be launchable"
     expected_scale = int(os.environ.get("GDK_SCALE", "1"))
     assert window.get_scale_factor() == expected_scale, (
         "Welcome GTK device-pixel scale does not match requested HiDPI",
@@ -97,7 +118,7 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     replace_theme("cosmos")
     assert changed_to("cosmos"), "Welcome did not react to second theme switch"
     replace_theme("unknown")
-    assert changed_to(None), "Unknown theme must restore safe Cosmos defaults"
+    assert changed_to(None), "Unknown saved theme must safely avoid applying an unsupported palette"
     assert window.refresh_theme() is False
     # The test never starts Gtk.main; disconnect the normal quit callback
     # before destroying a standalone widget to avoid Gtk-CRITICAL warnings.
@@ -133,4 +154,4 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     finally:
         welcome.welcome_geometry = original_geometry
 
-print("PASS: Welcome GTK runtime parses five palettes, observes atomic theme saves and enforces reduced motion")
+print("PASS: Welcome GTK runtime parses six palettes, observes atomic theme saves and enforces reduced motion")

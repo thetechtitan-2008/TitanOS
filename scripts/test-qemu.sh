@@ -63,6 +63,14 @@ esac
 # 1366x768 EDID previously produced a corrupted framebuffer; don't select
 # it by default. Set auto for QEMU's original VGA fallback if needed.
 VIDEO_RES="${TITANOS_VM_VIDEO_RES:-1920x1080}"
+# Real cloud QEMU 4K source evidence: std VGA blanked the GTK app,
+# while NON-GL virtio-vga painted the full Xfce desktop at 2x scaling.
+# Only prefer virtio when 4K was explicitly requested and no adapter was
+# selected. The default 1080p VGA path remains unchanged and reliable.
+if [[ -z "${TITANOS_VM_VIDEO:-}" && "$VIDEO_RES" == 3840x2160 ]]; then
+  VIDEO=virtio
+  echo "4K safe default: non-GL virtio-vga; hardware GPU not enabled."
+fi
 case "$VIDEO_RES" in
   auto) VIDEO_ARGS=(-vga "$VIDEO") ;;
   1536x864|1920x1080|2560x1440|3840x2160)

@@ -6,26 +6,26 @@
       <!-- Some Xfce sessions map the first output to an indexed monitor,
            even though XRandR names it Virtual-1. Seed both formats. -->
       <property name="monitor0" type="empty">
-        <property name="image-path" type="string" value="/usr/share/backgrounds/titanos/titan-cosmos.svg"/>
-        <property name="last-image" type="string" value="/usr/share/backgrounds/titanos/titan-cosmos.svg"/>
-        <property name="last-single-image" type="string" value="/usr/share/backgrounds/titanos/titan-cosmos.svg"/>
+        <property name="image-path" type="string" value="/usr/share/backgrounds/titanos/cinematic-blackhole.png"/>
+        <property name="last-image" type="string" value="/usr/share/backgrounds/titanos/cinematic-blackhole.png"/>
+        <property name="last-single-image" type="string" value="/usr/share/backgrounds/titanos/cinematic-blackhole.png"/>
         <property name="image-style" type="int" value="5"/>
         <property name="image-show" type="bool" value="true"/>
       </property>
       <property name="monitor1" type="empty">
-        <property name="image-path" type="string" value="/usr/share/backgrounds/titanos/titan-cosmos.svg"/>
-        <property name="last-image" type="string" value="/usr/share/backgrounds/titanos/titan-cosmos.svg"/>
-        <property name="last-single-image" type="string" value="/usr/share/backgrounds/titanos/titan-cosmos.svg"/>
+        <property name="image-path" type="string" value="/usr/share/backgrounds/titanos/cinematic-blackhole.png"/>
+        <property name="last-image" type="string" value="/usr/share/backgrounds/titanos/cinematic-blackhole.png"/>
+        <property name="last-single-image" type="string" value="/usr/share/backgrounds/titanos/cinematic-blackhole.png"/>
         <property name="image-style" type="int" value="5"/>
         <property name="image-show" type="bool" value="true"/>
       </property>
       <property name="monitorVirtual-1" type="empty">
         <property name="workspace0" type="empty">
-          <property name="last-image" type="string" value="/usr/share/backgrounds/titanos/titan-cosmos.svg"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/titanos/cinematic-blackhole.png"/>
           <property name="image-style" type="int" value="5"/>
         </property>
         <property name="workspace1" type="empty">
-          <property name="last-image" type="string" value="/usr/share/backgrounds/titanos/titan-cosmos.svg"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/titanos/cinematic-blackhole.png"/>
           <property name="image-style" type="int" value="5"/>
         </property>
       </property>

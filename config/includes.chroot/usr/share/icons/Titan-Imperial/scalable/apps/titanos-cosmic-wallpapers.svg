@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Cosmic Canvas">
+<defs><linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#58bea7"/><stop offset=".5" stop-color="#e5d29f"/><stop offset="1" stop-color="#e6d3a1"/></linearGradient>
+<radialGradient id="n"><stop stop-color="#958e65"/><stop offset="1" stop-color="#0c201e"/></radialGradient></defs>
+<rect x="3" y="3" width="122" height="122" rx="28" fill="#0e2321"/>
+<rect x="19" y="26" width="90" height="76" rx="10" fill="url(#n)" stroke="#42aa94" stroke-width="3"/>
+<circle cx="71" cy="63" r="20" fill="#0b1f1c" stroke="url(#v)" stroke-width="4"/>
+<ellipse cx="71" cy="63" rx="36" ry="12" transform="rotate(-24 71 63)" stroke="url(#v)" stroke-width="5" fill="none"/>
+<path d="M33 90l20-20 15 13 13-11 14 18" fill="none" stroke="#69c4ae" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="37" cy="39" r="2" fill="#ebede1"/><circle cx="99" cy="45" r="1.5" fill="#e7d7a8"/>
+</svg>

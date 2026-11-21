@@ -9,7 +9,7 @@
       "description": "Graphite • platinum • precision",
       "light": false,
       "gtk": "Arc-Dark",
-      "icon": "Titan-Cosmos",
+      "icon": "Titan-Obsidian",
       "bg": "#080a10",
       "surface": "#171a24",
       "panel": "#0d111b",
@@ -41,7 +41,7 @@
       "description": "Midnight • ultraviolet • cyan",
       "light": false,
       "gtk": "Arc-Dark",
-      "icon": "Titan-Cosmos",
+      "icon": "Titan-Aurora",
       "bg": "#080d28",
       "surface": "#15214a",
       "panel": "#111735",
@@ -73,7 +73,7 @@
       "description": "Frosted white • silver • sky",
       "light": true,
       "gtk": "Arc",
-      "icon": "Papirus",
+      "icon": "Titan-Pearl",
       "bg": "#e8eff6",
       "surface": "#ffffff",
       "panel": "#e4edf5",
@@ -105,7 +105,7 @@
       "description": "Emerald • charcoal • champagne",
       "light": false,
       "gtk": "Arc-Dark",
-      "icon": "Titan-Cosmos",
+      "icon": "Titan-Imperial",
       "bg": "#061917",
       "surface": "#142a27",
       "panel": "#101e1c",
@@ -162,6 +162,40 @@
         180
       ],
       "text": "#eaf3ff"
+    },
+    {
+      "id": "original",
+      "name": "Titan Original",
+      "description": "Original signature • cinematic black hole",
+      "light": false,
+      "gtk": "Arc-Dark",
+      "icon": "Titan-Cosmos",
+      "bg": "#070b1b",
+      "surface": "#14203d",
+      "panel": "#0d1327",
+      "dock": "#1e2249",
+      "fg": "#eff4ff",
+      "muted": "#b4bfdc",
+      "accent": "#a897f7",
+      "accent2": "#63d4e6",
+      "top": [
+        17,
+        27,
+        53
+      ],
+      "bottom": [
+        11,
+        16,
+        31
+      ],
+      "edge": [
+        84,
+        121,
+        180
+      ],
+      "text": "#eaf3ff",
+      "wallpaper": "cinematic-blackhole.png",
+      "xfwm": "Titan-Cosmos"
     }
   ]
 }

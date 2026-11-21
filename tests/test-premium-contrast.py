@@ -21,4 +21,4 @@ for t in THEMES:
         assert ratio >= 4.5, (t["id"], "fg", background, round(ratio, 2))
     muted = contrast(t["muted"], t["bg"])
     assert muted >= 4.5, (t["id"], "muted", "bg", round(muted, 2))
-print("PASS: five TitanOS palettes have readable foreground/background contrast (>= 4.5:1)")
+print("PASS: six TitanOS palettes have readable foreground/background contrast (>= 4.5:1)")

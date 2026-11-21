@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate four coordinated XFWM4 palettes and five original 4K vector backgrounds.
+"""Generate four coordinated XFWM4 palettes and five new 4K vector backgrounds.
 
 Keeps the existing Titan-Cosmos window theme and current raster wallpapers
 untouched. All outputs are build-time assets for the *existing* live ISO.
@@ -174,13 +174,15 @@ def build_xfwm(theme):
 def main():
     metadata = json.loads(SOURCE.read_text(encoding="utf-8"))
     assert {t["id"] for t in metadata["themes"]} == {
-        "obsidian", "aurora", "pearl", "imperial", "cosmos"}
+        "obsidian", "aurora", "pearl", "imperial", "cosmos", "original"}
     BACKGROUNDS.mkdir(parents=True, exist_ok=True)
     for t in metadata["themes"]:
+        if t["id"] == "original":
+            continue  # Reuse the original raster and Cosmos decorations.
         asset = wallpaper(t)
         frame = build_xfwm(t)
         print(t["name"], asset.name, frame.name if frame else "(existing Cosmos)")
-    print("4 coordinated XFWM4 variants + 5 original scalable 4K wallpapers generated.")
+    print("4 coordinated XFWM4 variants + 5 new 4K wallpapers; immutable Titan Original retained.")
 
 
 if __name__ == "__main__":

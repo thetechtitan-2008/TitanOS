@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="TitanOS software library">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#c7ddec"/>
+      <stop offset=".52" stop-color="#f6f9fb"/>
+      <stop offset="1" stop-color="#f2f6fa"/>
+    </linearGradient>
+    <linearGradient id="tiles" x1=".05" y1=".05" x2=".95" y2=".95">
+      <stop stop-color="#769cb7"/>
+      <stop offset=".48" stop-color="#6b8ea9"/>
+      <stop offset="1" stop-color="#235c8b"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#23334a" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#23334a" stop-opacity=".03"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="58" fill="url(#base)"/>
+  <rect x="7.5" y="7.5" width="241" height="241" rx="57" fill="none" stroke="url(#edge)" stroke-width="3"/>
+  <!-- A software collection of independent illuminated tiles, not a letter-shaped store logo. -->
+  <rect x="56" y="60" width="64" height="64" rx="18" fill="#bfd9ea" stroke="#87b1cd" stroke-width="3"/>
+  <rect x="136" y="60" width="64" height="64" rx="18" fill="#bfd9ea" stroke="#6b8ea9" stroke-width="3"/>
+  <rect x="56" y="140" width="64" height="64" rx="18" fill="#c0d9ea" stroke="#6b8ea9" stroke-width="3"/>
+  <rect x="136" y="140" width="64" height="64" rx="18" fill="#7dacce" stroke="#235f8f" stroke-width="3"/>
+  <path d="M88 79v25M75 91.5h26M157 78l20 29m0-29-20 29M76 173h23M167 156v30m-15-15h30" stroke="url(#tiles)" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="128" cy="132" rx="103" ry="29" transform="rotate(-31 128 132)" fill="none" stroke="#88b2ce" stroke-opacity=".35" stroke-width="3"/>
+  <circle cx="195" cy="89" r="5" fill="#23334a"/>
+</svg>

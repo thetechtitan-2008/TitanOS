@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as tmp:
     wallpaper.touch()
     script = root / "apply.sh"
     script.write_text(source.replace(
-        "WALLPAPER=/usr/share/backgrounds/titanos/titan-cosmos.svg",
+        "WALLPAPER=/usr/share/backgrounds/titanos/cinematic-blackhole.png",
         f"WALLPAPER={wallpaper}"))
     mock = commands / "xfconf-query"
     mock.write_text("""#!/usr/bin/env python3
@@ -68,6 +68,7 @@ if count >= 3 and os.environ.get('NO_DISPLAY') != '1':
     assert "org.gnome.desktop.interface color-scheme prefer-dark" in pref_calls
     assert int((root / "count").read_text()) == 3
     calls = (root / "calls").read_text()
+    assert str(wallpaper) in calls, "New users must receive Titan Original wallpaper"
     for monitor in ("Virtual-1", "HDMI-1"):
         for workspace in (0, 1):
             assert f"monitor{monitor}/workspace{workspace}/last-image" in calls

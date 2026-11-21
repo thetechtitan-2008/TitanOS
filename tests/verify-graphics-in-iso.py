@@ -51,9 +51,10 @@ assert len(wm_assets) == 47, "Window-theme source is incomplete"
 files.extend(str(path.relative_to(source)) for path in wm_assets)
 files.append("usr/share/themes/Titan-Cosmos/xfwm4/themerc")
 
-# Stage 5: verify that the five-theme UI is in the *actual rebuilt ISO*.
+# Stage 5: verify six theme UIs and non-destructive original artwork in the real ISO.
 # Source-only checks previously passed even when the booted ISO was stale.
 files.extend((
+    "usr/share/backgrounds/titanos/cinematic-blackhole.png",
     "usr/local/share/titanos/appearance.py",
     "usr/local/share/titanos/themes.json",
     "usr/local/share/titanos/diagnose-display.sh",
@@ -73,6 +74,19 @@ for name in ("obsidian", "aurora", "pearl", "imperial", "cosmos"):
     assert len(frame_assets) >= 47, f"Incomplete {name} window decoration assets"
     files.extend(str(item.relative_to(source)) for item in frame_assets)
     files.append(str((directory / "themerc").relative_to(source)))
+
+# Verify each new theme's icon resolver and representative app-size vectors
+# against the actual shipped filesystem. Full vector parity is also checked
+# through test-theme-icon-families.py in the source QA pipeline.
+for variant in ("Obsidian", "Aurora", "Pearl", "Imperial"):
+    prefix = f"usr/share/icons/Titan-{variant}"
+    files.append(prefix + "/index.theme")
+    for size in (16, 24):
+        for name in ("titanos", "org.xfce.filemanager", "org.xfce.appfinder",
+                     "org.xfce.terminalemulator", "titanos-software"):
+            files.append(f"{prefix}/{size}x{size}/apps/{name}.svg")
+    for name in ("system-file-manager", "utilities-terminal", "web-browser"):
+        files.append(f"{prefix}/scalable/apps/{name}.svg")
 
 if "--source-only" in sys.argv:
     missing = [relative for relative in files if

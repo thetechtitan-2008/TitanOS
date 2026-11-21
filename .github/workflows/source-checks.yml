@@ -21,6 +21,8 @@ jobs:
           sh -n config/includes.chroot/usr/local/share/titanos/diagnose-system.sh
       - name: Asset and Python syntax
         run: python3 tests/validate-assets.py
+      - name: Six theme icon-family source integrity
+        run: python3 tests/test-theme-icon-families.py
       - name: Wallpaper startup regression
         run: python3 tests/desktop-startup.py
       - name: Installer Lab safety regression

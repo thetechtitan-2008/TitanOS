@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TitanOS Appearance: five durable, reversible Xfce themes for the current OS.
+"""TitanOS Appearance: six durable, reversible Xfce themes for the current OS.
 
 Changes only the current user's Xfce preferences. Never writes physical
 storage, guest partitions, system boot files or unrelated application data.
@@ -18,7 +18,8 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]  # / in installed system; config/includes.chroot in source
-THEMES = json.loads((HERE / "themes.json").read_text(encoding="utf-8"))["themes"]
+THEMES = sorted(json.loads((HERE / "themes.json").read_text(encoding="utf-8"))["themes"],
+                key=lambda theme: theme["id"] != "original")
 THEME_BY_ID = {entry["id"]: entry for entry in THEMES}
 BEGIN = "/* BEGIN TITANOS MANAGED PALETTE */"
 END = "/* END TITANOS MANAGED PALETTE */"
@@ -27,8 +28,8 @@ CSS_PATH = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
 
 
 def asset_locations(theme):
-    return (ROOT / "usr/share/backgrounds/titanos" / ("titan-" + theme["id"] + ".svg"),
-            ROOT / "usr/share/themes" / ("Titan-" + theme["id"].title()) / "xfwm4")
+    return (ROOT / "usr/share/backgrounds/titanos" / theme.get("wallpaper", "titan-" + theme["id"] + ".svg"),
+            ROOT / "usr/share/themes" / theme.get("xfwm", "Titan-" + theme["id"].title()) / "xfwm4")
 
 
 def validate_assets():
@@ -41,6 +42,9 @@ def validate_assets():
             issues.append("Missing XFWM theme: " + str(frame))
         if not (frame / "close-active.png").is_file():
             issues.append("Missing window buttons: " + str(frame))
+        icon_theme = ROOT / "usr/share/icons" / t["icon"]
+        if not (icon_theme / "index.theme").is_file():
+            issues.append("Missing vector icon theme: " + str(icon_theme))
     return issues
 
 
@@ -241,12 +245,12 @@ def session_refresh():
 
 
 def theme_property_changes(theme):
-    wallpaper, _frame = asset_locations(theme)
+    wallpaper, frame = asset_locations(theme)
     screen, monitors = display_outputs()
     changes = [
         ("xsettings", "/Net/ThemeName", "string", theme["gtk"]),
         ("xsettings", "/Net/IconThemeName", "string", theme["icon"]),
-        ("xfwm4", "/general/theme", "string", "Titan-" + theme["id"].title()),
+        ("xfwm4", "/general/theme", "string", frame.parent.name),
         # Preserve the user-selected compositor state. Enabling effects on an
         # unstable or software-rendered GPU can hang the live desktop.
         ("xfce4-panel", "/panels/dark-mode", "bool", str(not theme["light"]).lower()),
@@ -340,7 +344,7 @@ def current_theme():
     try:
         return json.loads((STATE / "appearance-current.json").read_text())["name"]
     except (OSError, KeyError, ValueError):
-        return "Custom / original settings"
+        return "Titan Original (default on new profiles)"
 
 
 def animations_enabled():
@@ -596,7 +600,7 @@ def current_theme_id():
             return saved["theme"]
     except (OSError, ValueError, AttributeError):
         pass
-    return "cosmos"
+    return "original"
 
 
 def panel_css(theme):
@@ -676,7 +680,7 @@ def gui():
     hero = label("TitanOS Appearance")
     hero.set_markup("<span size='xx-large' weight='bold'>Make it yours.</span>")
     outer.pack_start(hero, False, False, 0)
-    description = label("Five coordinated desktops. Original 4K vector art, window borders, dock accents and fonts.")
+    description = label("Six coordinated desktops, including Titan Original. Matching vector icons, wallpapers, windows and dock accents.")
     description.get_style_context().add_class("titan-subtle")
     outer.pack_start(description, False, False, 0)
     status = label("Current: " + current_theme())
@@ -812,7 +816,7 @@ def gui():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="TitanOS five-theme Appearance")
+    parser = argparse.ArgumentParser(description="TitanOS six-theme Appearance")
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--validate", action="store_true")
     actions.add_argument("--list", action="store_true")
@@ -839,7 +843,7 @@ def main():
         if errors:
             print("\n".join(errors), file=sys.stderr)
             raise SystemExit(1)
-        print("PASS: five TitanOS wallpaper and Xfwm4 asset sets exist")
+        print("PASS: six TitanOS wallpaper and Xfwm4 asset sets exist")
     elif options.apply:
         apply_theme(options.apply)
         print("Applied " + THEME_BY_ID[options.apply]["name"])

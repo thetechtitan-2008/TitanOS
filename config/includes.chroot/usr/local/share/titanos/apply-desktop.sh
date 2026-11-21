@@ -3,8 +3,8 @@
 set -u
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/titanos"
 MARKER="$STATE/desktop-v3"
-WALLPAPER=/usr/share/backgrounds/titanos/titan-cosmos.svg
-[ -r "$WALLPAPER" ] || WALLPAPER=/usr/share/backgrounds/titanos/cinematic-blackhole.png
+WALLPAPER=/usr/share/backgrounds/titanos/cinematic-blackhole.png
+[ -r "$WALLPAPER" ] || WALLPAPER=/usr/share/backgrounds/titanos/titan-cosmos.svg
 [ -r "$WALLPAPER" ] || WALLPAPER=/usr/share/backgrounds/titanos/nasa-binary-cosmos.png
 [ -f "$MARKER" ] && exit 0
 # If a user selected a premium theme while first-run wallpaper detection

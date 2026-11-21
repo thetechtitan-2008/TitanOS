@@ -29,6 +29,10 @@ actual = {args[0] for title, desc, icon, args in cards}
 assert actual == expected, f"Unexpected/missing App Hub executables: {actual ^ expected}"
 assert all(title and desc and icon and len(args) == 1 for title, desc, icon, args in cards)
 assert "if shutil.which(argv[0]):" in SRC.read_text(), "Do not advertise missing apps"
+assert "Gio.AppInfo.get_all()" in SRC.read_text(), "All installed applications must be dynamically discoverable"
+assert "info.should_show()" in SRC.read_text(), "Respect NoDisplay/hidden app entries"
+assert "app.launch([], None)" in SRC.read_text(), "Native installed app cards must really launch"
+assert "ALL INSTALLED APPLICATIONS" in SRC.read_text(), "App Hub must expose native application catalog"
 
 launch = (CHROOT / "usr/share/applications/titanos-software.desktop").read_text()
 assert "Exec=gnome-software" in launch

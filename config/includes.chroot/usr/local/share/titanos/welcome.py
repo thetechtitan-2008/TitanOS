@@ -49,10 +49,13 @@ _COLOR = re.compile(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\Z")
 
 
 def selected_theme() -> dict | None:
-    """Use only the saved user's valid theme ID from bundled TitanOS data."""
+    """Respect saved themes; use Titan Original only for an unsaved new user."""
     try:
-        selected = json.loads(THEME_STATE.read_text(encoding="utf-8"))["theme"]
         catalog = json.loads(THEMES_FILE.read_text(encoding="utf-8"))["themes"]
+        try:
+            selected = json.loads(THEME_STATE.read_text(encoding="utf-8"))["theme"]
+        except FileNotFoundError:
+            selected = "original"
         return next((theme for theme in catalog if theme["id"] == selected), None)
     except (OSError, KeyError, TypeError, ValueError, StopIteration):
         return None
@@ -382,6 +385,70 @@ class Welcome(Gtk.Window):
         page.pack_start(notice, False, False, 0)
         return page
 
+    def installed_app_cards(self, applications=None) -> tuple[Gtk.Grid, list[Gtk.Button]]:
+        """Discover real desktop entries, honoring hidden/NoDisplay settings.
+
+        Gio launches installed desktop IDs through their native launchers.
+        No shell evaluation, invented commands, duplicate desktop IDs, or
+        replacement of the existing Xfce application finder is involved.
+        """
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.set_column_homogeneous(True)
+        cards = []
+        seen = set()
+        applications = sorted(Gio.AppInfo.get_all() if applications is None else applications,
+                              key=lambda info: (info.get_display_name() or "").casefold())
+        for info in applications:
+            desktop_id = info.get_id() or ""
+            title = (info.get_display_name() or "").strip()
+            if not title or not info.should_show() or (desktop_id and desktop_id in seen):
+                continue
+            if desktop_id:
+                seen.add(desktop_id)
+            description = (info.get_description() or "Installed application").strip()
+            categories = info.get_categories() if hasattr(info, "get_categories") else ""
+            button = Gtk.Button()
+            button.get_style_context().add_class("card")
+            content = box(8)
+            icon = info.get_icon()
+            image = (Gtk.Image.new_from_gicon(icon, Gtk.IconSize.DIALOG)
+                     if icon is not None else
+                     Gtk.Image.new_from_icon_name("application-x-executable",
+                                                   Gtk.IconSize.DIALOG))
+            image.set_pixel_size(54)
+            well = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+            well.get_style_context().add_class("icon-well")
+            well.set_halign(Gtk.Align.START)
+            well.pack_start(image, False, False, 0)
+            content.pack_start(well, False, False, 0)
+            content.pack_start(text(title, "card-title"), False, False, 0)
+            description_widget = text(description, "muted")
+            description_widget.set_max_width_chars(32)
+            content.pack_start(description_widget, False, False, 0)
+            button.add(content)
+            button.search_terms = " ".join(
+                (title, description, desktop_id, categories or "")).casefold()
+            button.get_accessible().set_name(title)
+            button.set_hexpand(True)
+            button.set_tooltip_text(description)
+            def open_native(_button, app=info):
+                try:
+                    app.launch([], None)
+                except (GLib.Error, OSError) as exc:
+                    dialog = Gtk.MessageDialog(
+                        transient_for=self, modal=True,
+                        message_type=Gtk.MessageType.ERROR,
+                        buttons=Gtk.ButtonsType.CLOSE,
+                        text="This installed application could not be opened")
+                    dialog.format_secondary_text(str(exc))
+                    dialog.run()
+                    dialog.destroy()
+            button.connect("clicked", open_native)
+            grid.attach(button, len(cards) % self.columns,
+                        len(cards) // self.columns, 1, 1)
+            cards.append(button)
+        return grid, cards
+
     def apps_page(self) -> Gtk.Box:
         page = self.page(
             "MISSION CONTROL", "Everything within reach.",
@@ -402,27 +469,38 @@ class Welcome(Gtk.Window):
             ("Archive Manager", "Browse and extract archive files.", "system-file-manager", ["file-roller"]),
             ("System Settings", "Display, sound and appearance.", "preferences-system", ["xfce4-settings-manager"]),
         ])
+        page.pack_start(text("FEATURED APPLICATIONS", "section"), False, False, 0)
         page.pack_start(grid, False, False, 0)
+        page.pack_start(text("ALL INSTALLED APPLICATIONS", "section"), False, False, 0)
+        installed_grid, installed_cards = self.installed_app_cards()
+        page.pack_start(installed_grid, False, False, 0)
         empty = text("No matching applications. Try another name or activity.", "muted")
         empty.set_no_show_all(True)
         page.pack_start(empty, False, False, 0)
-        cards = list(reversed(grid.get_children()))
+        featured_cards = list(reversed(grid.get_children()))
+        card_groups = ((grid, featured_cards), (installed_grid, installed_cards))
 
         def filter_apps(entry):
             terms = entry.get_text().casefold().split()
-            matches = [card for card in cards if all(term in card.search_terms for term in terms)]
-            for card in grid.get_children():
-                grid.remove(card)
-            for index, card in enumerate(matches):
-                grid.attach(card, index % self.columns, index // self.columns, 1, 1)
-                card.show_all()
-            empty.set_visible(not matches)
+            found = 0
+            for target_grid, candidates in card_groups:
+                matches = [card for card in candidates
+                           if all(term in card.search_terms for term in terms)]
+                for card in target_grid.get_children():
+                    target_grid.remove(card)
+                for index, card in enumerate(matches):
+                    target_grid.attach(card, index % self.columns,
+                                       index // self.columns, 1, 1)
+                    card.show_all()
+                found += len(matches)
+            empty.set_visible(not found)
 
         def open_match(entry):
-            for card in cards:
-                if card.get_parent() is grid and card.get_sensitive():
-                    card.clicked()
-                    break
+            for target_grid, candidates in card_groups:
+                for card in candidates:
+                    if card.get_parent() is target_grid and card.get_sensitive():
+                        card.clicked()
+                        return
 
         search.connect("changed", filter_apps)
         search.connect("activate", open_match)
@@ -438,7 +516,7 @@ class Welcome(Gtk.Window):
         page = self.page("ORBITAL CONTROL", "Make it yours.",
                          "Fine-tune the look and feel. Your preferences are yours to keep.")
         page.pack_start(self.cards([
-            ("TitanOS Appearance", "Five premium themes with safe rollback.", "preferences-desktop-theme", ["/usr/bin/python3", "/usr/local/share/titanos/appearance.py"]),
+            ("TitanOS Appearance", "Six coordinated themes, including Titan Original, with safe rollback.", "preferences-desktop-theme", ["/usr/bin/python3", "/usr/local/share/titanos/appearance.py"]),
             ("Appearance", "Themes, icons and fonts.", "preferences-desktop-theme", ["xfce4-appearance-settings"]),
             ("Software", "Discover and update Debian applications.", "titanos-software", ["gnome-software"]),
             ("Cosmic Canvas", "Original space wallpapers and your own images.", "titanos-cosmic-wallpapers", ["/usr/bin/python3", "/usr/local/share/titanos/cosmic_wallpapers.py"]),

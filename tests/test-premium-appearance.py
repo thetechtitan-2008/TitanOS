@@ -2,6 +2,7 @@
 """No-host-write tests for TitanOS premium themes, persistence and rollback."""
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -14,12 +15,21 @@ SOURCE = ROOT / "config/includes.chroot/usr/local/share/titanos/appearance.py"
 spec = importlib.util.spec_from_file_location("titan_appearance", SOURCE)
 app = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(app)
-assert len(app.THEMES) == 5
+assert set(app.THEME_BY_ID) == {"original", "cosmos", "pearl", "aurora", "imperial", "obsidian"}
 assert not app.validate_assets(), app.validate_assets()
+assert app.THEMES[0]["id"] == "original"
+assert len(app.THEMES) == 6
 for theme in app.THEMES:
     wp, wm = app.asset_locations(theme)
-    image = ET.parse(wp).getroot()
-    assert image.get("width") == "3840" and image.get("height") == "2160"
+    if theme["id"] == "original":
+        assert wp.name == "cinematic-blackhole.png"
+        assert wp.read_bytes()[:8] == bytes.fromhex("89504e470d0a1a0a")
+        assert hashlib.sha256(wp.read_bytes()).hexdigest() == (
+            "4ef584596b8087e3849f47abc60fc7e6d936e65ea5d9fd1ebddc41fd14bb5c9d"), (
+                "Titan Original wallpaper must be preserved without changes")
+    else:
+        image = ET.parse(wp).getroot()
+        assert image.get("width") == "3840" and image.get("height") == "2160"
     assert (wm / "themerc").is_file()
     icons = list(wm.glob("*.png"))
     assert len(icons) >= 47, (theme["id"], len(icons))
@@ -35,6 +45,7 @@ with tempfile.TemporaryDirectory() as temp:
     temp = Path(temp)
     app.CSS_PATH = temp / "gtk-3.0/gtk.css"
     app.STATE = temp / "state/titanos"
+    assert app.current_theme_id() == "original"
     app.CSS_PATH.parent.mkdir(parents=True)
     original_css = "window { border-color: #123456; }\n"
     app.CSS_PATH.write_text(original_css)
@@ -139,7 +150,7 @@ with tempfile.TemporaryDirectory() as temp:
 
     app.apply_theme("pearl")
     assert properties[("xsettings", "/Net/ThemeName")] == "Arc"
-    assert properties[("xsettings", "/Net/IconThemeName")] == "Papirus"
+    assert properties[("xsettings", "/Net/IconThemeName")] == "Titan-Pearl"
     assert properties[("xfwm4", "/general/theme")] == "Titan-Pearl"
     assert app.CSS_PATH.read_text().count(app.BEGIN) == 1
     assert app.CSS_PATH.read_text().count(app.END) == 1
@@ -184,12 +195,12 @@ with tempfile.TemporaryDirectory() as temp:
 
     # Exercise every variant through the real switch implementation, with only
     # XRandR/xfconf subprocesses mocked; no real user settings are changed.
-    for variant in ("obsidian", "imperial", "cosmos"):
+    for variant in ("obsidian", "imperial", "cosmos", "original"):
         app.apply_theme(variant)
         assert app.current_theme() == app.THEME_BY_ID[variant]["name"]
-        assert properties[("xfwm4", "/general/theme")] == "Titan-" + variant.title()
+        assert properties[("xfwm4", "/general/theme")] == ("Titan-Cosmos" if variant == "original" else "Titan-" + variant.title())
         image = properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace0/last-image")]
-        assert image.endswith("titan-" + variant + ".svg")
+        assert Path(image).name == ("cinematic-blackhole.png" if variant == "original" else "titan-" + variant + ".svg")
         assert app.CSS_PATH.read_text().count(app.BEGIN) == 1
         assert properties[("xfwm4", "/general/use_compositing")] == "false"
 
@@ -219,4 +230,4 @@ with tempfile.TemporaryDirectory() as temp:
     finally:
         app.run = base_run
 
-print("PASS: all 5 theme switches, GTK4 palette coordination, missing GNOME fallback, HiDPI, compositor safety and transactional rollback (mocked Xfce)")
+print("PASS: all 6 theme switches, GTK4 palette coordination, missing GNOME fallback, HiDPI, compositor safety and transactional rollback (mocked Xfce)")

@@ -17,12 +17,12 @@ appearance = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(appearance)
 with tempfile.TemporaryDirectory() as temp:
     appearance.STATE = Path(temp) / "state"
-    assert appearance.current_theme_id() == "cosmos"
+    assert appearance.current_theme_id() == "original"
     appearance.STATE.mkdir(parents=True)
     (appearance.STATE / "appearance-current.json").write_text(
         '{"theme":"pearl","name":"Titan Pearl"}')
     assert appearance.current_theme_id() == "pearl"
-    # Validate the exact live GTK CSS palette for all five theme variants,
+    # Validate the exact live GTK CSS palette for all six theme variants,
     # including Pearl's light foreground contrast and matching title chrome.
     for theme in appearance.THEMES:
         palette = appearance.panel_css(theme)
@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory() as temp:
                 found.extend(all_buttons(child))
         return found
     buttons = all_buttons(screens[0])
-    assert sum(btn.get_label() == "Apply" for btn in buttons) == 5
+    assert sum(btn.get_label() == "Apply" for btn in buttons) == 6
     assert any(btn.get_label() == "Restore previous appearance" for btn in buttons)
     assert any(btn.get_label() == "Smooth motion" for btn in buttons)
     assert any(btn.get_label() == "Reduce motion" for btn in buttons)
@@ -104,4 +104,4 @@ with tempfile.TemporaryDirectory() as temp:
         assert adjustment.get_value() > 0
     screens[0].disconnect_by_func(Gtk.main_quit)
     screens[0].destroy()
-print("PASS: real GTK3 TitanOS Appearance builds five themes, rollback, window shadows, motion and HiDPI controls")
+print("PASS: real GTK3 TitanOS Appearance builds six themes, rollback, window shadows, motion and HiDPI controls")
