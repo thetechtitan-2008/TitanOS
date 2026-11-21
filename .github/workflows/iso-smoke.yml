@@ -36,7 +36,7 @@ on:
           - "std"
           - "virtio"
       test_apps:
-        description: "Launch and capture four real desktop utility apps at 1080p"
+        description: "Launch four real desktop utility apps at 1080p or 4K"
         required: false
         default: false
         type: boolean
@@ -250,9 +250,9 @@ jobs:
           # These real launch targets are installed Debian packages, not
           # visual mockups; the VM has no writable host or physical disk.
           if [[ "$APPS_SMOKE" == 1 ]]; then
-            [[ "$GUEST_MODE" == 1920x1080 ]] || {
-              echo "Application smoke requires 1920x1080" >&2; exit 1;
-            }
+            # Guest-mode input was already restricted above to 1080p/4K.
+            # At 4K these are real software-rendered GTK windows, not a
+            # benchmark of GPU acceleration or sustained frame rate.
             for app in calculator image_viewer media_player calendar; do
               perl scripts/vm-monitor.pl tty2
               sleep 2

@@ -23,6 +23,8 @@ assert ".vm-state/cloud-app-*.png" in workflow
 assert "test_apps:" in workflow and "APPS_SMOKE:" in workflow
 assert "TITANOS_VM_INSTALL_TEST=0" in workflow
 assert "TITANOS_VM_HEADLESS=1" in workflow
-assert '[[ "$GUEST_MODE" == 1920x1080 ]]' in workflow
+assert '1920x1080) ram=2048' in workflow
+assert '3840x2160) ram=3072' in workflow
+assert 'Application smoke requires 1920x1080' not in workflow
 assert "key('ctrl', 'c')" in commands
 print("PASS: four installed app GUI actions are allowlisted and cloud-tested without host disks")

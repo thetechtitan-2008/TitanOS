@@ -37,6 +37,7 @@ for check in \
   tests/test-cloud-app-smoke.py \
   tests/test-premium-appearance.py \
   tests/test-theme-refresh-queue.py \
+  tests/test-theme-refresh-process.py \
   tests/test-theme-icon-families.py \
   tests/test-premium-contrast.py \
   tests/test-display-advice-and-autostart.py \
