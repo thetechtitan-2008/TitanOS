@@ -60,7 +60,7 @@ jobs:
   headless-boot:
     if: github.repository == 'thetechtitan-2008/TitanOS'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,7 +69,7 @@ jobs:
       - name: Install QEMU on isolated cloud runner
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils file
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils file python3-gi gir1.2-gdkpixbuf-2.0 librsvg2-common
 
       - name: Download and verify private TitanOS ISO
         env:
@@ -184,6 +184,10 @@ jobs:
             sleep 120
             perl scripts/vm-monitor.pl screenshot
             cp .vm-state/screen.png .vm-state/cloud-boot-1920x1080-late.png
+            # A titlebar over bare wallpaper is NOT a painted GTK app.
+            # Earlier cloud jobs incorrectly passed that incomplete state.
+            /usr/bin/python3 tests/verify-live-welcome-frame.py \
+              .vm-state/cloud-boot-1920x1080-late.png --theme original
           fi
           if [[ "$GUEST_MODE" == 3840x2160 ]]; then
             # The diagnostic runs only inside this disposable VM. Capture
@@ -297,9 +301,26 @@ jobs:
               perl scripts/vm-guest-ui-smoke.pl "theme_$theme"
               sleep 7
               perl scripts/vm-monitor.pl tty7
-              sleep 38
-              perl scripts/vm-monitor.pl screenshot
-              cp .vm-state/screen.png ".vm-state/cloud-theme-${theme_step}-${theme}.png"
+              # Visual repaint on a slow, software-rendered QEMU desktop
+              # may lag behind the successfully saved Xfce preference.
+              # Reject stale wallpaper/window frames instead of declaring
+              # success after blindly sleeping for a fixed period.
+              theme_painted=0
+              for repaint_attempt in 1 2 3 4; do
+                sleep 24
+                perl scripts/vm-monitor.pl screenshot
+                cp .vm-state/screen.png ".vm-state/cloud-theme-${theme_step}-${theme}.png"
+                if /usr/bin/python3 tests/verify-live-welcome-frame.py \
+                    ".vm-state/cloud-theme-${theme_step}-${theme}.png" --theme "$theme"; then
+                  theme_painted=1
+                  break
+                fi
+                echo "Theme $theme not yet visibly repainted (attempt $repaint_attempt/4)"
+              done
+              if [[ "$theme_painted" != 1 ]]; then
+                echo "FAILED: theme $theme did not visibly repaint; screenshot preserved." >&2
+                exit 1
+              fi
               perl scripts/vm-monitor.pl tty2
               sleep 3
               perl scripts/vm-guest-readonly.pl theme_current

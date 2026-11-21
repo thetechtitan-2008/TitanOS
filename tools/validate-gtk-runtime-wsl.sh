@@ -21,6 +21,7 @@ export GDK_BACKEND=x11
 "$ROOT/chroot/usr/bin/python3" tests/verify-installed-uefi-greeter.py \
   docs/evidence/stage5-installed-uefi-greeter-ephemeral-20261122.png
 "$ROOT/chroot/usr/bin/python3" tests/test-installed-greeter-validator.py
+"$ROOT/chroot/usr/bin/python3" tests/test-live-welcome-validator.py
 # Separate real GTK runtime processes with 2× device-pixel scaling. This
 # checks both actual app windows (not merely theme definitions). 4K physical
 # output, dock and proprietary third-party apps still require live-guest QA.
