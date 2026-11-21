@@ -14,6 +14,7 @@ export GDK_BACKEND=x11
 "$ROOT/chroot/usr/bin/python3" tests/validate-premium-wallpapers-runtime.py
 "$ROOT/chroot/usr/bin/python3" tests/validate-premium-gtk-ui.py
 "$ROOT/chroot/usr/bin/python3" tests/validate-welcome-live-themes.py
+"$ROOT/chroot/usr/bin/python3" tests/validate-installed-app-catalog-runtime.py
 # Separate real GTK runtime processes with 2× device-pixel scaling. This
 # checks both actual app windows (not merely theme definitions). 4K physical
 # output, dock and proprietary third-party apps still require live-guest QA.
