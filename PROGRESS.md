@@ -1048,3 +1048,11 @@ The first laptop download attempt revealed that legacy `releases/` is root-owned
 Added `.github/workflows/iso-smoke.yml` to run a separate standard-VGA, **diskless** QEMU boot/screendump in a disposable GitHub runner using the private release, and upload the resulting framebuffer as a private workflow artifact. This avoids depending on the slow laptop download and introduces no host storage writes or experimental virgl driver. A framebuffer artifact is only evidence of QEMU drawing; actual desktop content must be visually reviewed before signoff. Source and YAML validation, GitHub execution and cloud screenshot results must be tracked independently.
 
 The Stage 1–6 report in `docs/STAGE-PROGRESS.md` remains at 4/6 completed **alpha** stage milestones and around 78% estimated weighted stage progress (Stage 5 ~70% estimate, Stage 6 0%). No new Stage 5 signoff or physical GPU result is claimed.
+
+## 21 November 2026 — Cloud QEMU early screenshot and slower TCG retry
+
+Cloud Actions `44885866768` finished all automated steps successfully: private ISO downloaded/checksummed, diskless QEMU standard-VGA framebuffer produced, 1920×1080 PNG artifact uploaded. **Visual inspection found the branded Titan Cosmos wallpaper ONLY**, with no visible dock, top bar or Welcome UI; therefore it is **not a verified full graphical desktop boot**. Runner log explicitly reported `Acceleration: tcg`, `Software emulation is slow`, 1536 MiB, one vCPU. This explains why the initial ~95-second capture may be premature; it does not identify a real hardware acceleration regression.
+
+Modified `.github/workflows/iso-smoke.yml` to use 2048 MiB/2 vCPUs on the isolated cloud runner and collect **early, middle and late** frames across ~345 seconds, without attaching disk or enabling unsafe GL. The previous successful run and private ISO release are preserved. A newly triggered workflow must still pass and have its actual final screenshot visually reviewed; do not count the presence of any PNG as full desktop acceptance.
+
+Local 1.8 GB ISO fetch is continuing under the user-owned `.vm-state/cloud-releases` directory; no local ISO was overwritten, no host sudo requested. Stage 5 remains approximately 70% planning estimate and NOT signed off. GPU acceleration remains the last task, after non-GPU boot, installed-session and 4K all-app checks.

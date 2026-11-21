@@ -23,7 +23,7 @@ jobs:
   headless-boot:
     if: github.repository == 'thetechtitan-2008/TitanOS'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,8 +63,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .vm-state
-          TITANOS_VM_RAM_MB=1536 \
-          TITANOS_VM_CPUS=1 \
+          TITANOS_VM_RAM_MB=2048 \
+          TITANOS_VM_CPUS=2 \
           TITANOS_VM_ACCEL=auto \
           TITANOS_VM_VIDEO=std \
           TITANOS_VM_VIDEO_RES=1920x1080 \
@@ -92,13 +92,22 @@ jobs:
           [[ "$ready" == 1 ]] || { echo "QMP never became ready" >&2; exit 1; }
           sleep 12
           perl scripts/vm-monitor.pl enter >/dev/null
-          sleep 95
+          # GitHub's standard runner lacks /dev/kvm in this configuration.
+          # Software TCG reaches TitanOS wallpaper before Xfce panels/apps.
+          # Capture three bounded checkpoints instead of accepting the first.
+          sleep 100
           perl scripts/vm-monitor.pl screenshot
-          file .vm-state/screen.png
-          file .vm-state/screen.png | grep -q '1920 x 1080'
+          cp .vm-state/screen.png .vm-state/cloud-boot-early.png
+          sleep 135
+          perl scripts/vm-monitor.pl screenshot
+          cp .vm-state/screen.png .vm-state/cloud-boot-middle.png
+          sleep 110
+          perl scripts/vm-monitor.pl screenshot
           cp .vm-state/screen.png .vm-state/cloud-boot-1920x1080.png
-          echo "Captured real QEMU framebuffer. Manual visual review is still required."
-          echo "This does not certify a full GTK desktop, 4K performance, or GPU acceleration."
+          file .vm-state/cloud-boot-1920x1080.png
+          file .vm-state/cloud-boot-1920x1080.png | grep -q '1920 x 1080'
+          echo "Captured real QEMU frames at three boot phases. Visual review is required."
+          echo "A wallpaper-only capture does NOT establish a loaded Xfce session."
 
       - name: Upload cloud-boot screenshot and VM diagnostics
         if: always()
@@ -106,6 +115,8 @@ jobs:
         with:
           name: titanos-cloud-boot-${{ github.run_number }}
           path: |
+            .vm-state/cloud-boot-early.png
+            .vm-state/cloud-boot-middle.png
             .vm-state/cloud-boot-1920x1080.png
             .vm-state/cloud-qemu.log
           if-no-files-found: warn
