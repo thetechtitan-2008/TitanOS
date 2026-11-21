@@ -1,0 +1,35 @@
+# TitanOS Stage 5 — Acceptance Register
+
+**Status:** In progress (source implementation and live-theme tests substantially advanced; release-quality graphics not signed off)
+**Date:** 2026-11-21
+**Project:** Existing `~/my-os` Debian 13 / Xfce TitanOS, **not a new OS**.
+
+## Verified
+
+| Requirement | Evidence | Scope |
+|---|---|---|
+| Bootable updated live ISO | `scripts/release-check.sh`, SHA-256, 301 asset comparison | Bootable BIOS/UEFI manifest; successful BIOS live guest |
+| Five premium themes | `docs/evidence/stage5-live-{obsidian,aurora,pearl,imperial,cosmos}-1080p-20261121.png` | Actual diskless QEMU/Xfce guest |
+| 1920×1080 proportions | `docs/evidence/stage5-rebuilt-xrandr-20261121.png` | Real XRandR guest mode |
+| 3840×2160 and 2× HiDPI | `docs/evidence/stage5-live-pearl-4k-hidpi2-reopened-20261121.png` | Actual guest at 4K; GTK app was restarted |
+| Five 4K wallpaper sources | `tests/validate-premium-wallpapers-runtime.py` | Native GTK GdkPixbuf rasterization |
+| Palette and rollback | `tests/test-premium-appearance.py` | Mocked Xfce settings, with failure injection |
+| Persistence across **separate processes** | `tests/test-appearance-persistence-process.py` | Temporary simulated profile; NOT installed guest reboot |
+| Accessibility: reduced motion, scaling controls | `tests/validate-premium-gtk-ui.py` | GTK runtime and source checks |
+| Welcome crossfade timings | `docs/evidence/stage5-wslg-motion-{1x,2x}-20261121.json` | WSLg only; 12 transitions/scale |
+| Installed-VM resource safety | `tests/test-vm-launch-guards.py`; rejected unsafe 3 GiB request | WSL host test; never attached a disk |
+
+## Still blocked or unverified
+
+- **GPU acceleration:** safe std-VGA QEMU reports Mesa llvmpipe, `Accelerated: no`. Do not reenable previously soft-locking `virtio-gpu-gl-pci` without a separately verified recovery and stable GPU stack.
+- **Sustained native 4K 60 FPS:** no complete guest/physical hardware frame-pacing or latency results. WSLg GTK frame clock is not a substitute.
+- **Full-window blur/open/close/minimize physics:** Xfwm4 has limits. Not implemented or certified as a native compositor effect; preserving functional apps and driver stability takes precedence.
+- **Installed-system persistence:** new themes/HiDPI need test in an actually installed, isolated QCOW2 across login, logout and reboot. The existing Stage 2 installed test image predates Stage 5 and must not be overwritten.
+- **Real hardware:** Wi-Fi, Bluetooth, sound, suspend/resume, multi-display scaling, 4K hardware GPU, installer recovery, updates, and security release tests.
+- **Source/ISO parity:** latest source changes after the last ISO must be packaged by existing privileged `scripts/rebuild.sh` before live acceptance claims can apply to them. Use `scripts/release-check.sh` afterwards.
+
+## Preservation and rollback
+
+Keep working on the existing Git feature branch and checkpoint before edits. Preserve the last working ISO and checksum (the rebuild script archives prior releases); do not touch Windows partitions or an external SSD. Test graphics in disposable diskless QEMU with standard VGA. Never report a simulated test as a reboot or a software renderer as accelerated GPU.
+
+**Stage 5 is complete only once all critical acceptance requirements have independent runtime evidence.**

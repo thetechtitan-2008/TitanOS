@@ -16,6 +16,19 @@ appearance = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(appearance)
 with tempfile.TemporaryDirectory() as temp:
     appearance.STATE = Path(temp) / "state"
+    assert appearance.current_theme_id() == "cosmos"
+    appearance.STATE.mkdir(parents=True)
+    (appearance.STATE / "appearance-current.json").write_text(
+        '{"theme":"pearl","name":"Titan Pearl"}')
+    assert appearance.current_theme_id() == "pearl"
+    # Validate the exact live GTK CSS palette for all five theme variants,
+    # including Pearl's light foreground contrast and matching title chrome.
+    for theme in appearance.THEMES:
+        palette = appearance.panel_css(theme)
+        assert theme["bg"].encode() in palette
+        assert theme["fg"].encode() in palette
+        provider = Gtk.CssProvider()
+        provider.load_from_data(palette)
     # Build and show the UI without entering a persistent GTK main loop.
     original_main = Gtk.main
     Gtk.main = lambda: None

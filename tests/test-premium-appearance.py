@@ -43,6 +43,7 @@ with tempfile.TemporaryDirectory() as temp:
         ("xsettings", "/Net/ThemeName"): "Arc-Dark",
         ("xsettings", "/Net/IconThemeName"): "Titan-Cosmos",
         ("xfwm4", "/general/theme"): "Titan-Cosmos",
+        ("xfwm4", "/general/workspace_count"): "3",
         ("xfwm4", "/general/use_compositing"): "false",
     }
 
@@ -100,6 +101,8 @@ with tempfile.TemporaryDirectory() as temp:
     assert properties[("xfwm4", "/general/use_compositing")] == "false", "Theme changes must preserve the GPU-safe compositor preference"
     assert properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace0/image-style")] == "5"
     assert "titan-aurora.svg" in properties[("xfce4-desktop", "/backdrop/screen0/monitor0/last-image")]
+    assert "titan-aurora.svg" in properties[("xfce4-desktop", "/backdrop/screen0/monitorVirtual-1/workspace2/last-image")], "Additional Xfce workspaces must match the selected theme"
+    assert properties[("xfwm4", "/general/workspace_count")] == "3", "Never change user's workspace count"
     assert app.CSS_PATH.read_text().startswith(original_css.rstrip())
     assert app.CSS_PATH.read_text().count(app.BEGIN) == 1
 
@@ -158,6 +161,17 @@ with tempfile.TemporaryDirectory() as temp:
         assert image.endswith("titan-" + variant + ".svg")
         assert app.CSS_PATH.read_text().count(app.BEGIN) == 1
         assert properties[("xfwm4", "/general/use_compositing")] == "false"
+
+    # Absent, malformed and excessively high workspace counts must not
+    # trigger an unbounded number of Xfconf writes on an unstable guest.
+    properties.pop(("xfwm4", "/general/workspace_count"))
+    assert list(app.workspace_indices()) == [0, 1]
+    properties[("xfwm4", "/general/workspace_count")] = "not-a-number"
+    assert list(app.workspace_indices()) == [0, 1]
+    properties[("xfwm4", "/general/workspace_count")] = "9999"
+    assert list(app.workspace_indices()) == [0, 1]
+    properties[("xfwm4", "/general/workspace_count")] = "4"
+    assert list(app.workspace_indices()) == [0, 1, 2, 3]
 
     # GNOME/GTK4 tooling is optional on installations with only Xfce.
     # The core theme must still apply if that schema is unavailable.

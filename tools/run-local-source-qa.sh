@@ -35,6 +35,7 @@ for check in \
   tests/validate-window-theme.py \
   tests/validate-app-hub.py \
   tests/test-premium-appearance.py \
+  tests/test-appearance-persistence-process.py \
   tests/desktop-startup.py
 do
   "$PYTHON" "$check"

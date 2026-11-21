@@ -66,6 +66,23 @@ def xfget(channel, key):
     return result.stdout.strip() if result.returncode == 0 else None
 
 
+def workspace_indices():
+    """Cover current workspaces without modifying the user's workspace count.
+
+    Xfce starts with two in our desktop template. Users can add workspaces;
+    restricting wallpaper changes to 0/1 would leave later workspaces using
+    an unrelated theme. Clamp malformed or extreme Xfconf values for safety.
+    """
+    raw = xfget("xfwm4", "/general/workspace_count")
+    try:
+        count = int(raw)
+    except (TypeError, ValueError):
+        count = 2
+    if not 1 <= count <= 16:
+        count = 2
+    return range(count)
+
+
 def xfset(channel, key, kind, value):
     command = ["xfconf-query", "-c", channel, "-p", key]
     if xfget(channel, key) is None:
@@ -222,7 +239,7 @@ def apply_theme(theme_id):
         ("xfce4-panel", "/panels/dark-mode", "bool", str(not theme["light"]).lower()),
     ]
     for index, monitor in enumerate(monitors):
-        for workspace in (0, 1):
+        for workspace in workspace_indices():
             key = f"/backdrop/screen{screen}/monitor{monitor}/workspace{workspace}"
             changes.extend([
                 ("xfce4-desktop", key + "/last-image", "string", str(wallpaper)),
@@ -334,6 +351,42 @@ def set_display_scale(scale):
     xfset("xsettings", "/Gdk/WindowScalingFactor", "int", str(scale))
 
 
+def current_theme_id():
+    """Existing selection for Appearance panel colors; safe on first boot."""
+    try:
+        saved = json.loads((STATE / "appearance-current.json").read_text())
+        if saved.get("theme") in THEME_BY_ID:
+            return saved["theme"]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return "cosmos"
+
+
+def panel_css(theme):
+    """Small theme-aware GTK3 Appearance palette; independent of compositor."""
+    return f"""
+window.titan-appearance {{ background-color: {theme['bg']}; color: {theme['fg']}; }}
+.titan-appearance label {{ color: {theme['fg']}; }}
+.titan-appearance .titan-kicker {{ color: {theme['accent']}; font-size: 12px; font-weight: 700; }}
+.titan-appearance .titan-subtle {{ color: {theme['muted']}; }}
+.titan-appearance .titan-state {{ background-color: {theme['surface']}; padding: 12px 14px;
+  border: 1px solid {theme['accent2']}; border-radius: 12px; }}
+.titan-appearance .titan-theme-row {{ background-color: {theme['surface']};
+  border: 1px solid {theme['accent2']}; border-radius: 16px; padding: 10px;
+  transition: background-color 160ms ease-out, border-color 180ms ease-out; }}
+.titan-appearance .titan-theme-row:hover {{ background-color: {theme['dock']};
+  border-color: {theme['accent']}; }}
+.titan-appearance button.titan-action {{ background-image: none;
+  background-color: {theme['dock']}; color: {theme['fg']};
+  border: 1px solid {theme['accent']}; border-radius: 10px; padding: 9px 16px;
+  transition: background-color 150ms ease-out; }}
+.titan-appearance button.titan-action:hover {{ background-color: {theme['panel']}; }}
+.titan-appearance button.titan-restore {{ background-image: none;
+  background-color: {theme['surface']}; color: {theme['fg']};
+  border-radius: 10px; border: 1px solid {theme['accent2']}; padding: 8px 14px; }}
+""".encode("utf-8")
+
+
 def gui():
     import gi
     gi.require_version("Gtk", "3.0")
@@ -347,27 +400,7 @@ def gui():
     app.set_default_size(min(770, max(580, screen.get_width() - 90)),
                          min(670, max(440, screen.get_height() - 100)))
     app.set_position(Gtk.WindowPosition.CENTER)
-    appearance_css = b"""
-window.titan-appearance { background-color: #0b1227; color: #eef4ff; }
-.titan-appearance label { color: #eef4ff; }
-.titan-appearance .titan-kicker { color: #7fe1e9; font-size: 12px; font-weight: 700; }
-.titan-appearance .titan-subtle { color: #b4c5df; }
-.titan-appearance .titan-state { background-color: #172844; padding: 12px 14px;
-  border: 1px solid #38547a; border-radius: 12px; }
-.titan-appearance .titan-theme-row { background-color: #15213b;
-  border: 1px solid #33486d; border-radius: 16px; padding: 10px;
-  transition: background-color 160ms ease-out, border-color 180ms ease-out; }
-.titan-appearance .titan-theme-row:hover { background-color: #203254;
-  border-color: #90a8f2; }
-.titan-appearance button.titan-action { background-image: none;
-  background-color: #353360; color: #f4f5ff; border: 1px solid #7d80c1;
-  border-radius: 10px; padding: 9px 16px;
-  transition: background-color 150ms ease-out; }
-.titan-appearance button.titan-action:hover { background-color: #51508b; }
-.titan-appearance button.titan-restore { background-image: none;
-  background-color: #1d2943; color: #dce7ff; border-radius: 10px;
-  border: 1px solid #5c759a; padding: 8px 14px; }
-"""
+    appearance_css = panel_css(THEME_BY_ID[current_theme_id()])
     provider = Gtk.CssProvider()
     provider.load_from_data(appearance_css)
     Gtk.StyleContext.add_provider_for_screen(
@@ -410,6 +443,7 @@ window.titan-appearance { background-color: #0b1227; color: #eef4ff; }
     def activate(_button, theme_id):
         try:
             apply_theme(theme_id)
+            provider.load_from_data(panel_css(THEME_BY_ID[theme_id]))
             status.set_text("Current: " + current_theme() + " — saved in your user profile")
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             error(exc)
@@ -447,6 +481,7 @@ window.titan-appearance { background-color: #0b1227; color: #eef4ff; }
     def undo_action(_button):
         try:
             rollback()
+            provider.load_from_data(panel_css(THEME_BY_ID[current_theme_id()]))
             status.set_text("Restored earlier appearance settings")
         except (OSError, ValueError, RuntimeError) as exc:
             error(exc)

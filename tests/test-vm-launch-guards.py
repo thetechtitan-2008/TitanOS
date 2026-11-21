@@ -59,6 +59,10 @@ assert 'std|virtio)' in installed
 assert '-vga "$VIDEO"' in installed
 assert 'VIDEO_RES="${TITANOS_VM_VIDEO_RES:-auto}"' in installed
 assert '1920x1080|2560x1440)' in installed
+assert 'RAM="${TITANOS_VM_RAM_MB:-1536}"' in installed
+assert 'free_kb < RAM * 1024 + 786432' in installed
+assert 'Refusing low-headroom WSL installed guest' in installed
+assert 'TITANOS_VM_ALLOW_LOW_HEADROOM' in installed
 assert '"${VIDEO_ARGS[@]}"' in installed
 assert "-cdrom" not in installed, "Installed boot must not depend on the live ISO"
 print("PASS: preview VM and installed-boot launcher source guardrails.")

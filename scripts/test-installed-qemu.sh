@@ -20,12 +20,27 @@ qemu-img info "$DISK" | grep -q 'file format: qcow2' || {
 if qemu-img info "$DISK" | grep -q '^backing file:'; then
   echo "Refusing QCOW2 with an external backing file" >&2; exit 1
 fi
-RAM="${TITANOS_VM_RAM_MB:-2048}"
+# WSL2 usually has <4 GiB total RAM on this laptop. Start small and
+# retain an override for richer test environments.
+RAM="${TITANOS_VM_RAM_MB:-1536}"
 CPUS="${TITANOS_VM_CPUS:-2}"
 [[ "$RAM" =~ ^[0-9]+$ && "$CPUS" =~ ^[0-9]+$ ]] || exit 1
 (( RAM >= 1024 && RAM <= 3072 && CPUS >= 1 && CPUS <= 4 )) || {
   echo "Invalid VM resource settings" >&2; exit 1;
 }
+# Like the live-ISO launcher, protect WSL's host memory headroom before
+# attaching even a disposable installed guest. No drive is opened if rejected.
+if grep -qi microsoft /proc/version 2>/dev/null; then
+  free_kb="$(awk '/^MemAvailable:/ {print $2; exit}' /proc/meminfo)"
+  if [[ "$free_kb" =~ ^[0-9]+$ ]] && (( free_kb < RAM * 1024 + 786432 )); then
+    if [[ "${TITANOS_VM_ALLOW_LOW_HEADROOM:-0}" != 1 ]]; then
+      echo "Refusing low-headroom WSL installed guest: ${RAM} MiB requested with only $((free_kb / 1024)) MiB available." >&2
+      echo "Retain >=768 MiB host headroom or lower TITANOS_VM_RAM_MB. Manual override: TITANOS_VM_ALLOW_LOW_HEADROOM=1." >&2
+      exit 1
+    fi
+    echo "WARNING: low-headroom installed VM override may freeze WSL." >&2
+  fi
+fi
 command -v qemu-system-x86_64 >/dev/null
 MODE="${TITANOS_VM_ACCEL:-auto}"
 case "$MODE" in
