@@ -37,6 +37,7 @@ jobs:
         run: |
           python3 tests/validate-window-theme.py
           python3 tests/validate-app-hub.py
+          python3 tests/test-cloud-app-smoke.py
           perl -c scripts/vm-guest-ui-smoke.pl
       - name: Install GTK3 parser for headless style checks
         run: |

@@ -34,6 +34,7 @@ for check in \
   tests/test-vm-launch-guards.py \
   tests/validate-window-theme.py \
   tests/validate-app-hub.py \
+  tests/test-cloud-app-smoke.py \
   tests/test-premium-appearance.py \
   tests/test-theme-icon-families.py \
   tests/test-premium-contrast.py \

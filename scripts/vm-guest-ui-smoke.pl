@@ -12,6 +12,10 @@ my %allowlisted = (
     software => "DISPLAY=:0 gnome-software",
     appearance => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py",
     files => "DISPLAY=:0 thunar",
+    media_player => "DISPLAY=:0 parole",
+    image_viewer => "DISPLAY=:0 ristretto",
+    calculator => "DISPLAY=:0 galculator",
+    calendar => "DISPLAY=:0 gsimplecal",
     theme_original => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply original",
     theme_imperial => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply imperial",
     # This changes only a disposable guest user preference, not its host.
@@ -26,7 +30,7 @@ my %allowlisted = (
     desktop_reload => "xfdesktop --reload",
     wallpaper_legacy_path => "xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-path -s /usr/share/backgrounds/titanos/cinematic-blackhole.png",
 );
-die "Usage: vm-guest-ui-smoke.pl software|appearance|files|theme_original|theme_imperial|prefer_dark|read_dark|display_1440|display_1080|wallpaper_legacy|wallpaper_legacy_path|desktop_reload\n"
+die "Usage: vm-guest-ui-smoke.pl software|appearance|files|media_player|image_viewer|calculator|calendar|theme_original|theme_imperial|prefer_dark|read_dark|display_1440|display_1080|wallpaper_legacy|wallpaper_legacy_path|desktop_reload\n"
     unless (@ARGV == 1 && exists $allowlisted{$ARGV[0]});
 
 my $root = abs_path("$Bin/..");
@@ -58,6 +62,8 @@ sub key {
     send_command('{"execute":"send-key","arguments":{"keys":[' . $keys . '],"hold-time":75}}');
     usleep(300000); # Slow TCG graphics must not drop guest keystrokes.
 }
+key('ctrl', 'c'); # Stop any previous foreground GUI command in this disposable tty.
+usleep(400000);
 key('ctrl', 'u'); # Discard any incomplete text after TCG guest lag.
 my $command = $allowlisted{$ARGV[0]};
 for my $char (split //, $command) {

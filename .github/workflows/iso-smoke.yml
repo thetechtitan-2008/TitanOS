@@ -35,6 +35,11 @@ on:
         options:
           - "std"
           - "virtio"
+      test_apps:
+        description: "Launch and capture four real desktop utility apps at 1080p"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -43,7 +48,7 @@ permissions:
 # Avoid repeated software-emulated 4K tests of the same target while still
 # allowing separate 1080p/4K and standard/non-GL Virtio comparisons.
 concurrency:
-  group: titanos-smoke-${{ github.ref }}-${{ inputs.display_resolution || '1920x1080' }}-${{ inputs.video_adapter || 'std' }}
+  group: titanos-smoke-${{ github.ref }}-${{ inputs.display_resolution || '1920x1080' }}-${{ inputs.video_adapter || 'std' }}-${{ inputs.test_apps && 'apps' || 'desktop' }}
   cancel-in-progress: true
 
 jobs:
@@ -105,6 +110,7 @@ jobs:
         env:
           GUEST_MODE: ${{ inputs.display_resolution || '1920x1080' }}
           GUEST_VIDEO: ${{ inputs.video_adapter || 'std' }}
+          APPS_SMOKE: ${{ inputs.test_apps && '1' || '0' }}
         run: |
           set -euo pipefail
           mkdir -p .vm-state
@@ -222,6 +228,27 @@ jobs:
             perl scripts/vm-monitor.pl screenshot
             cp .vm-state/screen.png .vm-state/cloud-hidpi-original-tty.png
           fi
+          # Optional functional application integration on a disposable guest.
+          # These real launch targets are installed Debian packages, not
+          # visual mockups; the VM has no writable host or physical disk.
+          if [[ "$APPS_SMOKE" == 1 ]]; then
+            [[ "$GUEST_MODE" == 1920x1080 ]] || {
+              echo "Application smoke requires 1920x1080" >&2; exit 1;
+            }
+            for app in calculator image_viewer media_player calendar; do
+              perl scripts/vm-monitor.pl tty2
+              sleep 2
+              perl scripts/vm-guest-ui-smoke.pl "$app"
+              sleep 5
+              perl scripts/vm-monitor.pl tty7
+              sleep 32
+              perl scripts/vm-monitor.pl screenshot
+              cp .vm-state/screen.png ".vm-state/cloud-app-$app.png"
+              perl scripts/vm-monitor.pl close-window
+              sleep 2
+            done
+            echo "Captured actual calculator, photo, media and calendar GUIs for visual review."
+          fi
           echo "Captured guest QEMU frames. A wallpaper or EDID alone does NOT certify full GTK/HiDPI readiness."
           echo "Inspect the actual desktop and optional tty2 scaling screenshot."
 
@@ -241,6 +268,7 @@ jobs:
             .vm-state/cloud-hidpi-imperial-tty.png
             .vm-state/cloud-hidpi-original.png
             .vm-state/cloud-hidpi-original-tty.png
+            .vm-state/cloud-app-*.png
             .vm-state/cloud-qemu.log
           if-no-files-found: error
           include-hidden-files: true
