@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import uuid
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]  # / in installed system; config/includes.chroot in source
@@ -234,22 +235,23 @@ def save_user_preference(channel, key, kind, value, filename, data):
 
 
 def session_refresh():
-    """Request a live desktop refresh without blocking or failing a saved theme.
+    """Queue a latest-wins repaint without blocking a committed theme choice.
 
-    Under slow QEMU/TCG and high-DPI graphics, `xfdesktop --reload` can take
-    longer than the eight-second timeout for ordinary settings queries.
-    Theme preferences and rollback are already committed at this point.
-    Run only these fixed desktop commands without waiting: a lagging panel
-    must never produce a traceback or invalidate a successful theme change.
+    Launching independent xfdesktop reloads for consecutive themes allowed an
+    older 4K software-rendered repaint to overtake a newer selection. A small
+    unprivileged worker serializes refreshes with a per-user file lock and
+    coalesces duplicate requests; the saved Xfce settings remain authoritative.
     """
-    for command in (["xfdesktop", "--reload"], ["xfce4-panel", "-r"]):
-        try:
-            subprocess.Popen(command, stdout=subprocess.DEVNULL,
-                             stderr=subprocess.DEVNULL, start_new_session=True)
-        except OSError:
-            # A desktop component may be missing in a minimal Xfce session.
-            # The committed settings remain intact for next login.
-            continue
+    try:
+        atomic_write(STATE / "appearance-refresh-request.json",
+                     json.dumps({"generation": uuid.uuid4().hex}))
+        subprocess.Popen([sys.executable, str(HERE / "refresh-desktop.py")],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+    except OSError:
+        # Never roll back an already saved theme solely because the desktop
+        # session is unavailable; next-login theme sync will still recover it.
+        pass
 
 
 def theme_property_changes(theme):

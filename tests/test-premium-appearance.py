@@ -20,17 +20,27 @@ assert set(app.THEME_BY_ID) == {"original", "cosmos", "pearl", "aurora", "imperi
 assert not app.validate_assets(), app.validate_assets()
 assert app.THEMES[0]["id"] == "original"
 assert len(app.THEMES) == 6
-# Real cloud 4K QEMU demonstrated that xfdesktop --reload could hang beyond
-# eight seconds AFTER saved Imperial settings were committed. Neither a
-# missing desktop process nor a slow one may break a theme switch.
-with mock.patch.object(app, "run", side_effect=AssertionError("Blocking desktop refresh")):
-    with mock.patch.object(app.subprocess, "Popen") as launches:
-        launches.side_effect = [OSError("xfdesktop temporarily unavailable"), object()]
-        app.session_refresh()
-        assert [c.args[0] for c in launches.call_args_list] == [
-            ["xfdesktop", "--reload"], ["xfce4-panel", "-r"]]
-        assert all(c.kwargs.get("start_new_session") is True
-                   for c in launches.call_args_list)
+# Real 4K TCG exposed out-of-order desktop repaints. Refresh must queue
+# per-user generations without running blocking desktop commands on the UI path.
+with tempfile.TemporaryDirectory() as refresh_temp:
+    old_state = app.STATE
+    app.STATE = Path(refresh_temp) / "state"
+    try:
+        with mock.patch.object(app, "run", side_effect=AssertionError("Blocking desktop refresh")):
+            with mock.patch.object(app.subprocess, "Popen") as launches:
+                launches.side_effect = [OSError("desktop temporarily unavailable"), object()]
+                app.session_refresh()
+                queued = app.STATE / "appearance-refresh-request.json"
+                first = json.loads(queued.read_text())["generation"]
+                app.session_refresh()
+                second = json.loads(queued.read_text())["generation"]
+                assert first != second
+                assert len(launches.call_args_list) == 2
+                assert all(Path(c.args[0][-1]).name == "refresh-desktop.py"
+                           and c.kwargs.get("start_new_session") is True
+                           for c in launches.call_args_list)
+    finally:
+        app.STATE = old_state
 for theme in app.THEMES:
     wp, wm = app.asset_locations(theme)
     if theme["id"] == "original":

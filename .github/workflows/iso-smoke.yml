@@ -215,6 +215,14 @@ jobs:
             sleep 5
             perl scripts/vm-monitor.pl screenshot
             cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial-tty.png
+            # A 4K TCG wallpaper repaint can take longer than the saved
+            # state update; inspect the settled desktop before switching back.
+            perl scripts/vm-monitor.pl tty7
+            sleep 50
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial-settled.png
+            perl scripts/vm-monitor.pl tty2
+            sleep 2
             perl scripts/vm-guest-ui-smoke.pl theme_original
             sleep 6
             perl scripts/vm-monitor.pl tty7
@@ -227,6 +235,16 @@ jobs:
             sleep 5
             perl scripts/vm-monitor.pl screenshot
             cp .vm-state/screen.png .vm-state/cloud-hidpi-original-tty.png
+            # Compare the actual Xfce wallpaper property to TitanOS's saved
+            # theme ID; a saved ID alone cannot prove the desktop repainted.
+            perl scripts/vm-guest-readonly.pl wallpaper_active
+            sleep 5
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-original-xfconf-tty.png
+            perl scripts/vm-monitor.pl tty7
+            sleep 85
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-original-settled.png
           fi
           # Optional functional application integration on a disposable guest.
           # These real launch targets are installed Debian packages, not
@@ -266,8 +284,11 @@ jobs:
             .vm-state/cloud-hidpi-files.png
             .vm-state/cloud-hidpi-imperial.png
             .vm-state/cloud-hidpi-imperial-tty.png
+            .vm-state/cloud-hidpi-imperial-settled.png
             .vm-state/cloud-hidpi-original.png
             .vm-state/cloud-hidpi-original-tty.png
+            .vm-state/cloud-hidpi-original-xfconf-tty.png
+            .vm-state/cloud-hidpi-original-settled.png
             .vm-state/cloud-app-*.png
             .vm-state/cloud-qemu.log
           if-no-files-found: error

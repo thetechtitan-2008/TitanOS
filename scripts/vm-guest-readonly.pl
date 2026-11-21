@@ -27,9 +27,10 @@ my %commands = (
     pkg_repos => 'pkcon get-repo-list',
     guest_network => 'nmcli general status',
     wallpaper_properties => 'xfconf-query -c xfce4-desktop -lv',
+    wallpaper_active => 'xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitorVirtual-1/workspace0/last-image',
 );
 my $action = $ARGV[0] // '';
-die "Use: probe, display, display_scale, renderer, theme_current, theme_assets, theme_wm, processes, memory, software_version, files_version, browser_version, editor_version, xorg_vt, pkg_service, pkg_repos, guest_network, wallpaper_properties (guest tty2 only)\n"
+die "Use: probe, display, display_scale, renderer, theme_current, theme_assets, theme_wm, processes, memory, software_version, files_version, browser_version, editor_version, xorg_vt, pkg_service, pkg_repos, guest_network, wallpaper_properties, wallpaper_active (guest tty2 only)\n"
     unless exists $commands{$action};
 my $root = abs_path("$Bin/..");
 my $socket = IO::Socket::UNIX->new(
