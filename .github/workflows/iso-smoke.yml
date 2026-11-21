@@ -133,6 +133,19 @@ jobs:
             perl scripts/vm-monitor.pl screenshot
             cp .vm-state/screen.png .vm-state/cloud-hidpi-scale-tty.png
             perl scripts/vm-monitor.pl tty7
+            # Inspect actual 4K GTK windows, not merely the root wallpaper.
+            # All keystrokes go through allowlisted commands in disposable QEMU.
+            sleep 8
+            perl scripts/vm-guest-appearance-smoke.pl panel
+            sleep 35
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-appearance.png
+            perl scripts/vm-monitor.pl close-window
+            sleep 3
+            perl scripts/vm-monitor.pl files-shortcut
+            sleep 35
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-files.png
           fi
           echo "Captured guest QEMU frames. A wallpaper or EDID alone does NOT certify full GTK/HiDPI readiness."
           echo "Inspect the actual desktop and optional tty2 scaling screenshot."
@@ -147,6 +160,8 @@ jobs:
             .vm-state/cloud-boot-middle.png
             .vm-state/cloud-boot-*.png
             .vm-state/cloud-hidpi-scale-tty.png
+            .vm-state/cloud-hidpi-appearance.png
+            .vm-state/cloud-hidpi-files.png
             .vm-state/cloud-qemu.log
           if-no-files-found: error
           include-hidden-files: true

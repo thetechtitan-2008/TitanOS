@@ -41,6 +41,12 @@ if ($action eq "status") {
 } elsif ($action eq "software-shortcut") {
     # Guest-only Super+A binding, installed by TitanOS first-run defaults.
     execute('{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"meta_l"},{"type":"qcode","data":"a"}]}}');
+} elsif ($action eq "files-shortcut") {
+    # TitanOS's existing Super+E shortcut. This opens only the guest file manager.
+    execute('{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"meta_l"},{"type":"qcode","data":"e"}]}}');
+} elsif ($action eq "terminal-shortcut") {
+    # TitanOS's existing Super+Enter shortcut, no typed commands.
+    execute('{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"meta_l"},{"type":"qcode","data":"ret"}]}}');
 } elsif ($action eq "tty1" || $action eq "tty2" || $action eq "tty7") {
     # Diagnostic virtual-terminal switch only; no credential entry or host input.
     my $target = $action eq "tty1" ? "f1" : ($action eq "tty2" ? "f2" : "f7");
@@ -58,6 +64,6 @@ if ($action eq "status") {
 } elsif ($action eq "quit") {
     execute('{"execute":"quit"}');
 } else {
-    die "Use status, screenshot, enter, tab, shift-tab, software-shortcut, tty1, tty2, tty7, close-window, powerdown or quit\n";
+    die "Use status, screenshot, enter, tab, shift-tab, software-shortcut, files-shortcut, terminal-shortcut, tty1, tty2, tty7, close-window, powerdown or quit\n";
 }
 alarm 0;
