@@ -48,11 +48,16 @@ if ($action eq "status") {
         '{"type":"qcode","data":"ctrl"},' .
         '{"type":"qcode","data":"alt"},' .
         '{"type":"qcode","data":"' . $target . '"}]}}');
+} elsif ($action eq "close-window") {
+    # Guest-side Alt+F4, safe only when the disposable test UI has focus.
+    execute('{"execute":"send-key","arguments":{"keys":[' .
+      '{"type":"qcode","data":"alt"},' .
+      '{"type":"qcode","data":"f4"}]}}');
 } elsif ($action eq "powerdown") {
     execute('{"execute":"system_powerdown"}');
 } elsif ($action eq "quit") {
     execute('{"execute":"quit"}');
 } else {
-    die "Use status, screenshot, enter, tab, shift-tab, software-shortcut, tty1, tty2, tty7, powerdown or quit\n";
+    die "Use status, screenshot, enter, tab, shift-tab, software-shortcut, tty1, tty2, tty7, close-window, powerdown or quit\n";
 }
 alarm 0;

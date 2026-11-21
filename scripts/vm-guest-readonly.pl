@@ -12,6 +12,9 @@ my %commands = (
     probe => 'pwd',
     display => 'DISPLAY=:0 xrandr',
     renderer => 'DISPLAY=:0 glxinfo -B',
+    theme_current => 'cat /home/titan/.local/state/titanos/appearance-current.json',
+    theme_assets => 'python3 /usr/local/share/titanos/appearance.py --validate',
+    theme_wm => 'xfconf-query -c xfwm4 -p /general/theme',
     processes => 'ps -eo comm',
     memory => 'free -h',
     software_version => 'gnome-software --version',
@@ -25,7 +28,7 @@ my %commands = (
     wallpaper_properties => 'xfconf-query -c xfce4-desktop -lv',
 );
 my $action = $ARGV[0] // '';
-die "Use: probe, display, renderer, processes, memory, software_version, files_version, browser_version, editor_version, xorg_vt, pkg_service, pkg_repos, guest_network, wallpaper_properties (guest tty2 only)\n"
+die "Use: probe, display, renderer, theme_current, theme_assets, theme_wm, processes, memory, software_version, files_version, browser_version, editor_version, xorg_vt, pkg_service, pkg_repos, guest_network, wallpaper_properties (guest tty2 only)\n"
     unless exists $commands{$action};
 my $root = abs_path("$Bin/..");
 my $socket = IO::Socket::UNIX->new(
@@ -72,6 +75,10 @@ for my $char (split //, $commands{$action}) {
         send_keys('shift', 'semicolon');
     } elsif ($char eq '-') {
         send_keys('minus');
+    } elsif ($char eq '.') {
+        send_keys('dot');
+    } elsif ($char eq '/') {
+        send_keys('slash');
     } else {
         die "Unsupported guest diagnostic key\n";
     }

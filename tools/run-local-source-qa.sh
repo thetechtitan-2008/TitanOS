@@ -53,6 +53,7 @@ if command -v perl >/dev/null 2>&1; then
   perl -c scripts/vm-monitor.pl
   perl -c scripts/vm-guest-readonly.pl
   perl -c scripts/vm-guest-ui-smoke.pl
+  perl -c scripts/vm-guest-appearance-smoke.pl
 fi
 
 if [[ -n "${DISPLAY:-}" ]]; then

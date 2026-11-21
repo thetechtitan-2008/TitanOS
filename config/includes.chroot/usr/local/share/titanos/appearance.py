@@ -279,6 +279,22 @@ def set_animations(enabled):
           "true" if enabled else "false")
 
 
+def display_scale():
+    """Read persistent HiDPI; in minimal WSL previews, default safely to 1×."""
+    try:
+        result = xfget("xsettings", "/Gdk/WindowScalingFactor")
+        return 2 if result == "2" else 1
+    except (OSError, RuntimeError, subprocess.SubprocessError):
+        return 1
+
+
+def set_display_scale(scale):
+    """Opt-in per-user HiDPI scaling; no resolution, driver or GPU changes."""
+    if scale not in (1, 2):
+        raise ValueError("TitanOS supports only 1x or 2x integer GTK scaling.")
+    xfset("xsettings", "/Gdk/WindowScalingFactor", "int", str(scale))
+
+
 def gui():
     import gi
     gi.require_version("Gtk", "3.0")
@@ -413,9 +429,28 @@ window.titan-appearance { background-color: #0b1227; color: #eef4ff; }
         button.connect("clicked", select_motion, enabled)
         motion.pack_end(button, False, False, 0)
     outer.pack_start(motion, False, False, 0)
-    outer.pack_start(label("Themes and motion preferences persist on installed TitanOS. "
-                           "Live ISO sessions reset on power-off. Existing apps may need reopening "
-                           "to refresh GTK styling. Native Xfce does not offer true blur."),
+
+    scaling = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+    scaling_status = label("Display: " + str(display_scale()) + "× GTK")
+    scaling.pack_start(scaling_status, True, True, 0)
+
+    def select_scaling(_button, factor):
+        try:
+            set_display_scale(factor)
+            scaling_status.set_text("Display: " + str(factor) +
+                                    "× saved — reopen apps to apply")
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+            error(exc)
+
+    for text_value, factor in (("Standard 1×", 1), ("4K HiDPI 2×", 2)):
+        button = Gtk.Button(label=text_value)
+        button.get_style_context().add_class("titan-restore")
+        button.connect("clicked", select_scaling, factor)
+        scaling.pack_end(button, False, False, 0)
+    outer.pack_start(scaling, False, False, 0)
+    outer.pack_start(label("Themes, motion and integer HiDPI scaling persist on installed TitanOS. "
+                           "Reopen GTK apps (or sign out and back in) after changing 1×/2× scaling. "
+                           "A live ISO resets on power-off. Native Xfce does not offer true blur."),
                      False, False, 0)
     app.show_all()
     Gtk.main()

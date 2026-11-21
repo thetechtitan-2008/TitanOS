@@ -74,7 +74,18 @@ with tempfile.TemporaryDirectory() as temp:
     assert properties[("xsettings", "/Gtk/EnableAnimations")] == "false"
     app.set_animations(True)
     assert app.animations_enabled()
+    assert app.display_scale() == 1
+    app.set_display_scale(2)
+    assert app.display_scale() == 2
+    assert properties[("xsettings", "/Gdk/WindowScalingFactor")] == "2"
+    try:
+        app.set_display_scale(3)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Invalid fractional/oversize GTK scaling accepted")
     app.apply_theme("aurora")
+    assert app.display_scale() == 2, "Theme switching must not reset HiDPI"
     assert properties[("xsettings", "/Gtk/EnableAnimations")] == "true"
     assert app.current_theme() == "Titan Aurora"
     assert properties[("xfwm4", "/general/theme")] == "Titan-Aurora"
