@@ -1,0 +1,42 @@
+name: TitanOS Stage 5 private ISO small-chunk transfer probe
+on:
+  push:
+    branches:
+      - feature/cinematic-wallpapers-and-installer-guard
+    paths:
+      - .github/workflows/stage5-laptop-transfer-probe.yml
+  workflow_dispatch:
+jobs:
+  small-transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Retrieve existing verified source-matched ISO privately
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/titanos-src" "$RUNNER_TEMP/titanos-chunk"
+          gh run download 44924828523 --repo thetechtitan-2008/TitanOS \
+            --name titanos-iso-4f6b8838922b0f9493a45060cf1cda8e5b0a3a0e \
+            --dir "$RUNNER_TEMP/titanos-src"
+          cd "$RUNNER_TEMP/titanos-src"
+          sha256sum -c titanos-amd64.hybrid.iso.sha256
+          # This is ONLY a 64-MiB transport feasibility probe. Do not
+          # duplicate/upload the ~1.8 GB ISO unless the small test succeeds.
+          head -c 67108864 titanos-amd64.hybrid.iso \
+            > "$RUNNER_TEMP/titanos-chunk/titanos-iso-part-000"
+          cd "$RUNNER_TEMP/titanos-chunk"
+          sha256sum titanos-iso-part-000 > titanos-iso-part-000.sha256
+      - name: Upload one short-lived private chunk for laptop download check
+        uses: actions/upload-artifact@v4
+        with:
+          name: titanos-stage5-transfer-probe-part-000
+          path: ${{ runner.temp }}/titanos-chunk/*
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
