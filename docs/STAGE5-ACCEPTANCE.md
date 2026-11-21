@@ -105,3 +105,16 @@ The private 4K cloud QEMU run `44890340224` from source checkpoint `cb2c74e` suc
 The existing Appearance panel now computes compact width and height from GTK's **logical monitor coordinates** and places all theme/Restore/Motion/Effects/HiDPI controls in a scrollable container on compact 2× screens. In real WSLg GTK runs at GDK_SCALE=1 and 2, tested actual negotiated window size against logical available display, scroller adjustment and button access. **PASS.** Entire `bash tools/run-local-source-qa.sh` also **PASS** with all previous desktop, app, theme and graphical safeguards intact; log: `.vm-state/stage5-compact-full-source-qa.log`.
 
 These changes remain **source-only until GitHub's next unattended ISO build finishes**. A corrected 4K cloud smoke still must upload its framebuffer and guest Xfce scaling screenshot for inspection. No reboot persistence or physical GPU claim; the user's earlier instruction to leave GPU acceleration LAST is unchanged. Stage 5 stays ~75% pending actual new-ISO 4K acceptance.
+
+## 21 Nov 2026 — True 4K mode and 2× readback PASS; standard VGA visual acceptance FAILS
+
+Cloud ISO smoke run `44892320967` booted the existing private ISO `titanos-iso-d6ff09889da6` in a diskless, **software-only QEMU TCG**, with 3840×2160 standard VGA/EDID, 3 GiB RAM and 2 vCPUs. SHA-256 verification and QEMU screenshots succeeded. The guest tty2 read-only command `xfconf-query -c xsettings -p /Gdk/WindowScalingFactor` returned **2** after first login. This independently verifies the new 4K auto-HiDPI preference was actually saved at runtime, not just mocked.
+
+**4K full-desktop visual result failed:** early frame shows correctly proportioned 4K Titan Cosmos wallpaper; middle frame is entirely black, while the late frame shows a top bar, TitanOS Welcome title bar and pointer but **black/unpainted window body, wallpaper and dock**. This TCG/QEMU mode cannot be accepted as a working 4K desktop regardless of its valid 2× Xfce preference. Preserved evidence:
+- `docs/evidence/stage5-cloud-4k-standard-vga-wallpaper-20261121.png`
+- `docs/evidence/stage5-cloud-4k-standard-vga-black-ui-20261121.png`
+- `docs/evidence/stage5-cloud-4k-scale2-readback-20261121.png`
+
+To isolate display transport rather than unsafe GPU acceleration, expanded the existing *disposable cloud-only* smoke workflow with allowlisted **standard VGA versus non-GL Virtio VGA** selection (no GL acceleration, no host disk or driver changes). It will capture actual UI screenshots for both. Also added per-mode concurrency cancellation to avoid wasteful duplicate private GitHub Actions runtime. Non-GL Virtio is only a **diagnostic alternative** until visually verified; do not claim a fix in advance.
+
+The 1080p cloud ISO full-desktop PASS from `44886297434` remains valid. The 4K standard-VGA test is a real Stage 5 blocker, not a basis to raise 75% progress. Source changes in later checkpoint `259be3a` add responsive Appearance at 2×, but that checkpoint's new cloud ISO is still building; these 4K screenshots are from the earlier `d6ff098` image.

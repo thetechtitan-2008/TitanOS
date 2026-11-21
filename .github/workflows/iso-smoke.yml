@@ -23,9 +23,23 @@ on:
         options:
           - "1920x1080"
           - "3840x2160"
+      video_adapter:
+        description: "Non-GL virtual display adapter (not hardware acceleration)"
+        required: true
+        default: "std"
+        type: choice
+        options:
+          - "std"
+          - "virtio"
 
 permissions:
   contents: read
+
+# Avoid repeated software-emulated 4K tests of the same target while still
+# allowing separate 1080p/4K and standard/non-GL Virtio comparisons.
+concurrency:
+  group: titanos-smoke-${{ github.ref }}-${{ inputs.display_resolution || '1920x1080' }}-${{ inputs.video_adapter || 'std' }}
+  cancel-in-progress: true
 
 jobs:
   headless-boot:
@@ -70,6 +84,7 @@ jobs:
         shell: bash
         env:
           GUEST_MODE: ${{ inputs.display_resolution || '1920x1080' }}
+          GUEST_VIDEO: ${{ inputs.video_adapter || 'std' }}
         run: |
           set -euo pipefail
           mkdir -p .vm-state
@@ -78,10 +93,14 @@ jobs:
             3840x2160) ram=3072 ;;
             *) echo "Invalid test resolution" >&2; exit 1 ;;
           esac
+          case "$GUEST_VIDEO" in
+            std|virtio) ;;
+            *) echo "Invalid non-GL video adapter" >&2; exit 1 ;;
+          esac
           TITANOS_VM_RAM_MB="$ram" \
           TITANOS_VM_CPUS=2 \
           TITANOS_VM_ACCEL=auto \
-          TITANOS_VM_VIDEO=std \
+          TITANOS_VM_VIDEO="$GUEST_VIDEO" \
           TITANOS_VM_VIDEO_RES="$GUEST_MODE" \
           TITANOS_VM_HEADLESS=1 \
           TITANOS_VM_INSTALL_TEST=0 \
