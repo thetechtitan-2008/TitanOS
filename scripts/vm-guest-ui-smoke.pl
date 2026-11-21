@@ -17,7 +17,11 @@ my %allowlisted = (
     calculator => "DISPLAY=:0 galculator",
     calendar => "DISPLAY=:0 gsimplecal",
     theme_original => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply original",
+    theme_obsidian => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply obsidian",
+    theme_aurora => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply aurora",
+    theme_pearl => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply pearl",
     theme_imperial => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply imperial",
+    theme_cosmos => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply cosmos",
     # This changes only a disposable guest user preference, not its host.
     # Useful to check GTK4/libadwaita dark-mode consistency with Xfce.
     prefer_dark => "gsettings set org.gnome.desktop.interface color-scheme prefer-dark",
@@ -30,7 +34,7 @@ my %allowlisted = (
     desktop_reload => "xfdesktop --reload",
     wallpaper_legacy_path => "xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-path -s /usr/share/backgrounds/titanos/cinematic-blackhole.png",
 );
-die "Usage: vm-guest-ui-smoke.pl software|appearance|files|media_player|image_viewer|calculator|calendar|theme_original|theme_imperial|prefer_dark|read_dark|display_1440|display_1080|wallpaper_legacy|wallpaper_legacy_path|desktop_reload\n"
+die "Usage: vm-guest-ui-smoke.pl software|appearance|files|media_player|image_viewer|calculator|calendar|theme_original|theme_obsidian|theme_aurora|theme_pearl|theme_imperial|theme_cosmos|prefer_dark|read_dark|display_1440|display_1080|wallpaper_legacy|wallpaper_legacy_path|desktop_reload\n"
     unless (@ARGV == 1 && exists $allowlisted{$ARGV[0]});
 
 my $root = abs_path("$Bin/..");

@@ -182,6 +182,10 @@ class Welcome(Gtk.Window):
             "notify::gtk-enable-animations", self._update_motion)
         self._update_motion()
         root.pack_start(self.stack, True, True, 0)
+        # Keep first paint fast: don't instantiate the entire installed-app
+        # catalog until Applications is opened. Never hide the featured apps.
+        self._apps_catalog_loaded = False
+        self._apps_reload_source = 0
         self.buttons = {}
         self._selecting = False
         for name, title, page in (
@@ -201,6 +205,17 @@ class Welcome(Gtk.Window):
             self.buttons[name] = button
         self.buttons["start"].set_active(True)
         self.stack.set_visible_child_name("start")
+        # Installed packages can change while Welcome stays open. Observe
+        # supported GIO app metadata changes, without background polling.
+        self._app_info_monitor = None
+        self._app_info_handler = 0
+        try:
+            self._app_info_monitor = Gio.AppInfoMonitor.get()
+            self._app_info_handler = self._app_info_monitor.connect(
+                "changed", self._app_info_changed)
+        except (AttributeError, GLib.Error):
+            self._app_info_monitor = None
+        self.connect("destroy", self._dispose_app_info_monitor)
         if not self._compact:
             side.pack_end(text("Debian foundation\nTitanOS " + release(), "muted"),
                           False, False, 0)
@@ -229,6 +244,27 @@ class Welcome(Gtk.Window):
             self._theme_monitor.cancel()
             self._theme_monitor = None
 
+    def _app_info_changed(self, *_args) -> None:
+        # A package install/uninstall should appear next time this panel is
+        # used, even if Welcome has remained open throughout the operation.
+        if self._apps_catalog_loaded and not self._apps_reload_source:
+            self._apps_reload_source = GLib.timeout_add(250, self._reload_apps_catalog)
+
+    def _reload_apps_catalog(self) -> bool:
+        self._apps_reload_source = 0
+        self._apps_catalog_loaded = False
+        self._load_apps_catalog()
+        return False
+
+    def _dispose_app_info_monitor(self, *_args) -> None:
+        if self._apps_reload_source:
+            GLib.source_remove(self._apps_reload_source)
+            self._apps_reload_source = 0
+        if self._app_info_monitor is not None and self._app_info_handler:
+            self._app_info_monitor.disconnect(self._app_info_handler)
+            self._app_info_handler = 0
+        self._app_info_monitor = None
+
     def _on_theme_changed(self, _monitor, file, other_file, _event) -> None:
         target = THEME_STATE.name
         if file.get_basename() == target or (
@@ -249,6 +285,8 @@ class Welcome(Gtk.Window):
             return
         self._selecting = True
         self.stack.set_visible_child_name(name)
+        if name == "apps":
+            self._load_apps_catalog()
         for key, other in self.buttons.items():
             other.set_active(key == name)
         self._selecting = False
@@ -476,13 +514,35 @@ class Welcome(Gtk.Window):
         page.pack_start(text("FEATURED APPLICATIONS", "section"), False, False, 0)
         page.pack_start(grid, False, False, 0)
         page.pack_start(text("ALL INSTALLED APPLICATIONS", "section"), False, False, 0)
-        installed_grid, installed_cards = self.installed_app_cards()
-        page.pack_start(installed_grid, False, False, 0)
+        catalog_host = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        page.pack_start(catalog_host, False, False, 0)
         empty = text("No matching applications. Try another name or activity.", "muted")
         empty.set_no_show_all(True)
         page.pack_start(empty, False, False, 0)
         featured_cards = list(reversed(grid.get_children()))
-        card_groups = ((grid, featured_cards), (installed_grid, installed_cards))
+        card_groups = [(grid, featured_cards)]
+        displayed = {grid: featured_cards}
+
+        def load_catalog():
+            if self._apps_catalog_loaded:
+                return
+            # The old catalog is released only after a requested reload;
+            # featured launcher cards and the search field stay unchanged.
+            for child in catalog_host.get_children():
+                catalog_host.remove(child)
+            for previous_grid, _cards in card_groups[1:]:
+                displayed.pop(previous_grid, None)
+            del card_groups[1:]
+            installed_grid, installed_cards = self.installed_app_cards()
+            catalog_host.pack_start(installed_grid, False, False, 0)
+            card_groups.append((installed_grid, installed_cards))
+            displayed[installed_grid] = installed_cards
+            self._apps_catalog_loaded = True
+            catalog_host.show_all()
+            filter_apps(search)
+
+        self._load_apps_catalog = load_catalog
+        self._apps_search_entry = search
 
         def filter_apps(entry):
             terms = entry.get_text().casefold().split()
@@ -490,12 +550,16 @@ class Welcome(Gtk.Window):
             for target_grid, candidates in card_groups:
                 matches = [card for card in candidates
                            if all(term in card.search_terms for term in terms)]
-                for card in target_grid.get_children():
-                    target_grid.remove(card)
-                for index, card in enumerate(matches):
-                    target_grid.attach(card, index % self.columns,
-                                       index // self.columns, 1, 1)
-                    card.show_all()
+                # Repacking dozens of GTK widgets for an unchanged search
+                # is expensive under software-rendered QEMU guests.
+                if displayed.get(target_grid) != matches:
+                    for card in target_grid.get_children():
+                        target_grid.remove(card)
+                    for index, card in enumerate(matches):
+                        target_grid.attach(card, index % self.columns,
+                                           index // self.columns, 1, 1)
+                        card.show_all()
+                    displayed[target_grid] = matches
                 found += len(matches)
             empty.set_visible(not found)
 

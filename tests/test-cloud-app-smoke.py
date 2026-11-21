@@ -27,4 +27,16 @@ assert '1920x1080) ram=2048' in workflow
 assert '3840x2160) ram=3072' in workflow
 assert 'Application smoke requires 1920x1080' not in workflow
 assert "key('ctrl', 'c')" in commands
-print("PASS: four installed app GUI actions are allowlisted and cloud-tested without host disks")
+# These are six fixed guest-only Xfce user-appearance actions, not arbitrary
+# shell input, host driver changes or a substitute for screenshot review.
+for theme in ("original", "obsidian", "aurora", "pearl", "imperial", "cosmos"):
+    assert re.search(
+        rf'^\s*theme_{theme}\s*=>\s*"DISPLAY=:0 python3 '
+        rf'/usr/local/share/titanos/appearance.py --apply {theme}"\s*,',
+        commands, re.MULTILINE), theme
+assert 'for theme in original obsidian aurora pearl imperial cosmos original; do' in workflow
+assert 'if [[ "$THEMES_SMOKE" == 1 && "$GUEST_MODE" != 1920x1080 ]]' in workflow
+assert '.vm-state/cloud-theme-*.png' in workflow
+assert 'perl scripts/vm-guest-readonly.pl theme_current' in workflow
+assert "THEMES_SMOKE:" in workflow and "test_themes:" in workflow
+print("PASS: 4 installed-app GUIs and all 6 safe theme actions are available for diskless cloud smoke")

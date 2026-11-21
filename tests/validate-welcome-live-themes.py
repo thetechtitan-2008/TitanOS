@@ -54,9 +54,36 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     # A new profile starts with Titan Original until the first selection.
     # The appearance file is CREATED on selection, not merely modified.
     welcome.THEME_STATE.unlink(missing_ok=True)
+    native_discoveries = []
+    original_cards = welcome.Welcome.installed_app_cards
+
+    def track_native_catalog(self, applications=None):
+        if applications is None:
+            native_discoveries.append(True)
+        return original_cards(self, applications)
+
+    welcome.Welcome.installed_app_cards = track_native_catalog
     window = welcome.Welcome()
     window.show_all()
     assert window._selected_theme["id"] == "original"
+    assert not window._apps_catalog_loaded and not native_discoveries, (
+        "Welcome first paint must not build all installed app cards")
+    window.select_page(window.buttons["apps"], "apps")
+    assert window._apps_catalog_loaded and len(native_discoveries) == 1
+    window.select_page(window.buttons["apps"], "apps")
+    assert len(native_discoveries) == 1, "Repeated Apps selection must reuse catalog"
+    window._apps_search_entry.set_text("nonexistent-titanos-application")
+    window._apps_search_entry.set_text("")
+    # A package-install metadata notification reloads the real catalog,
+    # without polling, losing search state or re-running at first paint.
+    window._app_info_changed()
+    for _ in range(80):
+        while GLib.MainContext.default().pending():
+            GLib.MainContext.default().iteration(False)
+        if len(native_discoveries) == 2:
+            break
+        time.sleep(.01)
+    assert len(native_discoveries) == 2, "GIO app changes must refresh the catalog"
     class TestAppInfo:
         def __init__(self, shown=True):
             self.shown = shown
@@ -125,6 +152,9 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     window.disconnect_by_func(Gtk.main_quit)
     window.destroy()
     assert window._theme_monitor is None, "GTK file observer must close with Welcome"
+    assert window._app_info_monitor is None and not window._apps_reload_source, (
+        "AppInfo observer and pending timer must disconnect with Welcome")
+    welcome.Welcome.installed_app_cards = original_cards
 
     # Exercise the ACTUAL single-column GTK grid on narrow 2×-style screens,
     # not only the pure geometry helper. Avoid modifying global GDK geometry.

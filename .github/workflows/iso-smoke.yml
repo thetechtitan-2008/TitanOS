@@ -40,6 +40,11 @@ on:
         required: false
         default: false
         type: boolean
+      test_themes:
+        description: "Cycle all six actual Xfce appearance themes at 1080p"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -48,7 +53,7 @@ permissions:
 # Avoid repeated software-emulated 4K tests of the same target while still
 # allowing separate 1080p/4K and standard/non-GL Virtio comparisons.
 concurrency:
-  group: titanos-smoke-${{ github.ref }}-${{ inputs.display_resolution || '1920x1080' }}-${{ inputs.video_adapter || 'std' }}-${{ inputs.test_apps && 'apps' || 'desktop' }}
+  group: titanos-smoke-${{ github.ref }}-${{ inputs.display_resolution || '1920x1080' }}-${{ inputs.video_adapter || 'std' }}-${{ inputs.test_apps && 'apps' || inputs.test_themes && 'themes' || 'desktop' }}
   cancel-in-progress: true
 
 jobs:
@@ -111,6 +116,7 @@ jobs:
           GUEST_MODE: ${{ inputs.display_resolution || '1920x1080' }}
           GUEST_VIDEO: ${{ inputs.video_adapter || 'std' }}
           APPS_SMOKE: ${{ inputs.test_apps && '1' || '0' }}
+          THEMES_SMOKE: ${{ inputs.test_themes && '1' || '0' }}
         run: |
           set -euo pipefail
           mkdir -p .vm-state
@@ -123,6 +129,10 @@ jobs:
             std|virtio) ;;
             *) echo "Invalid non-GL video adapter" >&2; exit 1 ;;
           esac
+          if [[ "$THEMES_SMOKE" == 1 && "$GUEST_MODE" != 1920x1080 ]]; then
+            echo "Six-theme sweep is restricted to 1080p non-GL guests." >&2
+            exit 1
+          fi
           TITANOS_VM_RAM_MB="$ram" \
           TITANOS_VM_CPUS=2 \
           TITANOS_VM_ACCEL=auto \
@@ -267,6 +277,32 @@ jobs:
             done
             echo "Captured actual calculator, photo, media and calendar GUIs for visual review."
           fi
+          if [[ "$THEMES_SMOKE" == 1 ]]; then
+            # One disposable live session, with the exact actual themed
+            # Xfce desktop captured after each validated user preference.
+            # Original is tested twice to catch failed restoration.
+            theme_step=0
+            for theme in original obsidian aurora pearl imperial cosmos original; do
+              theme_step=$((theme_step + 1))
+              perl scripts/vm-monitor.pl tty2
+              sleep 3
+              perl scripts/vm-guest-ui-smoke.pl "theme_$theme"
+              sleep 7
+              perl scripts/vm-monitor.pl tty7
+              sleep 38
+              perl scripts/vm-monitor.pl screenshot
+              cp .vm-state/screen.png ".vm-state/cloud-theme-${theme_step}-${theme}.png"
+              perl scripts/vm-monitor.pl tty2
+              sleep 3
+              perl scripts/vm-guest-readonly.pl theme_current
+              sleep 5
+              perl scripts/vm-monitor.pl screenshot
+              cp .vm-state/screen.png ".vm-state/cloud-theme-state-${theme_step}-${theme}.png"
+            done
+            perl scripts/vm-monitor.pl tty7
+            echo "Seven source-defined theme selections captured in real 1080p Xfce."
+            echo "Saved CLI state and desktop images require independent visual review."
+          fi
           echo "Captured guest QEMU frames. A wallpaper or EDID alone does NOT certify full GTK/HiDPI readiness."
           echo "Inspect the actual desktop and optional tty2 scaling screenshot."
 
@@ -290,6 +326,7 @@ jobs:
             .vm-state/cloud-hidpi-original-xfconf-tty.png
             .vm-state/cloud-hidpi-original-settled.png
             .vm-state/cloud-app-*.png
+            .vm-state/cloud-theme-*.png
             .vm-state/cloud-qemu.log
           if-no-files-found: error
           include-hidden-files: true
