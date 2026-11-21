@@ -7,6 +7,7 @@ A real daemon restart is stronger than mocked xfconf, but is NOT an installed
 TitanOS reboot, GPU test, or real physical-hardware acceptance test.
 """
 from __future__ import annotations
+import json
 import os
 from pathlib import Path
 import shutil
@@ -21,6 +22,8 @@ APP = ROOT / "config/includes.chroot/usr/local/share/titanos/appearance.py"
 PY = CHROOT / "usr/bin/python3"
 XFC = CHROOT / "usr/bin/xfconf-query"
 DAEMON = CHROOT / "usr/lib/x86_64-linux-gnu/xfce4/xfconf/xfconfd"
+THEME_DATA = {item["id"]: item for item in json.loads(
+    (APP.parent / "themes.json").read_text())["themes"]}
 
 def exec_check(args):
     result = subprocess.run(list(map(str, args)), text=True, capture_output=True,
@@ -44,7 +47,28 @@ def run_child(phase):
             assert get("xsettings", "/Gdk/WindowScalingFactor") == "2"
             exec_check([str(PY), str(APP), "--motion", "reduced"])
             exec_check([str(PY), str(APP), "--effects", "balanced"])
-            exec_check([str(PY), str(APP), "--apply", "pearl"])
+            # Exercise all SIX real theme configurations through the actual
+            # Xfce daemon in a private D-Bus session. The original theme is
+            # not replaced or deleted by the five newer choices.
+            expected_ids = ("original", "obsidian", "aurora", "pearl",
+                            "imperial", "cosmos")
+            assert set(THEME_DATA) == set(expected_ids)
+            for theme_id in expected_ids + ("original", "pearl"):
+                exec_check([str(PY), str(APP), "--apply", theme_id])
+                assert get("xsettings", "/Net/IconThemeName") == (
+                    THEME_DATA[theme_id]["icon"])
+                expected_frame = THEME_DATA[theme_id].get(
+                    "xfwm", "Titan-" + theme_id.title())
+                assert get("xfwm4", "/general/theme") == expected_frame
+                expected_image = THEME_DATA[theme_id].get(
+                    "wallpaper", "titan-" + theme_id + ".svg")
+                actual_image = get(
+                    "xfce4-desktop",
+                    "/backdrop/screen0/monitorVirtual-1/workspace0/last-image")
+                assert actual_image.endswith("/" + expected_image), (
+                    theme_id, actual_image, expected_image)
+                state = Path(os.environ["XDG_STATE_HOME"]) / "titanos/appearance-current.json"
+                assert json.loads(state.read_text())["theme"] == theme_id
             assert get("xfwm4", "/general/theme") == "Titan-Pearl"
         else:
             assert get("xfwm4", "/general/theme") == "Titan-Pearl"
@@ -131,9 +155,10 @@ def main():
                 text=True, capture_output=True, env=env, timeout=40, check=False)
             assert result.returncode == 0, (phase, result.stdout, result.stderr)
             print(result.stdout.strip())
-    print("PASS: real isolated xfconfd persisted Titan Pearl GTK icons/window theme,"
-          " 2x scaling, reduced motion and balanced shadows across three D-Bus"
-          " sessions; lost values restored without touching rollback/CSS")
+    print("PASS: all SIX themes switched in real isolated xfconfd (including"
+          " Original wallpaper), icon and window-theme readbacks, then Titan Pearl"
+          " persisted 2x scaling/reduced motion/shadows across THREE independent"
+          " D-Bus sessions; lost settings restored without modifying rollback/CSS")
 
 if __name__ == "__main__":
     main()

@@ -28,7 +28,10 @@ performance, or the probability of completing development.
 wallpaper preserved unchanged and Titan Original retained as the first/default
 new-profile appearance alongside **five additional selectable themes**.
 Six theme palettes, native icon families (272 verified variant SVGs),
-rollback/persistence across real isolated xfconfd sessions, original shortcuts,
+all SIX applied and read back (icons, XFWM chrome and wallpaper) through a
+private real xfconfd daemon; Original remained intact through two subsequent
+changes. Rollback/persistence across three independent xfconfd sessions,
+original shortcuts,
 a dynamic native Gio App Hub and 14 real featured launch targets all pass
 source and real GTK integration tests. Four new utility packages (Parole,
 Ristretto, Galculator, Gsimplecal) are included in the successful cloud-built
