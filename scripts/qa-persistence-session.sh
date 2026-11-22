@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs only in the disposable image created by the Stage 5 CI workflow.
+# Only runs inside the isolated disposable disk in GitHub Stage 5 CI.
 set -euo pipefail
 exec > /dev/ttyS1 2>&1
 trap 'echo "QA_FAILURE line=$LINENO"' ERR
@@ -7,11 +7,35 @@ boot=$(cat /proc/sys/kernel/random/boot_id)
 echo "QA_DESKTOP $boot"
 sleep 25
 app=/usr/local/share/titanos/appearance.py
+picom=/usr/local/share/titanos/picom-session.py
+store="$HOME/.local/state/titanos"
+unit=titanos-picom.service
+
 if [[ ! -e "$HOME/.qa-first-boot" ]]; then
     python3 "$app" --apply pearl
     python3 "$app" --scale 2
     python3 "$app" --motion reduced
     python3 "$app" --effects balanced
+    # Verify both compositor modes on the actual running X11 session.
+    previous=$(xfconf-query -c xfwm4 -p /general/use_compositing)
+    [[ "$previous" == true || "$previous" == false ]]
+    printf '%s\n' "$previous" > "$HOME/.qa-xfwm-before"
+    python3 "$picom" enable
+    test "$(systemctl --user is-active "$unit")" = active
+    test "$(xfconf-query -c xfwm4 -p /general/use_compositing)" = false
+    test "$(cat "$store/xfwm-before-picom")" = "$previous"
+    test -f "$store/picom-enabled"
+    pid=$(systemctl --user show "$unit" -p MainPID --value)
+    [[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 1 ]]
+    ps -p "$pid" -o comm= | grep -q picom
+    echo "QA_PICOM_ENABLED pid=$pid"
+    # Restart Picom via TitanOS Appearance's existing motion toggle;
+    # after switching reduced motion back, Picom must still be live.
+    python3 "$app" --motion smooth
+    test "$(systemctl --user is-active "$unit")" = active
+    python3 "$app" --motion reduced
+    test "$(systemctl --user is-active "$unit")" = active
+    echo "QA_PICOM_REDUCED_MOTION"
     printf '%s\n' "$boot" > "$HOME/.qa-first-boot"
     sync
     echo "QA_SEEDED $boot"
@@ -25,5 +49,17 @@ else
     test "$(xfconf-query -c xfwm4 -p /general/show_frame_shadow)" = true
     test "$(xfconf-query -c xfwm4 -p /general/shadow_opacity)" = 44
     xfconf-query -c xfce4-desktop -lv | grep -E 'workspace0/last-image[[:space:]]+/usr/share/backgrounds/titanos/titan-pearl.png'
+    # Picom must resume from its opt-in marker after a full guest power cycle,
+    # and disabling it must restore the user's exact previous preference.
+    test -f "$store/picom-enabled"
+    test "$(systemctl --user is-active "$unit")" = active
+    test "$(xfconf-query -c xfwm4 -p /general/use_compositing)" = false
+    echo "QA_PICOM_REBOOT_PERSISTED"
+    python3 "$picom" disable
+    test "$(systemctl --user is-active "$unit")" = inactive
+    test ! -f "$store/picom-enabled"
+    test ! -f "$store/xfwm-before-picom"
+    test "$(xfconf-query -c xfwm4 -p /general/use_compositing)" = "$(cat "$HOME/.qa-xfwm-before")"
+    echo "QA_PICOM_XFWM_RESTORED"
     echo "QA_PERSISTED $boot"
 fi
