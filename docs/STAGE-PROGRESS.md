@@ -11,18 +11,22 @@ performance, or the probability of completing development.
 | 2 — Installer and integration | 100% | 0% | Alpha milestone complete; virtual install/UEFI greeter tested |
 | 3 — Visual foundations | 100% | 0% | Alpha milestone complete; 4K art, icons, Xfce chrome |
 | 4 — Applications/shortcuts | 100% | 0% | Alpha milestone complete; app and shortcut source regressions |
-| 5 — Premium UI, persistence, performance | **~90%** | **~10%** | Optional Picom reboot/restore and 4K app rendering verified; live 1080p repaint and hardware graphics/FPS NOT accepted |
+| 5 — Premium UI, persistence, performance | **~95%** | **~5%** | Built source-matched ISO, live six-theme sweep previously passed, actual 4K apps, Picom pixel effects and crash-safe installed reboot passed; newest sweep reproducibility plus native GPU/FPS NOT accepted |
 | 6 — Final release QA/hardware/security | 0% | 100% | Not signed off |
 
 **Two different overall views:**
 
 - **4/6 complete stage milestones = 67%**, since Stage 5 and Stage 6 are not
   completed.
-- **~82% estimated weighted alpha milestone progress**, computed as
-  `(100 + 100 + 100 + 100 + 90 + 0) / 6`. This does **not** mean TitanOS is
-  82% production-ready; Stage 6 could reveal substantial work.
+- **~82.5% estimated alpha milestone average**, computed as
+  `(100 + 100 + 100 + 100 + 95 + 0) / 6`. This does **not** mean TitanOS is
+  82.5% production-ready; Stage 6 could reveal substantial work.
 
-## Stage 5 — basis for the ~90% alpha engineering estimate
+## Stage 5 — basis for the ~95% alpha engineering estimate
+
+**Latest independent runtime evidence (22 Nov 2026):** Source-matched ISO from commit `606c0b3` passed BIOS/UEFI boot manifest, package list, SHA-256 and 409 UI-file parity in build `44995531059`; its private alpha prerelease `titanos-iso-606c0b31bb58` has the image and checksum. Actual 3840×2160 / 2× GUI screenshot run `44996609367` succeeded; visual artifact `14744134358` confirms Appearance, Thunar, Galculator, Ristretto, Parole and Gsimplecal windows, Imperial repaint and original wallpaper restoration. Installed system test `44995557442` succeeded across two different authenticated guest boot IDs: Picom persistence, reduced motion, Xfwm4 restoration on disable, and deliberate Picom SIGKILL crash recovery with cleared opt-in marker. Genuine X11 Picom pixel test `44997449845` passed 490/686 near-window shadow edge samples after correcting for background opacity, and actual window translucency. Local full source/GTK regression on `606c0b3` passed at GDK_SCALE 1×/2×.
+
+**One important live theme test is intermittent:** source-matched Virtio seven-selection run `44996606498` failed at Obsidian (CLI succeeded but live framebuffer did not repaint), although earlier independent Virtio seven-selection run `44993304177` passed every theme. The tty2 guest test is now explicitly bound to the graphical user's D-Bus session in `dbadf8d`; repeat run `44998105843` is underway. Do not claim deterministic seven-theme repaint until it actually passes. **Native TitanOS guest GPU acceleration, 4K/60fps frame pacing, real user hardware animation latency and physical monitor testing remain unverified.** The ~95% is a subjective alpha-engineering milestone estimate, not a measured release-quality probability or a 100% software signoff.
 
 **22 November evidence increase (~80% → ~90%, approximate engineering estimate):** The corrected opt-in Picom ISO was built and verified (GitHub run `44988767529`). Real Picom 12.5 X11 startup passed for both animation profiles (`44988396358`). The first independently installed user reboot with optional Picom enabled, disabled, 2×, reduced motion, theme, and Xfwm4 compositing restoration **passed** in the disposable two-boot test (`44988767427`). Screenshots from the 3840×2160/2× non-GL Virtio VM (`44988494449`) were visually checked for **six real app windows** (Appearance, Thunar, Galculator, Ristretto, Parole and Gsimplecal), panel, dock, and wallpaper, including live Imperial→Original restoration.
 
