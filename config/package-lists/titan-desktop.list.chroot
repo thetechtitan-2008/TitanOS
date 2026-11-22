@@ -48,3 +48,4 @@ gnome-software-plugin-deb
 # AppStream supplies the catalogue metadata tools for software discovery.
 appstream
 packagekit
+picom

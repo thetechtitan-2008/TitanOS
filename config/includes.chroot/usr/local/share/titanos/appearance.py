@@ -423,6 +423,8 @@ def set_animations(enabled):
     save_user_preference("xsettings", "/Gtk/EnableAnimations", "bool",
                          "true" if enabled else "false", "motion-preference.json",
                          {"enabled": enabled})
+    if (STATE / "picom-enabled").exists():
+        run([sys.executable, str(HERE / "picom-session.py"), "reload"])
 
 
 def display_scale():
@@ -828,15 +830,21 @@ def gui():
     controls_parent.pack_start(motion, False, False, 0)
 
     effects = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-    effect_status = label("Window effects: " + current_window_effects().title())
+    effect_status = label("Window effects: " +
+                          ("Picom (optional)" if (STATE / "picom-enabled").exists()
+                           else current_window_effects().title()))
     effects.pack_start(effect_status, True, True, 0)
     def select_effects(_button, preset):
         try:
             set_window_effects(preset)
             active = xfget("xfwm4", "/general/use_compositing") != "false"
-            effect_status.set_text("Window effects: " + preset.title() +
-                                   (" — saved" if active else
-                                    " — saved (compositor currently off)"))
+            if (STATE / "picom-enabled").exists():
+                effect_status.set_text("Window effects: Picom active — " +
+                                       "Xfwm4 fallback preference saved")
+            else:
+                effect_status.set_text("Window effects: " + preset.title() +
+                                       (" — saved" if active else
+                                        " — saved (compositor currently off)"))
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             error(exc)
     for text_value, preset in (("Balanced shadows", "balanced"),
@@ -846,6 +854,25 @@ def gui():
         button.connect("clicked", select_effects, preset)
         effects.pack_end(button, False, False, 0)
     controls_parent.pack_start(effects, False, False, 0)
+
+    compositor = Gtk.Button()
+    def update_compositor():
+        enabled = (STATE / "picom-enabled").exists()
+        compositor.set_label("Restore standard Xfwm4 effects" if enabled else
+                             "Enable optional Picom blur and window animations")
+        effect_status.set_text("Window effects: " +
+                               ("Picom (optional)" if enabled else
+                                current_window_effects().title()))
+    def select_compositor(_button):
+        action = "disable" if (STATE / "picom-enabled").exists() else "enable"
+        try:
+            run([sys.executable, str(HERE / "picom-session.py"), action])
+        except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+            error(exc)
+        update_compositor()
+    update_compositor()
+    compositor.connect("clicked", select_compositor)
+    items.pack_start(compositor, False, False, 0)
 
     scaling = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
     scaling_status = label("Display: " + str(display_scale()) + "× GTK")

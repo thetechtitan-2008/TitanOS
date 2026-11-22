@@ -1,0 +1,18 @@
+[Unit]
+Description=TitanOS optional Picom effects (Xfwm4 fallback)
+PartOf=graphical-session.target
+StartLimitIntervalSec=30
+StartLimitBurst=2
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/python3 /usr/local/share/titanos/picom-session.py prepare
+ExecStart=/usr/bin/python3 /usr/local/share/titanos/picom-session.py launch
+ExecStopPost=/usr/bin/python3 /usr/local/share/titanos/picom-session.py restore
+Restart=no
+TimeoutStartSec=15
+TimeoutStopSec=10
+
+[Install]
+# Intentionally not auto-enabled. TitanOS Appearance opts in per user.
+WantedBy=graphical-session.target

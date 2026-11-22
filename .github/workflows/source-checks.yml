@@ -23,6 +23,8 @@ jobs:
         run: python3 tests/validate-assets.py
       - name: Six theme icon-family source integrity
         run: python3 tests/test-theme-icon-families.py
+      - name: Optional Picom effect handoff and compositor rollback
+        run: python3 tests/test-picom-effects.py
       - name: Wallpaper startup regression
         run: python3 tests/desktop-startup.py
       - name: Installer Lab safety regression
