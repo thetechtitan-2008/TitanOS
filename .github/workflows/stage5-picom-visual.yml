@@ -1,5 +1,10 @@
 name: Stage 5 Picom actual X11 shadow pixels
 on:
+  push:
+    branches: [feature/cinematic-wallpapers-and-installer-guard]
+    paths:
+      - .github/workflows/stage5-picom-visual.yml
+      - tests/test-picom-visual-x11.sh
   workflow_dispatch:
 permissions:
   contents: read
