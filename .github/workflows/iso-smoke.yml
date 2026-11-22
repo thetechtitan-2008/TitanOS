@@ -60,7 +60,9 @@ jobs:
   headless-boot:
     if: github.repository == 'thetechtitan-2008/TitanOS'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    # Strict 4K TCG repaint requires additional bounded attempts; an old
+    # wallpaper now fails instead of falsely satisfying successful app tests.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -237,12 +239,35 @@ jobs:
             sleep 5
             perl scripts/vm-monitor.pl screenshot
             cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial-tty.png
-            # A 4K TCG wallpaper repaint can take longer than the saved
-            # state update; inspect the settled desktop before switching back.
+            # The 4K GUI previously PASSED even though the saved Imperial
+            # preference never visibly repainted. Require actual exterior
+            # wallpaper pixels, not just JSON/Xfconf metadata. Allow bounded
+            # additional time on extremely slow CPU-only TCG renderers.
             perl scripts/vm-monitor.pl tty7
             sleep 50
-            perl scripts/vm-monitor.pl screenshot
-            cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial-settled.png
+            imperial_painted=0
+            for repaint_attempt in 1 2 3 4; do
+              if [[ "$repaint_attempt" != 1 ]]; then sleep 35; fi
+              perl scripts/vm-monitor.pl screenshot
+              cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial-settled.png
+              cp .vm-state/screen.png ".vm-state/cloud-hidpi-imperial-attempt-${repaint_attempt}.png"
+              if /usr/bin/python3 tests/verify-live-4k-wallpaper.py \
+                   .vm-state/cloud-hidpi-imperial-settled.png --theme imperial; then
+                imperial_painted=1
+                break
+              fi
+              echo "4K Imperial wallpaper not yet visibly repainted (attempt $repaint_attempt/4)"
+            done
+            if [[ "$imperial_painted" != 1 ]]; then
+              perl scripts/vm-monitor.pl tty2
+              sleep 2
+              perl scripts/vm-guest-readonly.pl wallpaper_session_bus
+              sleep 6
+              perl scripts/vm-monitor.pl screenshot
+              cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial-xfconf-tty.png
+              echo "FAILED: 4K theme preference saved without a painted Imperial wallpaper." >&2
+              exit 1
+            fi
             perl scripts/vm-monitor.pl tty2
             sleep 2
             perl scripts/vm-guest-ui-smoke.pl theme_original
@@ -267,6 +292,8 @@ jobs:
             sleep 85
             perl scripts/vm-monitor.pl screenshot
             cp .vm-state/screen.png .vm-state/cloud-hidpi-original-settled.png
+            /usr/bin/python3 tests/verify-live-4k-wallpaper.py \
+              .vm-state/cloud-hidpi-original-settled.png --theme original
           fi
           # Optional functional application integration on a disposable guest.
           # These real launch targets are installed Debian packages, not

@@ -54,6 +54,8 @@ jobs:
       - name: Full Welcome palette and missed file-event GTK regression
         run: xvfb-run -a /usr/bin/python3 tests/validate-welcome-live-themes.py
       - name: Strict guest-frame palette validator regression
-        run: /usr/bin/python3 tests/test-live-welcome-validator.py
+        run: |
+          /usr/bin/python3 tests/test-live-welcome-validator.py
+          /usr/bin/python3 tests/test-live-4k-wallpaper-validator.py
       - name: Rebuild ordering regression (stubs only; no privileged build)
         run: bash tests/rebuild-flow.sh
