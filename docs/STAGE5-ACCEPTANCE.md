@@ -9,7 +9,9 @@
 - **4K theme switching has worked in software guest:** the same 4K run visibly shows Titan Imperial eventually repainted and the original Titan wallpaper restored. The comparable **1080p standard VGA** six-theme smoke `44989466301` failed on Titan Obsidian: the CLI printed `Applied Titan Obsidian`, but guest screenshot remained byte-identical to Original despite repeated retry. Exact tty diagnostic and screenshot artifact `14741418235` independently confirms theme selection succeeded but wallpaper repaint did not. It must not be marked green; a 1080p non-GL Virtio comparison was requested as the next isolated test.
 - **Still open:** repeatable complete six-theme 1080p visual switching in the selected supported video configuration, observed 4K Picom minimize/blur fidelity and interactive latency, sustained frame pacing / 60 FPS, and actual TitanOS guest/real-hardware accelerated renderer. Previous WSLg D3D12 evidence applies to the developer host only and is not a TitanOS guest GPU pass. Keep Stage 5 open until these gates are independently verified.
 
-**Status:** In progress (source implementation and live-theme tests substantially advanced; release-quality graphics not signed off)
+## Historical baseline (21 November 2026; superseded where updated above)
+
+**Status as of 21 November:** In progress (source implementation and live-theme tests substantially advanced; release-quality graphics not signed off)
 **Date:** 2026-11-21
 **Project:** Existing `~/my-os` Debian 13 / Xfce TitanOS, **not a new OS**.
 

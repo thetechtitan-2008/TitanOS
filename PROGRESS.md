@@ -1,5 +1,15 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 22 November 2026 — Stage 5 newly verified installed reboot, 4K apps, X11 compositor ownership
+
+- Existing TitanOS source and defaults preserved: original theme plus Obsidian, Aurora, Pearl, Imperial and Cosmos; apps, icons, 4K art and branding unchanged. Stages 1–4 remain 100% alpha scope.
+- **Corrected Picom ISO PASS**: GitHub build `44988767529` produced the verified Debian 13 image with Picom 12.5, two effects configurations, and safe Xfwm4 fallback. Earlier build `44986566329` confirmed 409 critical matching ISO source assets and BIOS/UEFI boot catalog.
+- **Installed GUI user reboot PASS**: `44988767427` authenticated into a disposable installed TitanOS guest twice; emitted `QA_PICOM_ENABLED`, `QA_PICOM_REDUCED_MOTION`, `QA_PICOM_REBOOT_PERSISTED`, `QA_PICOM_XFWM_RESTORED`, `QA_PERSISTED`. The old 8-second Picom restart timeout was corrected at `b6d67b6` and real installed testing now passes.
+- **Real Picom X11 ownership PASS**: `44993491518` verified both standard and motion modes actually hold X11 `_NET_WM_CM_S0` while active and release it after stop; `44988396358` independently passed compositor runtime startup. This tests the compositor, **not** hardware motion frame pacing.
+- **4K app rendering PASS at visual scope**: `44988494449`, 3840×2160/2× non-GL Virtio VM. Artifact `14740609438` independently reviewed; visible Appearance, Thunar, Galculator, Ristretto, Parole, Gsimplecal, Welcome/dock/panel and wallpaper. Imperial repainted and original wallpaper restored after a slower software redraw.
+- **1080p std-VGA strict all-theme test FAIL**: `44989466301`, screenshot `14741418235`, Obsidian CLI succeeded but framebuffer remained Original for over 100 seconds. 1080p non-GL Virtio comparison run `44993304177` underway; no success claim until result reviewed.
+- Read-only WSLg graphics probe: default llvmpipe unaccelerated; per-process D3D12 Intel Iris Xe accelerated. **Host preview only.** TitanOS in-guest hardware GPU acceleration, 4K sustained 60 FPS, physical monitor latency and native animation fidelity are unverified. Never force unsafe VirGL or host driver changes. **Stage 5 ~90% alpha engineering estimate, NOT 100% accepted; Stage 6 0%.**
+
 ## 22 November 2026 — Stage 5 independent cloud QA, outstanding performance gates
 
 - Existing TitanOS feature branch `feature/cinematic-wallpapers-and-installer-guard` retains the original theme plus five premium themes and all prior Stage 1–4 work. The Picom-enabled ISO from commit `bc2c728` built successfully in private Actions run `44986566329`: BIOS/UEFI catalog, package manifest, SHA-256 and **409 matched UI files** passed. The Debian package **picom 12.5-1**, both configs and the supervised user service are included in the resulting ISO.
