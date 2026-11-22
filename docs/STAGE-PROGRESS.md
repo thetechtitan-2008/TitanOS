@@ -1,6 +1,6 @@
 # TitanOS stage progress tracker
 
-Updated: 2026-11-21. This tracks the **existing** TitanOS project.
+Updated: 2026-11-22. This tracks the **existing** TitanOS project.
 Percentages are planning estimates for reaching each stage's defined *alpha
 milestones*, not measurements of code coverage, production readiness, GPU
 performance, or the probability of completing development.
@@ -11,18 +11,22 @@ performance, or the probability of completing development.
 | 2 — Installer and integration | 100% | 0% | Alpha milestone complete; virtual install/UEFI greeter tested |
 | 3 — Visual foundations | 100% | 0% | Alpha milestone complete; 4K art, icons, Xfce chrome |
 | 4 — Applications/shortcuts | 100% | 0% | Alpha milestone complete; app and shortcut source regressions |
-| 5 — Premium UI, persistence, performance | **~80%** | **~20%** | Six themes and 4K Thunar/Appearance live-checked; NOT complete |
+| 5 — Premium UI, persistence, performance | **~90%** | **~10%** | Optional Picom reboot/restore and 4K app rendering verified; live 1080p repaint and hardware graphics/FPS NOT accepted |
 | 6 — Final release QA/hardware/security | 0% | 100% | Not signed off |
 
 **Two different overall views:**
 
 - **4/6 complete stage milestones = 67%**, since Stage 5 and Stage 6 are not
   completed.
-- **~80% estimated weighted alpha milestone progress**, computed as
-  `(100 + 100 + 100 + 100 + 80 + 0) / 6`. This does **not** mean TitanOS is
-  80% production-ready; Stage 6 could reveal substantial work.
+- **~82% estimated weighted alpha milestone progress**, computed as
+  `(100 + 100 + 100 + 100 + 90 + 0) / 6`. This does **not** mean TitanOS is
+  82% production-ready; Stage 6 could reveal substantial work.
 
-## Stage 5 — basis for the ~80% estimate
+## Stage 5 — basis for the ~90% alpha engineering estimate
+
+**22 November evidence increase (~80% → ~90%, approximate engineering estimate):** The corrected opt-in Picom ISO was built and verified (GitHub run `44988767529`). Real Picom 12.5 X11 startup passed for both animation profiles (`44988396358`). The first independently installed user reboot with optional Picom enabled, disabled, 2×, reduced motion, theme, and Xfwm4 compositing restoration **passed** in the disposable two-boot test (`44988767427`). Screenshots from the 3840×2160/2× non-GL Virtio VM (`44988494449`) were visually checked for **six real app windows** (Appearance, Thunar, Galculator, Ristretto, Parole and Gsimplecal), panel, dock, and wallpaper, including live Imperial→Original restoration.
+
+**Acceptance still open despite these passes:** strict 1080p standard VGA seven-theme live sweep `44989466301` failed because Obsidian's wallpaper did not repaint despite successful CLI selection; a 1080p non-GL Virtio comparison is under way. Actual guest GPU acceleration, sustained frame pacing/4K 60 FPS, real minimize/blur visual-quality verification on hardware, and hardware performance remain outside the existing test environment. The ~90% number does **not** assert these pass or claim an entirely finished Stage 5.
 
 **Working or verified in their stated scope:** original 3840×2160
 wallpaper preserved unchanged and Titan Original retained as the first/default

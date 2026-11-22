@@ -1,5 +1,14 @@
 # TitanOS Stage 5 — Acceptance Register
 
+## 22 November 2026 — newly verified Stage 5 runtime evidence
+
+- **Picom is packaged and reversible:** ISO build run `44988767529` succeeded after the slower-VM timeout fix. The earlier Picom source-matched ISO build `44986566329` verified 409 critical graphics/UI assets, dependencies, BIOS/UEFI layout and SHA-256.
+- **Real Picom executable** on Debian 13 X11: run `44988396358` passed startup and clean exit for both standard and animated effects configurations; this is an Xvfb compositor test, **not** demonstrated smooth animations at 4K.
+- **Actual installed guest authentication, reboot and Picom handoff**: run `44988767427` completed successfully with markers `QA_PICOM_ENABLED`, `QA_PICOM_REDUCED_MOTION`, `QA_PICOM_REBOOT_PERSISTED`, `QA_PICOM_XFWM_RESTORED`, and `QA_PERSISTED` across two different guest boot IDs. Prior installed-profile baseline `44986632947` also passed. This closes the actual installed-user Picom/persistence functional gate for the disposable QEMU guest.
+- **Actual 4K/2× application windows:** run `44988494449` succeeded in a diskless, non-GL Virtio QEMU guest. The 3840×2160 screenshot artifact `14740609438` was visually reviewed and shows functioning rendered windows for TitanOS Appearance, Thunar, Galculator, Ristretto, Parole and Gsimplecal, alongside Welcome, panel, dock and wallpaper. This confirms **painted windows**, not interaction/benchmark coverage of their features or 60 FPS.
+- **4K theme switching has worked in software guest:** the same 4K run visibly shows Titan Imperial eventually repainted and the original Titan wallpaper restored. The comparable **1080p standard VGA** six-theme smoke `44989466301` failed on Titan Obsidian: the CLI printed `Applied Titan Obsidian`, but guest screenshot remained byte-identical to Original despite repeated retry. Exact tty diagnostic and screenshot artifact `14741418235` independently confirms theme selection succeeded but wallpaper repaint did not. It must not be marked green; a 1080p non-GL Virtio comparison was requested as the next isolated test.
+- **Still open:** repeatable complete six-theme 1080p visual switching in the selected supported video configuration, observed 4K Picom minimize/blur fidelity and interactive latency, sustained frame pacing / 60 FPS, and actual TitanOS guest/real-hardware accelerated renderer. Previous WSLg D3D12 evidence applies to the developer host only and is not a TitanOS guest GPU pass. Keep Stage 5 open until these gates are independently verified.
+
 **Status:** In progress (source implementation and live-theme tests substantially advanced; release-quality graphics not signed off)
 **Date:** 2026-11-21
 **Project:** Existing `~/my-os` Debian 13 / Xfce TitanOS, **not a new OS**.

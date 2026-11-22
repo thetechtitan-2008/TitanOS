@@ -25,6 +25,7 @@ for i in $(seq 1 40); do
   sleep .25
 done
 test "$ready" = 1 || { cat /tmp/titanos-picom-xvfb.log; exit 1; }
+python3 tests/check-x11-compositor-owner.py inactive
 config_root="$PWD/config/includes.chroot/usr/local/share/titanos"
 for config in picom-base.conf picom-motion.conf; do
   echo "TEST: Picom under live X11 with $config"
@@ -36,7 +37,9 @@ for config in picom-base.conf picom-motion.conf; do
     echo "FAIL: Picom exited during startup with $config" >&2
     exit 1
   fi
-  # Check genuine compositor ownership, not just a PID that is alive.
+  # Check actual X11 _NET_WM_CM_S0 selection ownership, not just the PID.
+  python3 tests/check-x11-compositor-owner.py active
+  # Inspect the Picom log as a supplementary startup check.
   if ! grep -Eiq 'redirect|composit|render|backend' "/tmp/titanos-$config.log"; then
     cat "/tmp/titanos-$config.log"
     echo "FAIL: no compositor startup evidence" >&2
@@ -45,6 +48,8 @@ for config in picom-base.conf picom-motion.conf; do
   kill "$picom_pid"
   wait "$picom_pid" 2>/dev/null || true
   picom_pid=
+  sleep .2
+  python3 tests/check-x11-compositor-owner.py inactive
   echo "PASS: Picom remained active and exited cleanly for $config"
 done
 echo "PASS: both real Picom 12.5 X11 compositor presets"
