@@ -1,5 +1,13 @@
 # TitanOS Stage 5 — Acceptance Register
 
+## 22 November — new TitanOS Software browser; dark GTK and local APT query demonstrated
+
+- In addition to the original GNOME Software package, TitanOS now ships source for a native GTK3 **TitanOS Software** browser that lists real installed apps immediately. The existing TitanOS Software desktop entry, Welcome App Hub Software tile and `Super+A` launch the new interface. Users can optionally open GNOME Software separately.
+- Package-name searches run in an asynchronous worker against the **local APT index** (no automatic AppStream/network-refresh on launch), with bounded result size and escaped/validated package names. Clicking Install requires explicit confirmation, then invokes existing PackageKit authorization; no installation transaction was carried out in source QA.
+- Real WSLg GTK test at 1× and 2× passed. A real `galculator` apt-cache name search returned one package and its `scientific calculator` description without downloading anything. UI pixel captures show dark high-contrast rows, native icons and a working package search: `docs/evidence/stage5-titanos-software-gtk-installed-apps-20261122.png` and `docs/evidence/stage5-titanos-software-gtk-local-apt-search-20261122.png` (both **WSLg source UI, not ISO guest**). A prior white-list-background contrast defect was caught through visual inspection and corrected before final source push.
+- Full source/GTK QA passed for the fallback and all six themes; CI source checks at revision `78c3373` passed. The source-matched cloud ISO rebuild is a **distinct** gate: its resulting ISO must still be booted and the new GTK window captured inside the live guest. A cloud smoke allowlisted guest launcher and five-app capture scenario have been added to gather that evidence. Actual PackageKit installation and native physical GPU remain unverified.
+- The older GNOME Software refresh stall on this WSL nested-KVM setup is still a separately observed defect; presenting a working alternative UI does not prove the stalled GNOME Software service or the guest kernel has been repaired.
+
 ## 22 November — strict full-window palette regression and recovery (new ISO validation pending)
 
 **The earlier 1080p theme sweeps passed wallpaper/GTK-presence checks but did not verify palette coherence.** Visual review of run `44998105843` uncovered concrete defects: Pearl's main window remained dark while its text became dark (low contrast), and Imperial retained Pearl's white sidebar and cards. Its former tests returned PASS despite these clearly mixed styles; treat that as insufficient for a full UI signoff.
