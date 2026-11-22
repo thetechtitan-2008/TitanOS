@@ -2,6 +2,8 @@
 
 ## 22 November 2026 — newly verified Stage 5 runtime evidence
 
+**Wallpaper compatibility patch pending live ISO verification:** The established TitanOS Xfdesktop profile may contain a `monitorVirtual-1` wallpaper slot while software QEMU's XRandR reports a different name, e.g. `VGA-1`. `appearance.py` now includes that **existing** profile slot in a theme update, if present; it never creates the alias on other machines. Three isolated alias tests, the six-theme source mock and three real private xfconfd sessions PASS. This is a plausible mitigation for standard-VGA Obsidian not visually updating; it **does not count as a live repaint pass** until the rebuilt ISO shows it.
+
 - **Picom is packaged and reversible:** ISO build run `44988767529` succeeded after the slower-VM timeout fix. The earlier Picom source-matched ISO build `44986566329` verified 409 critical graphics/UI assets, dependencies, BIOS/UEFI layout and SHA-256.
 - **Real Picom executable** on Debian 13 X11: run `44988396358` passed startup and clean exit for both standard and animated effects configurations; this is an Xvfb compositor test, **not** demonstrated smooth animations at 4K.
 - **Actual installed guest authentication, reboot and Picom handoff**: run `44988767427` completed successfully with markers `QA_PICOM_ENABLED`, `QA_PICOM_REDUCED_MOTION`, `QA_PICOM_REBOOT_PERSISTED`, `QA_PICOM_XFWM_RESTORED`, and `QA_PERSISTED` across two different guest boot IDs. Prior installed-profile baseline `44986632947` also passed. This closes the actual installed-user Picom/persistence functional gate for the disposable QEMU guest.

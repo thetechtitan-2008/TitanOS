@@ -308,6 +308,7 @@ def session_refresh():
 def theme_property_changes(theme):
     wallpaper, frame = asset_locations(theme)
     screen, monitors = display_outputs()
+    workspaces = tuple(workspace_indices())
     changes = [
         ("xsettings", "/Net/ThemeName", "string", theme["gtk"]),
         ("xsettings", "/Net/IconThemeName", "string", theme["icon"]),
@@ -317,7 +318,7 @@ def theme_property_changes(theme):
         ("xfce4-panel", "/panels/dark-mode", "bool", str(not theme["light"]).lower()),
     ]
     for index, monitor in enumerate(monitors):
-        for workspace in workspace_indices():
+        for workspace in workspaces:
             key = f"/backdrop/screen{screen}/monitor{monitor}/workspace{workspace}"
             changes.extend([
                 ("xfce4-desktop", key + "/last-image", "string", str(wallpaper)),
@@ -330,6 +331,24 @@ def theme_property_changes(theme):
             ("xfce4-desktop", legacy + "/last-single-image", "string", str(wallpaper)),
             ("xfce4-desktop", legacy + "/image-style", "int", "5"),
         ])
+    # XRandR and Xfdesktop can expose distinct names for the same monitor
+    # (e.g. VGA-1 vs Virtual-1 in software QEMU). If the ORIGINAL TitanOS
+    # profile already contains the Virtual-1 wallpaper slot, maintain it too
+    # instead of leaving the visible desktop stuck on the previous art.
+    # Never create an alias on systems that do not already have that slot.
+    if "Virtual-1" not in monitors:
+        alias = f"/backdrop/screen{screen}/monitorVirtual-1"
+        try:
+            exists = xfget("xfce4-desktop", alias + "/workspace0/last-image") is not None
+        except (OSError, RuntimeError, subprocess.SubprocessError):
+            exists = False
+        if exists:
+            for workspace in workspaces:
+                key = alias + f"/workspace{workspace}"
+                changes.extend([
+                    ("xfce4-desktop", key + "/last-image", "string", str(wallpaper)),
+                    ("xfce4-desktop", key + "/image-style", "int", "5"),
+                ])
     return changes
 
 

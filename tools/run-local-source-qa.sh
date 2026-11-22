@@ -36,6 +36,7 @@ for check in \
   tests/validate-app-hub.py \
   tests/test-cloud-app-smoke.py \
   tests/test-premium-appearance.py \
+  tests/test-wallpaper-monitor-alias.py \
   tests/test-theme-refresh-queue.py \
   tests/test-theme-refresh-process.py \
   tests/test-stage5-gpu-probe.py \

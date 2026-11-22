@@ -25,8 +25,10 @@ jobs:
         run: python3 tests/test-theme-icon-families.py
       - name: Optional Picom effect handoff and compositor rollback
         run: python3 tests/test-picom-effects.py
-      - name: Wallpaper startup regression
-        run: python3 tests/desktop-startup.py
+      - name: Wallpaper monitor alias and startup regression
+        run: |
+          python3 tests/test-wallpaper-monitor-alias.py
+          python3 tests/desktop-startup.py
       - name: Installer Lab safety regression
         run: python3 tests/test-installer-probe.py
       - name: Desktop visual-quality source regression
