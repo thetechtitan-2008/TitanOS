@@ -95,11 +95,32 @@ baseline_exterior=[before.getpixel(p) for p in points]
 print("Baseline exterior sample:", baseline_exterior[len(baseline_exterior)//2],flush=True)
 if not any(max(v)>40 for v in baseline_exterior):
     raise SystemExit("INCONCLUSIVE: no visible light backdrop behind test window")
-changes=[max(abs(a-b) for a,b in zip(before.getpixel(p),after.getpixel(p))) for p in points]
-count=sum(delta>=3 for delta in changes)
-print(f"Compositor visual shadow ring: {count}/{len(points)} changed >=3 levels",flush=True)
-if count<25:
-    raise SystemExit("FAIL: no measurable window shadow in the actual composite framebuffer")
-print("PASS: real Picom altered exterior X11 window pixels using packaged shadow config")
+# The background window itself has Picom opacity 0.98. Comparing only
+# before/after exterior pixels gives a false-positive shadow across the
+# entire backdrop. Instead measure the *extra edge-darkening* relative to a
+# far-field reference on that same composited background, and subtract the
+# corresponding pre-compositor edge contrast. This isolates actual shadow.
+def contrast(frame, near, far):
+    return sum(abs(a-b) for a,b in zip(frame.getpixel(near),frame.getpixel(far)))/3
+shadow_changes=[]
+for yy in range(y+12,y+h-12,5):
+    for offset in (2,3,4,5,6,7,8):
+        near,far=(x-offset,yy),(x-40,yy)
+        shadow_changes.append(contrast(after,near,far)-contrast(before,near,far))
+for xx in range(x+12,x+w-12,5):
+    for offset in (2,3,4,5,6,7,8):
+        near,far=(xx,y-offset),(xx,y-40)
+        shadow_changes.append(contrast(after,near,far)-contrast(before,near,far))
+count=sum(delta>=2 for delta in shadow_changes)
+print(f"Picom edge shadow vs far-field backdrop: {count}/{len(shadow_changes)} "
+      "samples additionally darkened >=2 RGB levels",flush=True)
+if count<40:
+    raise SystemExit("FAIL: compositor has no measurable near-window shadow beyond background opacity")
+center=(x+w//2,y+h//2)
+before_center, after_center=before.getpixel(center),after.getpixel(center)
+if not all(1<=before_color-after_color<=15
+           for before_color,after_color in zip(before_center,after_center)):
+    raise SystemExit("FAIL: configured translucent window opacity did not paint")
+print("PASS: genuine Picom shadow and translucent window pixels rendered in X11")
 PY
 echo "PASS: Picom X11 visual effect under disposable Xvfb"
