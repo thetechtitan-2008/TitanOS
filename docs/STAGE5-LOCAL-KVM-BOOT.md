@@ -1,5 +1,12 @@
 # Stage 5 — Local KVM-accelerated installed guest evidence
 
+## 22 November — reproduced GNOME Software refresh stall under both vCPU configurations
+
+- **2-vCPU local KVM:** GNOME Software started in a genuine ISO guest but remained at `Refreshing Data`. Screenshots from independent captures stayed byte-identical with frozen panel clock; Alt+F4/guest VT switching did not visibly respond. QMP misleadingly reported running; two KVM vCPU threads each consumed roughly 77–79% host CPU. Closed this **diskless** VM via QMP and released memory.
+- **1-vCPU local KVM:** booted a complete 1920×1080 original-theme desktop and then launched GNOME Software via `Super+A`; it also stopped progressing on `Refreshing Data`. Two snapshots separated by about 36.5 seconds matched exactly at SHA-256, and tty2 switch did not change the framebuffer. This eliminates the assumption that one vCPU alone fixes the hang. Do not blame a particular component (WSL nested KVM, kernel, PackageKit, network or GNOME Software) without guest logs or an independent non-KVM reproduction.
+- **New QA tool:** run `bash scripts/check-preview-liveness.sh` on a **running, disposable** TitanOS preview. It samples QMP PNGs 65 seconds apart by default and checks expected 1920×1080 resolution, minimum time gap and full-frame SHA256; exact identity results in **SUSPECTED GUEST STALL** instead of a false desktop pass. The script is read-only, saves diagnostics in `.vm-state/preview-liveness.*` and never restarts the VM. Different captures prove only that pixels changed, not software functionality, animation FPS or GPU acceleration. Pure Python tests `tests/test-preview-liveness.py` are part of source QA.
+- Host WSLg process-scoped D3D12 probe still recognizes Intel Iris Xe as accelerated, **but this is not the TitanOS guest**. Hardware GPU, Software Center data refresh and sustained native FPS remain open. The existing ISO and Windows/external storage remain unchanged.
+
 ## 22 November 2026 — latest source-matched ISO boot and local preview correction
 
 - The SHA-256-verified cloud release `85f905363d4d` (1,811,939,328 bytes) was booted **locally** from `.vm-state/cloud-releases/cloud-85f905363d4d/titanos-amd64.hybrid.iso` in a diskless, 1536-MiB, 1-vCPU KVM guest at true 1920×1080, using **non-GL standard VGA**. Real QMP evidence is stored in `.vm-state/stage5-85f9053-laptop-full-desktop-1080p.png`; the latest Welcome app, centered dock, panel, original black-hole wallpaper, icons and branding are actually visible.
