@@ -1,0 +1,36 @@
+name: Prepare verified Stage 5 laptop ISO update
+on:
+  push:
+    branches: [qa/stage5-local-iso-delta]
+    paths: [.github/workflows/stage5-local-iso-delta.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  delta:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Prepare and replay a verified update against the laptop's cached image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=thetechtitan-2008/TitanOS
+          image=titanos-amd64.hybrid.iso
+          mkdir base current replay
+          gh run download 44947358089 -R "$repo" -n titanos-iso-5e0f377edb07593ec765e37826053cfe9fadfd1b -D base
+          gh release download titanos-iso-85f905363d4d -R "$repo" -p "$image" -p "$image.sha256" -D current
+          (cd base && sha256sum -c "$image.sha256")
+          (cd current && sha256sum -c "$image.sha256")
+          cp --reflink=auto "base/$image" "replay/$image"
+          rsync --protocol=31 --ignore-times --no-whole-file --block-size=4096 --only-write-batch=update.rsync "current/$image" "base/$image"
+          rsync --read-batch=update.rsync "replay/$image"
+          (cd replay && sha256sum -c "../current/$image.sha256")
+          ls -lh update.rsync
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titanos-85f9053-verified-update
+          path: update.rsync
+          retention-days: 1
+          compression-level: 1
