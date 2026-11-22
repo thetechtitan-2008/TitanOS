@@ -1,5 +1,12 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 22 November 2026 — stricter full-window visual acceptance closes hidden mixed-theme bug in source
+
+- Latest independent graphical user-bus 1080p sweep `44998105843` **PASS** for seven successive wallpapers, and actual installed two-boot `44999871802` **PASS** including all six XFWM/icon/wallpaper preferences, reversible Picom, crash-safe recovery, 2× persistence. Existing source-matched ISO `606c0b3` passed 4K application and authentic compositor shadow/translucency software tests.
+- **Discovered by reviewing actual screenshots, NOT caught by old PASS checks:** Pearl's main Welcome window stayed dark with dark-on-dark headline, and Imperial showed Pearl's white sidebar/cards. The 1080p wallpaper and GTK-body tests were too permissive. Do not certify full coherent themes based on those old successful tests.
+- **Corrected existing OS source:** `welcome.py` now uses `window.titan` for the dynamic main background (matching the old rule's CSS specificity), plus a low-rate per-window 2-second theme-state fallback when Gio misses file-renaming events. It shuts down with the window and does not reset user preferences. The real 1×/2× GTK source tests verify exact computed main-window **and** card color across Pearl/Imperial/Cosmos, plus recovery when the monitor is disabled. The stricter 1080p cloud pixel checker now also requires full Welcome window/card palette agreement, with synthetic historical bug regressions.
+- **Acceptance gate pending:** rebuild an exact-source ISO and pass the **new strict visual test** through all six themes and back to Original; physically accelerated TitanOS in-guest GPU and sustained native 4K/60fps remain unverified and must never be inferred from software-rendered QEMU or WSLg host D3D12. Stage 5 remains ~95% estimated alpha engineering, not signed off as 100%. No Windows, external SSD or existing local installed QCOW2 changed.
+
 ## 22 November 2026 — Source-matched ISO released; installed crash QA, 4K GUI, and Picom visual effects PASS
 
 - Most recent source-matched OS image **commit `606c0b3`**, cloud build `44995531059` success (409 graphics/UI assets parity, BIOS/UEFI entries, required packages, SHA-256). Published PRIVATE GitHub prerelease `titanos-iso-606c0b31bb58`, 1,811,939,328-byte image and checksum. Subsequent commits through `dbadf8d` are only QA scripts/workflows/docs, not changed OS image contents; no need to rebuild the identical ISO.

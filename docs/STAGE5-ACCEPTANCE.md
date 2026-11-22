@@ -1,5 +1,13 @@
 # TitanOS Stage 5 — Acceptance Register
 
+## 22 November — strict full-window palette regression and recovery (new ISO validation pending)
+
+**The earlier 1080p theme sweeps passed wallpaper/GTK-presence checks but did not verify palette coherence.** Visual review of run `44998105843` uncovered concrete defects: Pearl's main window remained dark while its text became dark (low contrast), and Imperial retained Pearl's white sidebar and cards. Its former tests returned PASS despite these clearly mixed styles; treat that as insufficient for a full UI signoff.
+
+**Implemented fixes in the existing Welcome app:** the dynamic palette now uses the equally specific `window.titan` background selector, so it overrides the original dark window rule. In addition to Gio file notifications, a lightweight 2-second fallback detects missed atomic theme file changes in overloaded Xfce sessions; both mechanisms cease when the window closes. No full-desktop polling, background service, or changed original theme was added.
+
+**Strong new tests:** 1× and 2× real GTK sessions now verify actual computed window and card RGB for Pearl, Imperial and Cosmos (not only the selected theme ID), and simulate a lost file event. The strict `tests/verify-live-welcome-frame.py` checker requires matching wallpaper, painted Welcome body, and theme-correct main-window and card pixels; an independent synthetic regression **rejects the historical Pearl/Imperial mixed-color frames**. A new source-matched ISO and visual sweep must still prove these changes in a genuine guest. Native 4K frame pacing/GPU remains an independent open performance requirement.
+
 ## 22 November 2026 — newly verified Stage 5 runtime evidence
 
 **Source-matched newest ISO accepted for packaging:** Build `44995531059` from `606c0b3` passed BIOS/UEFI, SHA-256, required packages and 409 matching UI assets, published private prerelease `titanos-iso-606c0b31bb58`. The exact-image cloud 4K test `44996609367` passed; artifact `14744134358` was visually reviewed for six real application windows, 3840×2160/2× framebuffer, original wallpaper and Imperial→Original theme restoration.

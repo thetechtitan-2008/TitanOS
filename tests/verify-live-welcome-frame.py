@@ -27,6 +27,10 @@ BODY_Y = (320, 332, 410, 500, 590, 680, 770)
 # Every sample falls outside the centered 1040x680 Welcome window and panel.
 EXTERIOR = tuple((x, y) for x in (100, 220, 1690, 1810)
                  for y in (140, 300, 650, 900))
+# Default centered 1040×680 Welcome window (1080p, 1×). These uncovered
+# spots are neither text nor hovered items in the cloud smoke UI.
+WELCOME_ROOT_SAMPLES = ((1400, 290), (1410, 330), (1390, 390))
+WELCOME_CARD_SAMPLES = ((1290, 450), (1360, 775))
 
 
 def pixel(image: GdkPixbuf.Pixbuf, x: int, y: int) -> tuple[int, int, int]:
@@ -79,6 +83,41 @@ def compare_exterior(screen: GdkPixbuf.Pixbuf, background: GdkPixbuf.Pixbuf,
     return mean
 
 
+def compare_welcome_palette(screen: GdkPixbuf.Pixbuf, theme: str) -> tuple[float, float]:
+    """Confirm the *whole* Welcome follows the selected palette.
+
+    Earlier theme tests only checked the wallpaper and any painted GTK body.
+    The Pearl wallpaper would pass while the window remained dark (invisible
+    dark text), and Imperial passed with Pearl's white sidebar/cards. Sample
+    stable, non-hovered content at our already-fixed 1080p Welcome geometry.
+    This is a screenshot/pixel gate, not an RGB assumption about another app.
+    """
+    import json
+    manifest = ROOT / "config/includes.chroot/usr/local/share/titanos/themes.json"
+    entries = json.loads(manifest.read_text(encoding="utf-8"))["themes"]
+    selected = next((item for item in entries if item.get("id") == theme), None)
+    if selected is None:
+        raise AssertionError(f"Unknown Welcome theme {theme}")
+    if (screen.get_width(), screen.get_height()) != SIZE:
+        raise AssertionError("Welcome palette check requires actual 1920x1080")
+    # Uncovered window background and non-hovered card/notice surfaces.
+    # Source CSS has matching window.titan and .titan .card declarations.
+    root_coords = WELCOME_ROOT_SAMPLES
+    card_coords = WELCOME_CARD_SAMPLES
+    def distance(key, coords):
+        expected = bytes.fromhex(selected[key].removeprefix("#"))
+        return sum(sum(abs(a - b) for a, b in
+                       zip(pixel(screen, x, y), expected)) / 3
+                   for x, y in coords) / len(coords)
+    root_error = distance("bg", root_coords)
+    card_error = distance("surface", card_coords)
+    if root_error > 12 or card_error > 16:
+        raise AssertionError(
+            f"Welcome has stale or wrong {theme} colors: "
+            f"window MAE {root_error:.2f}, card MAE {card_error:.2f}")
+    return root_error, card_error
+
+
 def expected_background(theme: str) -> GdkPixbuf.Pixbuf:
     if theme == "original":
         return wallpaper()
@@ -113,11 +152,13 @@ def main() -> int:
         background = expected_background(args.theme)
         exterior = compare_exterior(screen, background, args.theme)
         center, changed = compare(screen, background, theme=args.theme)
+        root_error, card_error = compare_welcome_palette(screen, args.theme)
     except (AssertionError, OSError, GLib.Error) as exc:
         print(f"NOT ACCEPTED: {exc}", file=sys.stderr)
         return 1
     print(f"PASS: 1080p {args.theme} desktop wallpaper exterior MAE {exterior:.2f}, "
-          f"GTK Welcome center MAE {center:.2f}, changed {changed} samples; "
+          f"GTK Welcome center MAE {center:.2f}, changed {changed} samples, "
+          f"palette window/card MAE {root_error:.2f}/{card_error:.2f}; "
           "this does NOT prove GPU FPS, installed-system reboot or app latency")
     return 0
 

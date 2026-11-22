@@ -51,7 +51,9 @@ jobs:
         run: /usr/bin/python3 tests/validate-gtk-css.py
       - name: GTK3 icon-theme rasterization at multiple sizes
         run: xvfb-run -a /usr/bin/python3 tests/validate-gtk-icons-runtime.py
-      - name: Live Welcome palette priority and atomic theme switching
+      - name: Full Welcome palette and missed file-event GTK regression
         run: xvfb-run -a /usr/bin/python3 tests/validate-welcome-live-themes.py
+      - name: Strict guest-frame palette validator regression
+        run: /usr/bin/python3 tests/test-live-welcome-validator.py
       - name: Rebuild ordering regression (stubs only; no privileged build)
         run: bash tests/rebuild-flow.sh

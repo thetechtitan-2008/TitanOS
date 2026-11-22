@@ -69,7 +69,7 @@ def theme_overlay(theme: dict | None) -> bytes:
         if not isinstance(theme.get(key), str) or not _COLOR.fullmatch(theme[key]):
             return b""
     return f"""
-.titan {{ background-color: {theme['bg']}; color: {theme['fg']}; }}
+window.titan {{ background-color: {theme['bg']}; color: {theme['fg']}; }}
 .titan label {{ color: {theme['fg']}; }}
 .titan .sidebar {{ background-image: linear-gradient(145deg, {theme['panel']}, {theme['bg']}); }}
 .titan .brand, .titan .hero, .titan .section, .titan .card-title {{ color: {theme['fg']}; }}
@@ -163,6 +163,10 @@ class Welcome(Gtk.Window):
         self.connect("focus-in-event", self.refresh_theme)
         self._theme_monitor = None
         self._setup_theme_observer()
+        # FileMonitor can silently miss atomic renames in overloaded live
+        # guests. One tiny, per-window periodic state check guarantees that
+        # the visible Welcome palette eventually catches the selected theme.
+        self._theme_poll_source = GLib.timeout_add_seconds(2, self._poll_theme)
         self.connect("destroy", self._dispose_theme_observer)
         root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.add(root)
@@ -243,6 +247,9 @@ class Welcome(Gtk.Window):
             self._theme_monitor = None
 
     def _dispose_theme_observer(self, *_args) -> None:
+        if self._theme_poll_source:
+            GLib.source_remove(self._theme_poll_source)
+            self._theme_poll_source = 0
         if self._theme_monitor is not None:
             self._theme_monitor.cancel()
             self._theme_monitor = None
@@ -267,6 +274,12 @@ class Welcome(Gtk.Window):
             self._app_info_monitor.disconnect(self._app_info_handler)
             self._app_info_handler = 0
         self._app_info_monitor = None
+
+    def _poll_theme(self) -> bool:
+        # refresh_theme only reloads CSS if the actual saved theme changed.
+        # No repeated animation, per-frame timer, or full-desktop relayout.
+        self.refresh_theme()
+        return GLib.SOURCE_CONTINUE
 
     def _on_theme_changed(self, _monitor, file, other_file, _event) -> None:
         target = THEME_STATE.name

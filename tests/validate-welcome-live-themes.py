@@ -136,8 +136,8 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
         temporary.write_text(json.dumps({"theme": theme_id}))
         os.replace(temporary, welcome.THEME_STATE)
 
-    def changed_to(theme_id):
-        for _ in range(150):
+    def changed_to(theme_id, loops=150):
+        for _ in range(loops):
             while GLib.MainContext.default().pending():
                 GLib.MainContext.default().iteration(False)
             current = window._selected_theme
@@ -164,18 +164,27 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     def assert_card_palette(theme_id):
         theme = next(item for item in catalog if item["id"] == theme_id)
         expected = tuple(int(theme["surface"][i:i+2], 16) for i in (1, 3, 5))
+        expected_root = tuple(int(theme["bg"][i:i+2], 16) for i in (1, 3, 5))
         deadline = time.monotonic() + 1.5
         last = None
+        last_root = None
         while time.monotonic() < deadline:
             while GLib.MainContext.default().pending():
                 GLib.MainContext.default().iteration(False)
             rgba = card.get_style_context().get_background_color(Gtk.StateFlags.NORMAL)
             last = tuple(round(channel * 255) for channel in
                          (rgba.red, rgba.green, rgba.blue))
-            if all(abs(a - b) <= 2 for a, b in zip(last, expected)):
+            root_rgba = window.get_style_context().get_background_color(
+                Gtk.StateFlags.NORMAL)
+            last_root = tuple(round(channel * 255) for channel in
+                              (root_rgba.red, root_rgba.green, root_rgba.blue))
+            if (all(abs(a - b) <= 2 for a, b in zip(last, expected)) and
+                    all(abs(a - b) <= 2 for a, b in zip(last_root, expected_root))):
                 return
             time.sleep(.02)
-        raise AssertionError(f"Welcome {theme_id} color {last} != {expected}")
+        raise AssertionError(
+            f"Welcome {theme_id} card {last} != {expected}; "
+            f"window background {last_root} != {expected_root}")
 
     replace_theme("pearl")
     assert changed_to("pearl"), "Welcome missed first-time premium theme creation"
@@ -189,11 +198,21 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     replace_theme("unknown")
     assert changed_to(None), "Unknown saved theme must safely avoid applying an unsupported palette"
     assert window.refresh_theme() is False
+    # Simulate a real VM where Gio FileMonitor silently drops atomic rename
+    # notifications. The lightweight fallback must still resynchronize
+    # the open Welcome window without losing its active page.
+    assert window._theme_poll_source, "Missing periodic theme fallback"
+    window._theme_monitor.cancel()
+    window._theme_monitor = None
+    replace_theme("pearl")
+    assert changed_to("pearl", loops=400), "Welcome did not recover from a missed file-change event"
+    assert_card_palette("pearl")
     # The test never starts Gtk.main; disconnect the normal quit callback
     # before destroying a standalone widget to avoid Gtk-CRITICAL warnings.
     window.disconnect_by_func(Gtk.main_quit)
     window.destroy()
     assert window._theme_monitor is None, "GTK file observer must close with Welcome"
+    assert window._theme_poll_source == 0, "Theme fallback timer must stop with Welcome"
     assert window._app_info_monitor is None and not window._apps_reload_source, (
         "AppInfo observer and pending timer must disconnect with Welcome")
     welcome.Welcome.installed_app_cards = original_cards

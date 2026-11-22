@@ -68,4 +68,37 @@ for theme in catalog:
     assert average >= 5 and marks >= 2, (theme["id"], average, marks)
     assert validator.compare_exterior(preview, art, theme["id"]) == 0
 
-print("PASS: live-frame verifier rejects bare/wrong wallpaper, accepts painted Original and all five premium palettes")
+# Earlier screenshots passed merely because the correct wallpaper painted,
+# even though Pearl had invisible dark text on a dark Welcome background and
+# Imperial retained Pearl's white cards. Exercise the new independent
+# window/card palette samples so a mixed theme can never score as a pass.
+def paint_sample(image, x, y, rgb):
+    patch = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 12, 12)
+    patch.fill(int(rgb[1:] + "FF", 16))
+    patch.copy_area(0, 0, 12, 12, image, x - 6, y - 6)
+
+for theme in catalog:
+    mock = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, *validator.SIZE)
+    mock.fill(int(theme["bg"][1:] + "FF", 16))
+    for x, y in validator.WELCOME_CARD_SAMPLES:
+        paint_sample(mock, x, y, theme["surface"])
+    root_mae, card_mae = validator.compare_welcome_palette(mock, theme["id"])
+    assert root_mae == 0 and card_mae == 0
+    if theme["id"] == "pearl":
+        # Exact historical bug: cards show Pearl, but Welcome stays navy.
+        for x, y in validator.WELCOME_ROOT_SAMPLES:
+            paint_sample(mock, x, y, "#070b18")
+    elif theme["id"] == "imperial":
+        # Exact historical bug: green background but previous white cards.
+        for x, y in validator.WELCOME_CARD_SAMPLES:
+            paint_sample(mock, x, y, "#ffffff")
+    else:
+        continue
+    try:
+        validator.compare_welcome_palette(mock, theme["id"])
+    except AssertionError as exc:
+        assert "stale or wrong" in str(exc), exc
+    else:
+        raise AssertionError(f"Mixed Welcome palette was accepted for {theme['id']}")
+
+print("PASS: live-frame validator detects correct full-window palettes, rejects mixed Pearl/Imperial and wrong wallpapers")
