@@ -1225,3 +1225,11 @@ still refuses to present the older build as the new one. Hardware GPU still
 blocked; no host driver/permissions/disk changes. See
 `docs/STAGE5-LOCAL-KVM-BOOT.md`; Stage 5 remains open for current-ISO,
 two-authenticated-boot persistence and native 4K GPU signoff.
+
+## 22 November 2026 — Current ISO running on the laptop with six verified themes
+
+Build `44947358089` produced the current TitanOS guest image. Its 403 checked graphics and UI files matched source. The full private artifact reached the laptop. The extracted ISO passed SHA-256 (`a2d3f3afbc25e8614181c8a6958351efb10525e932cb30a31bc281ccd56fd407`) and both BIOS and UEFI boot catalog checks. The ordinary preview launcher selected this image and booted it with KVM CPU acceleration at 1920×1080.
+
+All six themes rendered in the running desktop. For Original, Obsidian, Aurora, Pearl, Imperial and Cosmos, the sampled pixels around the Welcome window matched the respective artwork with mean error 0.00. The Welcome body also rendered in every capture. The test returned to Titan Original and left it on screen. A stricter comparison detected an intermediate stale dark wallpaper before the correct Aurora wallpaper appeared. Some switches took multiple seconds to settle. See [six captures of the local desktop](docs/evidence/stage5-current-six-themes-local.png).
+
+The five new native 4K PNGs decoded in 50–61 ms on the development laptop, compared with 624–774 ms for their source SVGs. Each PNG decoded to identical pixels. The independent cloud 4K run `44948766798` captured calculator, calendar, image viewer and media player windows and the return from Imperial to Original. The cloud 1080p software-emulation sweep `44948756523` stopped at Obsidian. These tests measure specific outcomes; sustained 4K frame pacing and hardware GPU acceleration are still open.
