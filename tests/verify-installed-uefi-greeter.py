@@ -74,6 +74,9 @@ if __name__ == "__main__":
         image_root = ROOT / "config/includes.chroot"
         config.read(image_root / "etc/lightdm/lightdm-gtk-greeter.conf.d/50-titanos.conf")
         background_path = image_root / config["greeter"]["background"].lstrip("/")
+        # Prefer the pixel-identical shipped raster on headless CI machines.
+        if background_path.suffix == ".svg" and background_path.with_suffix(".png").is_file():
+            background_path = background_path.with_suffix(".png")
     try:
         bg, center = compare(args.png, background_path)
     except (AssertionError, OSError, GLib.Error) as exc:

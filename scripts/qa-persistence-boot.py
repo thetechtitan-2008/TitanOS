@@ -68,8 +68,9 @@ def boot(n, expected):
                         command("screendump", {"filename":str(frame),"format":"png"})
                         result = subprocess.run(
                             ["/usr/bin/python3", "tests/verify-installed-uefi-greeter.py", str(frame), "--current-image"],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            capture_output=True, text=True)
                         if result.returncode:
+                            print(result.stderr.strip(), flush=True)
                             time.sleep(4)
                         return result.returncode == 0
                     wait_for(painted_greeter, 240, "painted LightDM login controls", vm)
