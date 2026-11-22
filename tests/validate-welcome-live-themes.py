@@ -150,24 +150,28 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     # syntactically valid CSS. A competing user stylesheet used to leave an
     # open Welcome window visibly one theme behind in slow VM captures.
     window.select_page(window.buttons["start"], "start")
-    def first_card(widget):
-        if widget.get_style_context().has_class("card"):
+    def first_styled(widget, style_class):
+        if widget.get_style_context().has_class(style_class):
             return widget
         if isinstance(widget, Gtk.Container):
             for child in widget.get_children():
-                found = first_card(child)
+                found = first_styled(child, style_class)
                 if found is not None:
                     return found
         return None
-    card = first_card(window)
-    assert card is not None, "Welcome missing a live styled action card"
+    card = first_styled(window, "card")
+    hero = first_styled(window, "hero")
+    assert card is not None and hero is not None, (
+        "Welcome missing a styled action card or readable hero heading")
     def assert_card_palette(theme_id):
         theme = next(item for item in catalog if item["id"] == theme_id)
         expected = tuple(int(theme["surface"][i:i+2], 16) for i in (1, 3, 5))
         expected_root = tuple(int(theme["bg"][i:i+2], 16) for i in (1, 3, 5))
+        expected_fg = tuple(int(theme["fg"][i:i+2], 16) for i in (1, 3, 5))
         deadline = time.monotonic() + 1.5
         last = None
         last_root = None
+        last_fg = None
         while time.monotonic() < deadline:
             while GLib.MainContext.default().pending():
                 GLib.MainContext.default().iteration(False)
@@ -195,6 +199,13 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     replace_theme("cosmos")
     assert changed_to("cosmos"), "Welcome did not react to second theme switch"
     assert_card_palette("cosmos")
+    # Cycle every shipped palette and restore Original in the SAME GTK
+    # window; protect against stale card and full-window colors on fast
+    # successive appearance changes rather than checking Pearl alone.
+    for next_theme in ("obsidian", "aurora", "original", "pearl"):
+        replace_theme(next_theme)
+        assert changed_to(next_theme), f"Welcome failed to switch to {next_theme}"
+        assert_card_palette(next_theme)
     replace_theme("unknown")
     assert changed_to(None), "Unknown saved theme must safely avoid applying an unsupported palette"
     assert window.refresh_theme() is False
