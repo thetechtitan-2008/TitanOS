@@ -87,8 +87,8 @@ store_icon = theme / "scalable/apps/titanos-software.svg"
 root = ET.parse(store_icon).getroot()
 assert root.attrib.get("viewBox") == "0 0 256 256", "Original software symbol must be scalable"
 software_entry = (CHROOT / "usr/share/applications/titanos-software.desktop").read_text()
-assert "Exec=gnome-software" in software_entry and "TryExec=gnome-software" in software_entry
-assert '"titanos-software", ["gnome-software"]' in source, "Welcome Software card must launch a real package manager"
+assert "Exec=python3 /usr/local/share/titanos/software_center.py" in software_entry and "TryExec=python3" in software_entry
+assert '"titanos-software", ["python3", "/usr/local/share/titanos/software_center.py"]' in source, "Welcome Software card must launch the responsive package browser"
 packages = (ROOT / "config/package-lists/titan-desktop.list.chroot").read_text().splitlines()
 for required in ("gnome-software", "gnome-software-plugin-deb", "appstream", "packagekit", "mesa-utils"):
     assert required in packages, f"Missing genuine software backend: {required}"

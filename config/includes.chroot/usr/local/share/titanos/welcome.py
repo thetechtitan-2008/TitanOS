@@ -512,7 +512,7 @@ class Welcome(Gtk.Window):
         search.get_accessible().set_name("Search applications")
         page.pack_start(search, False, False, 0)
         grid = self.cards([
-            ("Software Center", "Find and update Debian applications.", "titanos-software", ["gnome-software"]),
+            ("Software Center", "Browse installed apps and Debian packages.", "titanos-software", ["python3", "/usr/local/share/titanos/software_center.py"]),
             ("Files", "Explore, organize and manage drives.", "system-file-manager", ["thunar"]),
             ("Web Browser", "Browse securely with Firefox ESR.", "web-browser", ["firefox-esr"]),
             ("Text Editor", "Write notes, documents and code.", "org.xfce.mousepad", ["mousepad"]),
@@ -602,7 +602,7 @@ class Welcome(Gtk.Window):
         page.pack_start(self.cards([
             ("TitanOS Appearance", "Six coordinated themes, including Titan Original, with safe rollback.", "preferences-desktop-theme", ["/usr/bin/python3", "/usr/local/share/titanos/appearance.py"]),
             ("Appearance", "Themes, icons and fonts.", "preferences-desktop-theme", ["xfce4-appearance-settings"]),
-            ("Software", "Discover and update Debian applications.", "titanos-software", ["gnome-software"]),
+            ("Software", "Browse installed apps and Debian packages.", "titanos-software", ["python3", "/usr/local/share/titanos/software_center.py"]),
             ("Cosmic Canvas", "Original space wallpapers and your own images.", "titanos-cosmic-wallpapers", ["/usr/bin/python3", "/usr/local/share/titanos/cosmic_wallpapers.py"]),
             ("Wallpaper settings", "Scaling and desktop display settings.", "preferences-desktop-wallpaper", ["xfdesktop-settings"]),
             ("Display", "Resolution and monitors.", "preferences-desktop-display", ["xfce4-display-settings"]),

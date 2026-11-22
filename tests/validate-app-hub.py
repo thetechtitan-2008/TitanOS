@@ -21,14 +21,15 @@ assert len(calls) == 1, "App Hub must contain exactly one primary card collectio
 cards = ast.literal_eval(calls[0].args[0])
 assert len(cards) >= 14
 expected = {
-    "gnome-software", "thunar", "firefox-esr", "mousepad", "xfce4-terminal",
+    "python3", "thunar", "firefox-esr", "mousepad", "xfce4-terminal",
     "xfce4-appfinder", "xfce4-taskmanager", "xfce4-screenshooter",
     "file-roller", "xfce4-settings-manager",
     "parole", "ristretto", "galculator", "gsimplecal",
 }
 actual = {args[0] for title, desc, icon, args in cards}
 assert actual == expected, f"Unexpected/missing App Hub executables: {actual ^ expected}"
-assert all(title and desc and icon and len(args) == 1 for title, desc, icon, args in cards)
+assert all(title and desc and icon and len(args) >= 1 for title, desc, icon, args in cards)
+assert any(args == ["python3", "/usr/local/share/titanos/software_center.py"] for title, desc, icon, args in cards)
 # Every Featured App symbol must be present as real source art in the original
 # and all four recolored variants, not an absent system icon fallback.
 for title, desc, icon, args in cards:
@@ -43,8 +44,8 @@ assert "app.launch([], None)" in SRC.read_text(), "Native installed app cards mu
 assert "ALL INSTALLED APPLICATIONS" in SRC.read_text(), "App Hub must expose native application catalog"
 
 launch = (CHROOT / "usr/share/applications/titanos-software.desktop").read_text()
-assert "Exec=gnome-software" in launch
-assert "TryExec=gnome-software" in launch
+assert "Exec=python3 /usr/local/share/titanos/software_center.py" in launch
+assert "TryExec=python3" in launch
 pkg = (ROOT / "config/package-lists/titan-desktop.list.chroot").read_text().splitlines()
 for required in (
     "gnome-software", "gnome-software-plugin-deb", "packagekit", "appstream",
@@ -73,6 +74,6 @@ if manifest.is_file():
     print("PASS: core App Hub packages appear in ISO package manifest")
 
 shell = (CHROOT / "usr/local/share/titanos/apply-desktop.sh").read_text()
-assert "'/commands/custom/<Super>a' string gnome-software" in shell
+assert "'/commands/custom/<Super>a' string 'python3 /usr/local/share/titanos/software_center.py'" in shell
 assert "'/commands/custom/<Super><Shift>s' string xfce4-screenshooter" in shell
 print("PASS: App Hub cards, actual launch commands, accessibility safeguards and shortcuts")

@@ -46,7 +46,7 @@ set_setting xfce4-desktop /desktop-icons/style int 0
 set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>e' string thunar
 set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>Return' string xfce4-terminal
 set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>space' string xfce4-appfinder
-set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>a' string gnome-software
+set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>a' string 'python3 /usr/local/share/titanos/software_center.py'
 set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super><Shift>s' string xfce4-screenshooter
 
 attempt=0

@@ -13,6 +13,7 @@ image = root / "binary/live/filesystem.squashfs"
 source = root / "config/includes.chroot"
 files = [
     "usr/local/share/titanos/welcome.py",
+    "usr/local/share/titanos/software_center.py",
     "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
     "etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml",
     "usr/share/icons/Titan-Cosmos/index.theme",

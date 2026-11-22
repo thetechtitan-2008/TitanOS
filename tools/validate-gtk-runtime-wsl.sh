@@ -15,6 +15,7 @@ export GDK_BACKEND=x11
 "$ROOT/chroot/usr/bin/python3" tests/validate-premium-gtk-ui.py
 "$ROOT/chroot/usr/bin/python3" tests/validate-welcome-live-themes.py
 "$ROOT/chroot/usr/bin/python3" tests/validate-installed-app-catalog-runtime.py
+"$ROOT/chroot/usr/bin/python3" tests/validate-software-center.py
 # Evidence regression: the disposable installed UEFI greeter must visibly
 # retain Titan Original wallpaper and draw a login overlay, not a black frame.
 # This checks captured evidence; it is not a new VM boot on every source run.
@@ -25,5 +26,6 @@ export GDK_BACKEND=x11
 # Separate real GTK runtime processes with 2× device-pixel scaling. This
 # checks both actual app windows (not merely theme definitions). 4K physical
 # output, dock and proprietary third-party apps still require live-guest QA.
+GDK_SCALE=2 "$ROOT/chroot/usr/bin/python3" tests/validate-software-center.py
 GDK_SCALE=2 "$ROOT/chroot/usr/bin/python3" tests/validate-premium-gtk-ui.py
 GDK_SCALE=2 "$ROOT/chroot/usr/bin/python3" tests/validate-welcome-live-themes.py
