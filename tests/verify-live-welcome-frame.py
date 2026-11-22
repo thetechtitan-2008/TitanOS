@@ -72,7 +72,7 @@ def compare_exterior(screen: GdkPixbuf.Pixbuf, background: GdkPixbuf.Pixbuf,
         for x, y in EXTERIOR
     ]
     mean = sum(delta) / len(delta)
-    if mean > 12:
+    if mean > 3:
         raise AssertionError(
             f"Selected {expected} wallpaper is NOT visible outside Welcome: "
             f"exterior MAE {mean:.2f}")

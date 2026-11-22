@@ -39,6 +39,15 @@ except AssertionError as exc:
 else:
     raise AssertionError("Original wallpaper was accepted as Titan Pearl")
 
+# A real Obsidian screenshot was accepted as Aurora by the earlier tolerance.
+try:
+    validator.compare_exterior(validator.expected_background("obsidian"),
+                               validator.expected_background("aurora"), "aurora")
+except AssertionError:
+    pass
+else:
+    raise AssertionError("Obsidian was accepted as Aurora")
+
 # Verify the lighter premium frame predicate can accept a painted body and
 # a high-contrast hero label on every current shipped wallpaper, including
 # the five lossless pre-rendered PNG variants.
