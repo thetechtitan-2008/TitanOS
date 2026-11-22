@@ -89,12 +89,14 @@ else
         if [[ "$theme" == original ]]; then
             wallpaper=cinematic-blackhole.png
             icon=Titan-Cosmos
+            frame=Titan-Cosmos
         else
             wallpaper="titan-$theme.png"
             icon="Titan-${theme^}"
+            frame="Titan-${theme^}"
         fi
         test "$(xfconf-query -c xsettings -p /Net/IconThemeName)" = "$icon"
-        test "$(xfconf-query -c xfwm4 -p /general/theme)" = "Titan-${theme^}"
+        test "$(xfconf-query -c xfwm4 -p /general/theme)" = "$frame"
         xfconf-query -c xfce4-desktop -lv | grep -F "/usr/share/backgrounds/titanos/$wallpaper"
         echo "QA_THEME_APPLIED $theme"
     done
