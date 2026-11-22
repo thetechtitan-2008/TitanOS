@@ -1,0 +1,59 @@
+name: TitanOS Stage 5 verified laptop ISO delta
+on:
+  workflow_dispatch:
+    inputs:
+      target_build_run:
+        description: "Successful ISO build Actions run (from TitanOS feature branch)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  make-delta:
+    if: github.repository == 'thetechtitan-2008/TitanOS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_RUN: ${{ inputs.target_build_run }}
+    steps:
+      - name: Verify private source release and target build provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          repo="$GITHUB_REPOSITORY"
+          read -r sha result workflow branch <<< "$(gh run view "$BUILD_RUN" -R "$repo" --json headSha,conclusion,workflowDatabaseId,headBranch --jq '[.headSha,.conclusion,.workflowDatabaseId,.headBranch]|@tsv')"
+          workflow_expected="$(gh api "repos/$repo/actions/workflows/iso-build.yml" --jq .id)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ && "$result" == success && "$workflow" == "$workflow_expected" ]]
+          [[ "$branch" == feature/cinematic-wallpapers-and-installer-guard ]]
+          echo "SOURCE_BUILD_SHA=$sha" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/titan-base" "$RUNNER_TEMP/titan-new" "$RUNNER_TEMP/titan-replay"
+          gh release download titanos-iso-85f905363d4d -R "$repo" -p 'titanos-amd64.hybrid.iso' -p 'titanos-amd64.hybrid.iso.sha256' -D "$RUNNER_TEMP/titan-base"
+          gh run download "$BUILD_RUN" -R "$repo" -n "titanos-iso-$sha" -D "$RUNNER_TEMP/titan-new"
+          (cd "$RUNNER_TEMP/titan-base" && sha256sum -c titanos-amd64.hybrid.iso.sha256)
+          (cd "$RUNNER_TEMP/titan-new" && sha256sum -c titanos-amd64.hybrid.iso.sha256)
+      - name: Produce and replay delta without modifying either ISO
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/titan-base/titanos-amd64.hybrid.iso"
+          newer="$RUNNER_TEMP/titan-new/titanos-amd64.hybrid.iso"
+          replay="$RUNNER_TEMP/titan-replay/titanos-amd64.hybrid.iso"
+          cp --reflink=auto "$base" "$replay"
+          rsync --protocol=31 --ignore-times --no-whole-file --block-size=4096 --only-write-batch="$RUNNER_TEMP/titan-update.rsync" "$newer" "$base"
+          rsync --read-batch="$RUNNER_TEMP/titan-update.rsync" "$replay"
+          (cd "$RUNNER_TEMP/titan-replay" && sha256sum -c "$RUNNER_TEMP/titan-new/titanos-amd64.hybrid.iso.sha256")
+          echo "Exact new ISO SHA-256 matched after delta replay."
+          ls -lh "$RUNNER_TEMP/titan-update.rsync"
+      - name: Upload temporary verified patch for laptop cache
+        uses: actions/upload-artifact@v4
+        with:
+          name: titan-delta-${{ env.SOURCE_BUILD_SHA }}-from-85f9053
+          path: ${{ runner.temp }}/titan-update.rsync
+          retention-days: 2
+          compression-level: 1
+          if-no-files-found: error
