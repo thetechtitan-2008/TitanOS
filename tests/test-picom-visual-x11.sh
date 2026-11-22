@@ -55,13 +55,24 @@ kill -0 "$picom_pid"
 python3 tests/check-x11-compositor-owner.py active
 xwd -root -screen -silent -out "$lab/composited.xwd"
 convert "$lab/composited.xwd" "$lab/composited.png"
+if [[ -n "${TITANOS_EFFECTS_CAPTURE:-}" ]]; then
+  mkdir -p "$TITANOS_EFFECTS_CAPTURE"
+  cp "$lab/baseline.png" "$TITANOS_EFFECTS_CAPTURE/baseline.png"
+  cp "$lab/composited.png" "$TITANOS_EFFECTS_CAPTURE/composited.png"
+  cp "$lab/picom.log" "$TITANOS_EFFECTS_CAPTURE/picom.log"
+  printf "%s %s %s %s\\n" "$X" "$Y" "$WIDTH" "$HEIGHT" > "$TITANOS_EFFECTS_CAPTURE/window-geometry.txt"
+fi
 python3 - "$lab/baseline.png" "$lab/composited.png" "$X" "$Y" "$WIDTH" "$HEIGHT" <<'PY'
-from PIL import Image
+from PIL import Image, ImageChops
 import sys
 before=Image.open(sys.argv[1]).convert("RGB")
 after=Image.open(sys.argv[2]).convert("RGB")
 x,y,w,h=map(int,sys.argv[3:])
 assert before.size==after.size==(1024,768)
+print("Observed framebuffer pixel difference bounds:",
+      ImageChops.difference(before,after).getbbox(), flush=True)
+print("Window interior before/after:",
+      before.getpixel((x+w//2,y+h//2)),after.getpixel((x+w//2,y+h//2)),flush=True)
 points=[]
 # Shadow should darken an exterior band around the actual, measured window.
 for yy in range(max(0,y+8),min(768,y+h-8),5):
