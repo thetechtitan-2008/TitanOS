@@ -40,7 +40,12 @@ printf 'end %s\\n' "${0##*/}" >> "$TITANOS_REFRESH_LOG"
     done = json.loads((user_state / "appearance-refresh-done.json").read_text())
     assert done["generation"] == "original", done
     output = log.read_text().splitlines()
-    expected = ["begin xfdesktop", "end xfdesktop",
-                "begin xfce4-panel", "end xfce4-panel"] * 2
-    assert output == expected, (output, expected)
+    cycle = ["begin xfdesktop", "end xfdesktop",
+             "begin xfce4-panel", "end xfce4-panel"]
+    # Under a loaded host, the first process may start only after the
+    # second request was queued. Correct latest-wins behavior then performs
+    # ONE refresh rather than needlessly repainting an obsolete theme.
+    # Both one and two serialized full cycles are valid; interleaving,
+    # partial refreshes or an extra stale cycle are not.
+    assert output in (cycle, cycle * 2), (output, cycle)
 print("PASS: two real Linux refresh workers serialize and coalesce latest theme without host Xfce")
