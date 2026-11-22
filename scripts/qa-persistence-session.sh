@@ -81,5 +81,23 @@ else
     test "$recovered" = 1
     test "$(systemctl --user is-active "$unit" 2>/dev/null || true)" != active
     echo "QA_PICOM_CRASH_SAFE"
+    # Test real Xfce user-session theme changes (not an isolated tty2
+    # D-Bus daemon). Verify each newly committed Xfwm + icon theme and the
+    # matching Xfdesktop wallpaper path after choosing the palette.
+    for theme in original obsidian aurora pearl imperial cosmos original; do
+        python3 "$app" --apply "$theme"
+        if [[ "$theme" == original ]]; then
+            wallpaper=cinematic-blackhole.png
+            icon=Titan-Cosmos
+        else
+            wallpaper="titan-$theme.png"
+            icon="Titan-${theme^}"
+        fi
+        test "$(xfconf-query -c xsettings -p /Net/IconThemeName)" = "$icon"
+        test "$(xfconf-query -c xfwm4 -p /general/theme)" = "Titan-${theme^}"
+        xfconf-query -c xfce4-desktop -lv | grep -F "/usr/share/backgrounds/titanos/$wallpaper"
+        echo "QA_THEME_APPLIED $theme"
+    done
+    echo "QA_SIX_THEMES_GRAPHICAL_SESSION"
     echo "QA_PERSISTED $boot"
 fi
