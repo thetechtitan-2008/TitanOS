@@ -1,0 +1,43 @@
+name: Stage 5 Picom actual X11 minimize animation frames
+on:
+  push:
+    branches: [feature/cinematic-wallpapers-and-installer-guard]
+    paths:
+      - .github/workflows/stage5-picom-motion-frames.yml
+      - tests/test-picom-motion-frames-x11.sh
+      - config/includes.chroot/usr/local/share/titanos/picom-motion.conf
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motion-visual:
+    if: github.repository == 'thetechtitan-2008/TitanOS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Observe Picom hide animation in disposable real X11 pixels
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/picom-motion"
+          docker run --rm \
+            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/titanos,readonly \
+            --mount type=bind,src="$RUNNER_TEMP/picom-motion",dst=/captures \
+            --env TITANOS_MOTION_CAPTURE=/captures \
+            --workdir /titanos debian:trixie bash -euo pipefail -c '
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends \
+                picom xvfb x11-utils x11-apps x11-xserver-utils \
+                xdotool imagemagick python3-pil
+              bash tests/test-picom-motion-frames-x11.sh
+            '
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: titanos-picom-motion-${{ github.run_id }}
+          path: ${{ runner.temp }}/picom-motion/*
+          if-no-files-found: warn
+          retention-days: 7
