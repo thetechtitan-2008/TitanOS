@@ -101,4 +101,23 @@ for theme in catalog:
     else:
         raise AssertionError(f"Mixed Welcome palette was accepted for {theme['id']}")
 
-print("PASS: live-frame validator detects correct full-window palettes, rejects mixed Pearl/Imperial and wrong wallpapers")
+# Real exact-QEMU screenshots from run 44998105843: the old validator
+# correctly recognized the wallpaper and painted GTK body but MISSED the
+# invisible Pearl headline and white Imperial cards. Preserve both genuine
+# defective frames as small, immutable negative tests (not example designs).
+for name, palette in (
+    ("stage5-welcome-stale-pearl-1080p.png", "pearl"),
+    ("stage5-welcome-stale-imperial-1080p.png", "imperial"),
+):
+    frame = GdkPixbuf.Pixbuf.new_from_file(str(ROOT / "tests/fixtures" / name))
+    expected_wallpaper = validator.expected_background(palette)
+    assert validator.compare_exterior(frame, expected_wallpaper, palette) <= 3
+    assert validator.compare(frame, expected_wallpaper, palette)[0] >= 5
+    try:
+        validator.compare_welcome_palette(frame, palette)
+    except AssertionError as exc:
+        assert "stale or wrong" in str(exc), (name, exc)
+    else:
+        raise AssertionError(f"Known defective real guest screenshot accepted: {name}")
+
+print("PASS: strict full-window palette rejects two real faulty guest captures and synthetic mixed themes")
