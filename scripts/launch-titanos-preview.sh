@@ -77,7 +77,17 @@ case "$PREVIEW_VIDEO" in
   *) echo "Invalid preview video device (virtio or std)" >&2; exit 2 ;;
 esac
 echo "Preview video: $PREVIEW_VIDEO (non-GL; standard VGA verified locally, Virtio opt-in)."
-TITANOS_VM_RAM_MB=1536 TITANOS_VM_CPUS=2 TITANOS_VM_ACCEL="$PREVIEW_ACCEL" \
+# 1536 MiB was insufficient during a real PackageKit install: guest kernel
+# OOM-killed desktop processes and LightDM returned to its greeter. The
+# lower-memory mode is explicit only; test-qemu.sh still enforces >=768 MiB
+# host headroom before allocating any guest memory, with no unsafe override.
+PREVIEW_RAM_MB="${TITANOS_PREVIEW_RAM_MB:-2048}"
+case "$PREVIEW_RAM_MB" in
+  1536|2048) ;;
+  *) echo "Invalid preview RAM (1536 or 2048 MiB)" >&2; exit 2 ;;
+esac
+echo "Preview RAM: $PREVIEW_RAM_MB MiB (host headroom enforced)."
+TITANOS_VM_RAM_MB="$PREVIEW_RAM_MB" TITANOS_VM_CPUS=2 TITANOS_VM_ACCEL="$PREVIEW_ACCEL" \
 TITANOS_VM_VIDEO="$PREVIEW_VIDEO" TITANOS_VM_VIDEO_RES=1920x1080 \
 TITANOS_VM_HEADLESS=0 TITANOS_VM_INSTALL_TEST=0 \
   bash scripts/test-qemu.sh "$ISO" &

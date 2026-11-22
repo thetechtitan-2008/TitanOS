@@ -75,7 +75,10 @@ assert "-cdrom" not in installed, "Installed boot must not depend on the live IS
 preview = (root / "scripts/launch-titanos-preview.sh").read_text()
 for required in (
     "sha256sum -c",
-    "TITANOS_VM_RAM_MB=1536",
+    'PREVIEW_RAM_MB="${TITANOS_PREVIEW_RAM_MB:-2048}"',
+    '1536|2048)',
+    'TITANOS_VM_RAM_MB="$PREVIEW_RAM_MB"',
+    'host headroom enforced',
     'TITANOS_VM_ACCEL="$PREVIEW_ACCEL"',
     'TITANOS_PREVIEW_ACCEL:-auto',
     'if [[ -r /dev/kvm && -w /dev/kvm ]]',
