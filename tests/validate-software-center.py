@@ -27,6 +27,8 @@ assert "sudo" not in code and "pkexec" not in code
 assert "--autoupdate" not in code
 assert "Gtk.main()" in code
 assert "Gtk.SearchEntry()" in code
+assert ".titan-store row.store-row" in code and "background: #131f3b" in code
+assert "glyph.set_pixel_size(34)" in code
 
 entry = (ROOT / "config/includes.chroot/usr/share/applications/titanos-software.desktop").read_text()
 assert "Exec=python3 /usr/local/share/titanos/software_center.py" in entry

@@ -73,14 +73,20 @@ class SoftwareCenter(Gtk.Window):
 
         style = Gtk.CssProvider()
         style.load_from_data(b"""
-          .titan-store { background-color: #0b1125; color: #f2f5ff; }
-          .titan-store .store-header { background: #111a35; padding: 20px; }
-          .titan-store .store-heading { font-size: 25px; font-weight: 700; }
-          .titan-store .store-caption { color: #a6b8d9; }
-          .titan-store .store-row { padding: 11px 15px; border-bottom: 1px solid #273454; }
-          .titan-store .store-name { font-weight: 600; }
-          .titan-store .store-desc { color: #bac8df; }
-          .titan-store button { border-radius: 8px; }
+          .titan-store { background-color: #090f22; color: #f4f6ff; }
+          .titan-store .store-header { background: #101a35; padding: 20px; border-bottom: 1px solid #263759; }
+          .titan-store .store-heading { font-size: 25px; font-weight: 700; color: #f8f9ff; }
+          .titan-store .store-caption { color: #aabbe0; }
+          .titan-store scrolledwindow, .titan-store viewport, .titan-store list { background: #090f22; }
+          .titan-store row.store-row { padding: 11px 15px; background: #131f3b; border-bottom: 1px solid #283a5d; color: #f4f6ff; }
+          .titan-store row.store-row:nth-child(even) { background: #101a33; }
+          .titan-store row.store-row:hover { background: #26395f; }
+          .titan-store .store-name { font-weight: 600; color: #f4f6ff; }
+          .titan-store .store-desc { color: #b4c5e5; }
+          .titan-store entry { background: #1b2b4b; color: #f4f6ff; border: 1px solid #53678e; border-radius: 8px; }
+          .titan-store button { background: #263758; color: #f4f6ff; border: 1px solid #3c527c; border-radius: 8px; }
+          .titan-store button:hover { background: #364c75; }
+          .titan-store button:disabled { color: #96a4c0; }
         """)
         Gtk.StyleContext.add_provider_for_screen(
             Gdk.Screen.get_default(), style,
@@ -140,11 +146,16 @@ class SoftwareCenter(Gtk.Window):
         for row in self.list.get_children():
             self.list.remove(row)
 
-    def add_row(self, name: str, description: str, button: str, callback):
+    def add_row(self, name: str, description: str, button: str, callback, icon=None):
         row = Gtk.ListBoxRow()
         row.get_style_context().add_class("store-row")
         body = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
         row.add(body)
+        glyph = (Gtk.Image.new_from_gicon(icon, Gtk.IconSize.DIALOG)
+                 if icon is not None else
+                 Gtk.Image.new_from_icon_name("package-x-generic", Gtk.IconSize.DIALOG))
+        glyph.set_pixel_size(34)
+        body.pack_start(glyph, False, False, 0)
         details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         body.pack_start(details, True, True, 0)
         title = Gtk.Label(label=name)
@@ -190,7 +201,8 @@ class SoftwareCenter(Gtk.Window):
             for title, description, app in self.apps:
                 if term.casefold() not in f"{title} {description}".casefold():
                     continue
-                self.add_row(title, description, "Open", lambda _, info=app: self.launch(info))
+                self.add_row(title, description, "Open",
+                             lambda _, info=app: self.launch(info), icon=app.get_icon())
                 found += 1
                 if found >= 150:
                     break
