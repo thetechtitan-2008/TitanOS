@@ -1,5 +1,9 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 22 November 2026 — Strict 4K wallpaper test passed
+
+On ISO build `45001957193`, run [45007248796](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45007248796) passed both framebuffer checks. At 3840×2160 the sampled desktop pixels matched Imperial and then Titan Original, with mean absolute error 0.00 for each. This closes the pending software-rendered 4K wallpaper check below. Hardware-backed compositor operation and sustained native 4K frame timing still require a GPU-accessible TitanOS session.
+
 ## 22 November 2026 — strict 4K false-positive regression eliminated from acceptance harness
 
 - An independent review of actual `45003313046` 3840×2160 QEMU screenshot artifact `14747117613` found **Imperial still rendered the ORIGINAL wallpaper** after the scripted theme command, despite the app-launch workflow succeeding. Original and supposed Imperial screens have identical RGB samples at all exterior checked locations. This is a real Stage 5 rendering gap, not a 4K wallpaper PASS.
