@@ -41,6 +41,7 @@ for check in \
   tests/test-theme-refresh-queue.py \
   tests/test-theme-refresh-process.py \
   tests/test-stage5-gpu-probe.py \
+  tests/test-stage5-physical-graphics.py \
   tests/test-preview-liveness.py \
   tests/test-picom-effects.py \
   tests/test-display-renderer-diagnostics.py \

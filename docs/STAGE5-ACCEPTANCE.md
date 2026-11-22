@@ -1,5 +1,11 @@
 # TitanOS Stage 5 — Acceptance Register
 
+## 23 November — physical-GPU fail-closed acceptance now automated (not yet passed)
+
+The new menu item **TitanOS Graphics Qualification** and the read-only `qualify-stage5-graphics.py` script check actual native/virtual status, physical monitor/DRM, Intel PCI adapter, accelerated OpenGL renderer, active 4K resolution and >=59 Hz display refresh, and a timed GTK frame-clock workload with strict 20 ms p95 / 5% over-25ms thresholds. Its results cannot be accepted as full end-to-end physical GPU certification without real hardware inspection. An explicit 1080p baseline cannot pass the 4K gate. The script never changes drivers, security, disk, compositor or resolution.
+
+**Software QA:** fake native full-pass, virtualized WSL/QEMU, llvmpipe, 1080p/30Hz, missing node/monitor, absent frames and high frame times are tested; a genuine *host WSLg*, not TitanOS, run measured 450 frames in 8 seconds, median 16.67 ms, p95 33.33 ms and 6% over 25 ms. It correctly reported **NOT_CERTIFIED**. The developer's built-in physical display is only 1920×1080, with no active 4K monitor. **Stage 5 original 4K/60 GPU requirement remains BLOCKED by unavailable native TitanOS + 4K hardware test environment**, not by a missing screenshot or a source-test failure. See [native hardware qualification](STAGE5-NATIVE-HARDWARE-QUALIFICATION.md).
+
 ## 22 November — rebuilt ISO Store install completed; safe 2-GiB preview fixes measured OOM
 
 - **Verified current build:** ISO workflow [45024376945](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45024376945) and exact verified delta [45024428199](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45024428199) both **PASS** for source commit `cf7837a9f8d3`. The 23.2-MB delta was replayed into a *new copy* of the old image, latest ISO SHA-256 passed and both BIOS/UEFI catalog entries verified. This updated ISO boots the real 1920×1080 Xfce guest in a diskless 2-vCPU KVM test VM.
