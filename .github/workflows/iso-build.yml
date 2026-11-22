@@ -72,10 +72,12 @@ jobs:
           echo "ISO size: $bytes bytes"
           test "$bytes" -lt 2147483648
 
-      # Publish verified files as a private Actions artifact FIRST. GitHub
-      # may reject release creation from an ephemeral GITHUB_TOKEN (HTTP 403);
-      # the ISO must remain retrievable without local sudo or a rebuild.
+      # GitHub Actions artifact storage can reach its quota even when the
+      # ISO built and passed SHA-256. Never let that block an otherwise
+      # successful, verifiable private GitHub Release delivery.
       - name: Preserve verified private ISO as workflow artifact
+        id: artifact
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: titanos-iso-${{ github.sha }}
@@ -106,7 +108,7 @@ jobs:
             --prerelease
 
       - name: Explain artifact-only release when GitHub token cannot publish
-        if: steps.publish.outcome == 'failure'
+        if: steps.publish.outcome == 'failure' && steps.artifact.outcome == 'success'
         shell: bash
         run: |
           echo "::warning::Release creation was denied. The verified ISO is still preserved in the PRIVATE Actions artifact for this run."
@@ -116,3 +118,20 @@ jobs:
             echo "GitHub denied prerelease creation; use private Actions artifact: titanos-iso-$GITHUB_SHA"
             echo "No changes were made to Windows, WSL administrator permissions or physical disks."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Require at least one verified private ISO delivery
+        if: always()
+        shell: bash
+        env:
+          RELEASE_OUTCOME: ${{ steps.publish.outcome }}
+          ARTIFACT_OUTCOME: ${{ steps.artifact.outcome }}
+        run: |
+          set -euo pipefail
+          echo "Private prerelease: $RELEASE_OUTCOME"
+          echo "Actions artifact: $ARTIFACT_OUTCOME"
+          if [[ "$RELEASE_OUTCOME" == success || "$ARTIFACT_OUTCOME" == success ]]; then
+            echo "PASS: checksum-verified ISO was delivered via at least one private channel."
+          else
+            echo "::error::ISO build was not delivered: both private release and artifact failed."
+            exit 1
+          fi

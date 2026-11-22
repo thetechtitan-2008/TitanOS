@@ -1,5 +1,11 @@
 # TitanOS Stage 5 — Acceptance Register
 
+## 22 November — real live-guest responsive TitanOS Software, pending rebuilt ISO
+
+- The new GTK TitanOS Software script was temporarily delivered into `/tmp` of a **diskless old-source TitanOS live ISO guest**, without changing the ISO. It rendered a native 1920×1080 GTK interface with **32 installed applications** and actual icon/dock/Welcome in the guest `docs/evidence/stage5-live-guest-temporary-titanos-software-20261122.png`. Guest Alt+F4 immediately returned to Welcome rather than a frozen framebuffer. In the same live session, local `apt-cache search --names-only galculator` returned `galculator - scientific calculator` (`docs/evidence/stage5-live-guest-local-apt-lookup-20261122.png`). Actual PackageKit installation was **not** exercised.
+- The first build for the new software code (`45022529550`) **passed image build and static verification but failed at GitHub Actions artifact storage quota**; this is a distribution infrastructure failure, not a source/ISO compiler failure. The ISO pipeline now permits a privately verified release in place of an Actions artifact and must still fail if both delivery channels fail; the delta delivery mechanism similarly uses private release assets when artifacts cannot upload.
+- The new source-matched **rebuilt ISO has NOT yet been verified in the actual guest**, and physical TitanOS Intel Iris Xe rendering/4K frame timing remains a separate unresolved Stage 5 hardware acceptance criterion. Do not certify 100% until those gates have real evidence.
+
 ## 22 November — new TitanOS Software browser; dark GTK and local APT query demonstrated
 
 - In addition to the original GNOME Software package, TitanOS now ships source for a native GTK3 **TitanOS Software** browser that lists real installed apps immediately. The existing TitanOS Software desktop entry, Welcome App Hub Software tile and `Super+A` launch the new interface. Users can optionally open GNOME Software separately.

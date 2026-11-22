@@ -1,17 +1,14 @@
 name: TitanOS Stage 5 verified laptop ISO delta
 on:
-  push:
-    branches: [feature/cinematic-wallpapers-and-installer-guard]
-    paths: [.github/workflows/stage5-iso-delta.yml]
   workflow_dispatch:
     inputs:
       target_build_run:
         description: "Successful ISO build Actions run (from TitanOS feature branch)"
-        required: false
+        required: true
         type: string
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
@@ -21,7 +18,7 @@ jobs:
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
-      BUILD_RUN: ${{ inputs.target_build_run || '45022529550' }}
+      BUILD_RUN: ${{ inputs.target_build_run }}
     steps:
       - name: Wait for the exact source-matched build to pass
         shell: bash
@@ -42,7 +39,13 @@ jobs:
           echo "SOURCE_BUILD_SHA=$sha" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/titan-base" "$RUNNER_TEMP/titan-new" "$RUNNER_TEMP/titan-replay"
           gh release download titanos-iso-85f905363d4d -R "$repo" -p 'titanos-amd64.hybrid.iso' -p 'titanos-amd64.hybrid.iso.sha256' -D "$RUNNER_TEMP/titan-base"
-          gh run download "$BUILD_RUN" -R "$repo" -n "titanos-iso-$sha" -D "$RUNNER_TEMP/titan-new"
+          # Full ISO artifacts can fail when Actions storage quota is exhausted.
+          # Prefer the same checksum-verified private release from the exact build.
+          if gh release view "titanos-iso-${sha:0:12}" -R "$repo" >/dev/null 2>&1; then
+            gh release download "titanos-iso-${sha:0:12}" -R "$repo" -p 'titanos-amd64.hybrid.iso' -p 'titanos-amd64.hybrid.iso.sha256' -D "$RUNNER_TEMP/titan-new"
+          else
+            gh run download "$BUILD_RUN" -R "$repo" -n "titanos-iso-$sha" -D "$RUNNER_TEMP/titan-new"
+          fi
           (cd "$RUNNER_TEMP/titan-base" && sha256sum -c titanos-amd64.hybrid.iso.sha256)
           (cd "$RUNNER_TEMP/titan-new" && sha256sum -c titanos-amd64.hybrid.iso.sha256)
       - name: Produce and replay delta without modifying either ISO
@@ -58,7 +61,20 @@ jobs:
           (cd "$RUNNER_TEMP/titan-replay" && sha256sum -c "$RUNNER_TEMP/titan-new/titanos-amd64.hybrid.iso.sha256")
           echo "Exact new ISO SHA-256 matched after delta replay."
           ls -lh "$RUNNER_TEMP/titan-update.rsync"
-      - name: Upload temporary verified patch for laptop cache
+      - name: Attach verified patch to the target private ISO release
+        id: release_patch
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_BUILD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test -s "$RUNNER_TEMP/titan-update.rsync"
+          tag="titanos-iso-${SOURCE_BUILD_SHA:0:12}"
+          gh release upload "$tag" "$RUNNER_TEMP/titan-update.rsync" --repo "$GITHUB_REPOSITORY"
+          echo "Verified delta is a private asset on $tag"
+      - name: Preserve the verified patch as Actions artifact when quota permits
+        id: artifact_patch
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: titan-delta-${{ env.SOURCE_BUILD_SHA }}-from-85f9053
@@ -66,3 +82,17 @@ jobs:
           retention-days: 2
           compression-level: 1
           if-no-files-found: error
+      - name: Require verified delta delivery via private release or artifact
+        if: always()
+        shell: bash
+        env:
+          RELEASE_RESULT: ${{ steps.release_patch.outcome }}
+          ARTIFACT_RESULT: ${{ steps.artifact_patch.outcome }}
+        run: |
+          set -euo pipefail
+          if [[ "$RELEASE_RESULT" == success || "$ARTIFACT_RESULT" == success ]]; then
+            echo "PASS: byte-for-byte SHA-256-verified ISO delta is privately retrievable."
+          else
+            echo "::error::Neither private channel delivered the verified ISO patch."
+            exit 1
+          fi
