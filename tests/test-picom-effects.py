@@ -108,6 +108,14 @@ class PicomSafety(unittest.TestCase):
         self.assertIn('blur-method = "kernel"', safe)
         self.assertNotIn("animations =", safe)
 
+    def test_appearance_handoff_allows_bounded_slow_vm_startup(self):
+        source = (APP / "appearance.py").read_text(encoding="utf-8")
+        # The general Xfce command timeout remains short, but a real Picom
+        # restart in a software-emulated desktop can require >8 seconds.
+        self.assertIn("def run(argv, required=True, timeout=8):", source)
+        self.assertIn('"reload"], timeout=35)', source)
+        self.assertIn('action], timeout=35)', source)
+
 
 if __name__ == "__main__":
     unittest.main()

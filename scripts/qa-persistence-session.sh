@@ -2,7 +2,7 @@
 # Only runs inside the isolated disposable disk in GitHub Stage 5 CI.
 set -euo pipefail
 exec > /dev/ttyS1 2>&1
-trap 'echo "QA_FAILURE line=$LINENO"' ERR
+trap 'rc=$?; echo "QA_FAILURE line=$LINENO exit=$rc"; systemctl --user status titanos-picom.service --no-pager || true; journalctl --user -u titanos-picom.service -n 30 --no-pager || true' ERR
 boot=$(cat /proc/sys/kernel/random/boot_id)
 echo "QA_DESKTOP $boot"
 sleep 25

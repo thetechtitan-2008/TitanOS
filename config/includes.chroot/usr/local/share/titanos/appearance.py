@@ -50,8 +50,8 @@ def validate_assets():
     return issues
 
 
-def run(argv, required=True):
-    result = subprocess.run(argv, capture_output=True, text=True, timeout=8, check=False)
+def run(argv, required=True, timeout=8):
+    result = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, check=False)
     if required and result.returncode:
         raise RuntimeError(f"{argv[0]} failed: {result.stderr.strip()}")
     return result
@@ -424,7 +424,7 @@ def set_animations(enabled):
                          "true" if enabled else "false", "motion-preference.json",
                          {"enabled": enabled})
     if (STATE / "picom-enabled").exists():
-        run([sys.executable, str(HERE / "picom-session.py"), "reload"])
+        run([sys.executable, str(HERE / "picom-session.py"), "reload"], timeout=35)
 
 
 def display_scale():
@@ -866,7 +866,7 @@ def gui():
     def select_compositor(_button):
         action = "disable" if (STATE / "picom-enabled").exists() else "enable"
         try:
-            run([sys.executable, str(HERE / "picom-session.py"), action])
+            run([sys.executable, str(HERE / "picom-session.py"), action], timeout=35)
         except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
             error(exc)
         update_compositor()
