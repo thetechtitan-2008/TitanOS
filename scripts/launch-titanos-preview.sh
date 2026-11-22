@@ -66,8 +66,17 @@ if [[ "$PREVIEW_ACCEL" == kvm ]]; then
   echo "WSL nested KVM may be unstable under low-memory pressure."
   echo "The VM launcher enforces host memory headroom; no overrides enabled."
 fi
+# A previously tested, non-GL 1080p Virtio path paints the complete desktop
+# under local KVM and 4K software-rendered cloud guests. Keep standard VGA
+# selectable for compatibility; never enable experimental VirGL/GPU sharing.
+PREVIEW_VIDEO="${TITANOS_PREVIEW_VIDEO:-virtio}"
+case "$PREVIEW_VIDEO" in
+  virtio|std) ;;
+  *) echo "Invalid preview video device (virtio or std)" >&2; exit 2 ;;
+esac
+echo "Preview video: $PREVIEW_VIDEO (non-GL; standard VGA fallback available)."
 TITANOS_VM_RAM_MB=1536 TITANOS_VM_CPUS=2 TITANOS_VM_ACCEL="$PREVIEW_ACCEL" \
-TITANOS_VM_VIDEO=std TITANOS_VM_VIDEO_RES=1920x1080 \
+TITANOS_VM_VIDEO="$PREVIEW_VIDEO" TITANOS_VM_VIDEO_RES=1920x1080 \
 TITANOS_VM_HEADLESS=0 TITANOS_VM_INSTALL_TEST=0 \
   bash scripts/test-qemu.sh "$ISO" &
 guest_pid=$!

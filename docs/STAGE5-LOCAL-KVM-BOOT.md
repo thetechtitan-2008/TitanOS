@@ -1,5 +1,9 @@
 # Stage 5 — Local KVM-accelerated installed guest evidence
 
+## 22 Nov follow-up — safer preview video default
+
+The non-GL **Virtio VGA** adapter is now the default for future `scripts/launch-titanos-preview.sh` launches at 1920×1080, replacing the old standard VGA default. It has previously rendered the complete 1080p TitanOS desktop in local KVM and 4K application GUIs in disposable cloud tests. The old standard adapter remains available through the deliberate `TITANOS_PREVIEW_VIDEO=std` override. The input is strictly validated (`virtio` or `std` only); no VirGL, host GPU sharing or physical disk access is enabled. The currently running legacy preview is left unchanged.
+
 Date: 22 November 2026. Existing Windows/WSL laptop: Intel Iris Xe graphics.
 Source: the established TitanOS project, **not a newly installed ISO**.
 
