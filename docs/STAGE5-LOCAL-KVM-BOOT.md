@@ -1,5 +1,14 @@
 # Stage 5 — Local KVM-accelerated installed guest evidence
 
+## 22 November follow-up — actual user render-node permission and EGL probe
+
+A read-only, unprivileged Python probe was executed on the connected Debian WSL host (user `thetechtitan`, UID 1000). It checked `os.access` and attempted **only `os.open(O_RDONLY|O_NONBLOCK)`**, not graphics initialization, changes to device permissions or guest disk attachment. Results:
+
+- `/dev/dri/renderD128` exists but **read/write access denied** for the current unprivileged user; actual open returned `[Errno 13] Permission denied`.
+- `ctypes.util.find_library("EGL")` returned **None**; `gbm`, `GL` and `vulkan` library names resolve, but their mere presence does not prove usable hardware rendering.
+- User is in group `kvm` but not `render`. CPU KVM is available and the existing QEMU preview uses it; CPU acceleration **is not GPU acceleration**.
+- Therefore a hardware-backed `virtio-vga-gl/egl-headless` guest cannot be safely accepted with the current unprivileged host stack. Do **not** work around access controls, enable insecure device permissions, or assert native TitanOS 4K/60 FPS based on software-rendered Virtio frames. Real hardware GPU, frame pacing and interaction remain a separately identified acceptance gate.
+
 ## 22 Nov follow-up — safer preview video default
 
 The non-GL **Virtio VGA** adapter is now the default for future `scripts/launch-titanos-preview.sh` launches at 1920×1080, replacing the old standard VGA default. It has previously rendered the complete 1080p TitanOS desktop in local KVM and 4K application GUIs in disposable cloud tests. The old standard adapter remains available through the deliberate `TITANOS_PREVIEW_VIDEO=std` override. The input is strictly validated (`virtio` or `std` only); no VirGL, host GPU sharing or physical disk access is enabled. The currently running legacy preview is left unchanged.

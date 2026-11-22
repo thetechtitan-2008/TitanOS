@@ -1,5 +1,13 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 22 November 2026 — latest strict palette ISO and genuine motion animation verification
+
+- **Source-matched corrected ISO build `45001957193` SUCCESS** at commit `85f9053`: complete Debian 13 image, BIOS/UEFI entries, checksum, required packages and 409 source-identical assets. Private published prerelease `titanos-iso-85f905363d4d`. The corrected Welcome root selector and missed-file-event fallback are inside this build; subsequent commits on the feature branch modify tests and documentation only.
+- **Existing historical Pearl/Imperial mixed-theme screenshots turned into strict negative regression fixtures**; source CI `45002538915` succeeded, and extra real GTK normal/2× computed card/root/hero RGB tests passed for six palettes. The new visual QEMU sweep `45003289470` checks actual wallpaper **and Welcome root/card colors**, rather than wallpaper-only. Latest QEMU 4K apps `45003313046` and installed two-boot Picom crash/theme check `45003315859` also dispatched for the exact new ISO. **Do not call these pending runs accepted before actual results.**
+- **Real Picom 12.5 animated hide frames PASS:** disposable X11 motion workflow `45003741281` captured actual intermediate downward-sliding frames 3, 4 and 5 between visible and hidden states, beyond previously verified X11 shadow/translucency `44997449845` and compositor handoff `44993491518`. This is real compositor pixel motion, not actual native 4K/60 FPS.
+- **Read-only user GPU capability probe:** `/dev/dri/renderD128` denied read/open for UID 1000 (`Errno 13`), and `ctypes.util.find_library("EGL")` returned none. `gbm`/`GL`/`vulkan` names existed but aren't proof of working guest hardware rendering. CPU KVM and host WSLg D3D12 are separate from in-guest GPU. No permission/driver changes to host; hardware-backed 4K performance remains unverified.
+- The local QEMU PID 395 uses an older, verified KVM 1080p alpha and is intentionally **not replaced or interrupted** until the new ISO download is checksum-verified and the user actively chooses to switch. No Windows, external SSD or existing installed QCOW2 changes. Stage 5 is not represented as 100% hardware-certified.
+
 ## 22 November 2026 — stricter full-window visual acceptance closes hidden mixed-theme bug in source
 
 - Latest independent graphical user-bus 1080p sweep `44998105843` **PASS** for seven successive wallpapers, and actual installed two-boot `44999871802` **PASS** including all six XFWM/icon/wallpaper preferences, reversible Picom, crash-safe recovery, 2× persistence. Existing source-matched ISO `606c0b3` passed 4K application and authentic compositor shadow/translucency software tests.
