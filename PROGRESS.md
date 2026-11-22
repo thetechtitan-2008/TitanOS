@@ -1,5 +1,13 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 22 November 2026 — Stage 5 independent cloud QA, outstanding performance gates
+
+- Existing TitanOS feature branch `feature/cinematic-wallpapers-and-installer-guard` retains the original theme plus five premium themes and all prior Stage 1–4 work. The Picom-enabled ISO from commit `bc2c728` built successfully in private Actions run `44986566329`: BIOS/UEFI catalog, package manifest, SHA-256 and **409 matched UI files** passed. The Debian package **picom 12.5-1**, both configs and the supervised user service are included in the resulting ISO.
+- Independent real Debian 13 X11 compositor smoke run `44988396358` **PASS**: both Picom standard and animated presets started and stayed alive under Xvfb and exited cleanly. This is not a fullscreen GPU or visible minimize-animation performance test.
+- Authenticated two-boot installed-profile run `44986632947` **PASS**: QA_SEEDED and QA_PERSISTED observed across separate boot IDs with Pearl/2×/reduced-motion preferences. The later Picom-specific guest run `44988183732` **FAIL** after successfully enabling Picom; `appearance.py`'s default **8-second subprocess timeout** interrupted the motion-mode reload. Fixed with explicit bounded 35-second timeout only for Picom operations at commit `b6d67b6`, with 10 regression tests passing. New ISO build `44988767529` and matching installed-profile run `44988767427` requested; **not yet accepted until both actually succeed**.
+- Strict diskless 1080p six-theme VM run `44988055022` **FAIL**: Original rendered correctly, but Obsidian did not visibly repaint across four attempts. Preserved screenshot artifact `14740219125` confirms Obsidian frame is byte-identical to Original. Cannot claim live all-six visual runtime pass; investigate guest CLI result and Xfce refresh latency before signoff.
+- The 4K non-GL Virtio installed-app smoke `44988494449` was dispatched and remains unverified until its actual frames/checks complete. WSLg D3D12 acceleration belongs only to the development host, **not** the TitanOS guest. Hardware GPU, measured 4K/60 FPS, real blur/minimize visuals and sustained input latency are still Stage 5 gates. **Stage 5 is NOT 100% complete.** No physical disk, SSD, Windows installation or preexisting installed QCOW2 was modified.
+
 ## 22 November 2026 — Stage 5 Picom integration implemented, source/rollback QA PASS; packaged/runtime gate OPEN
 
 - Continued the EXISTING `~/my-os` Debian/Xfce TitanOS branch. Preserved Stage 1–4, six themes (Titan Original + Obsidian/Aurora/Pearl/Imperial/Cosmos), 4K artwork, all known launcher/icon families, boot branding and shortcut definitions. Left running preview guest, Windows disks, external SSD, and established installed QCOW2 unchanged.
