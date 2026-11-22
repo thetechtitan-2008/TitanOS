@@ -12,7 +12,7 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 good = {
     "virtualization": "none",
-    "glxinfo": ("name of display: :0\nAccelerated: yes\n"
+    "glxinfo": ("name of display: :0\n    Accelerated: yes\n"
                 "OpenGL renderer string: Mesa Intel(R) Iris(R) Xe Graphics (TGL GT2)"),
     "glx_status": 0,
     "xrandr": ("Screen 0: minimum 320 x 200, current 3840 x 2160, maximum 16384 x 16384\n"

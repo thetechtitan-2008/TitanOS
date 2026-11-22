@@ -55,7 +55,7 @@ def get_fact_lines():
 def parse_facts(facts):
     text = facts.get("glxinfo", "")
     render = re.search(r"^OpenGL renderer string:\s*(.+)$", text, re.M | re.I)
-    accel = re.search(r"^Accelerated:\s*(yes|no)\s*$", text, re.M | re.I)
+    accel = re.search(r"^\s*Accelerated:\s*(yes|no)\s*$", text, re.M | re.I)
     renderer = render.group(1).strip() if render else ""
     accelerated = bool(accel and accel.group(1).lower() == "yes"
                        and not any(word in renderer.lower() for word in SOFTWARE_RENDERERS)
