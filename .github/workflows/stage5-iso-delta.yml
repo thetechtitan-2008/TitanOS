@@ -1,10 +1,13 @@
 name: TitanOS Stage 5 verified laptop ISO delta
 on:
+  push:
+    branches: [feature/cinematic-wallpapers-and-installer-guard]
+    paths: [.github/workflows/stage5-iso-delta.yml]
   workflow_dispatch:
     inputs:
       target_build_run:
         description: "Successful ISO build Actions run (from TitanOS feature branch)"
-        required: true
+        required: false
         type: string
 
 permissions:
@@ -18,8 +21,14 @@ jobs:
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
-      BUILD_RUN: ${{ inputs.target_build_run }}
+      BUILD_RUN: ${{ inputs.target_build_run || '45022529550' }}
     steps:
+      - name: Wait for the exact source-matched build to pass
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          gh run watch "$BUILD_RUN" -R "$GITHUB_REPOSITORY" --interval 20 --exit-status
       - name: Verify private source release and target build provenance
         shell: bash
         run: |
