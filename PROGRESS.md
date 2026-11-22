@@ -1,5 +1,13 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 23 November 2026 — source-matched corrected ISO boots; cloud installed Picom test uncovered restart-limit defect
+
+- Release `titanos-iso-b7a860674617` passed independent GitHub ISO workflow `45070223450`, private release SHA-256 and the replay-tested patch workflow `45070279087`. The **294,898,897-byte** exact update was recovered to `.vm-state/cloud-releases/cloud-b7a860674617/titanos-amd64.hybrid.iso` as a new copy of checksum-verified base `85f905363d4d`; reconstructed ISO SHA-256 and BIOS+UEFI El Torito entries **PASS**. Existing originals remain untouched.
+- The new ISO booted a real **1920x1080 diskless two-vCPU KVM guest** with 2 GiB RAM. Captured `.vm-state/stage5-b7a8606-check3.png`: Titan Original wallpaper, dock, panel, GTK Welcome, icons and branding; strict original theme pixel verifier **PASS** with wallpaper error 0 and correctly painted window/card colors. This still does not demonstrate GPU acceleration.
+- Exact ISO's additional installed-user profile cloud test `45072025481` passed authenticated greeter and disk provisioning but **failed legitimately** during three rapid Picom starts: initial `enable` then Appearance `smooth` and `reduced` mode. The shipped unit had `StartLimitBurst=2` in 30 seconds, so the third legitimate manual restart triggered `start-limit-hit` (QA failure line 36); this is a production configuration defect, not a user error.
+- Source correction: `titanos-picom.service` retains `Restart=no`, full crash rollback, an opt-in state, and bounded systemd protection, but permits **6 starts per 30 seconds** to accommodate legitimate rapid appearance toggles. Updated `tests/test-picom-effects.py` to lock in the minimum safe manual-restart budget. **Must rebuild the ISO and pass the installed-profile flow before accepting the Picom reboot gate.**
+- The installed-profile workflow's first failure (missing Actions upload during quota exhaustion) was a test delivery issue, repaired separately via exact-source private-release fallback at `a50649e`; not confused with this second real Picom start-limit failure. Cloud test artifacts may be missing due account quota; logs are the primary evidence.
+
 ## 23 November 2026 — strict native graphics qualification ready in source; no false hardware pass
 
 - Confirmed the **actual physical laptop panel is 1920×1080** (1536×864 logical Windows workspace at 125% scaling) and the GPU is **Intel Iris Xe**. There is no 4K physical monitor reported by Windows; native 4K/60 display acceptance is unavailable here.

@@ -20,7 +20,9 @@ for action, (command, package) in apps.items():
     assert re.search(rf"^{package}(?:\s|$)", packages, re.MULTILINE), package
 assert "for app in calculator image_viewer media_player calendar software_center; do" in workflow
 assert 'software_center => "DISPLAY=:0 python3 /usr/local/share/titanos/software_center.py",' in commands
+assert 'graphics_qualifier => "DISPLAY=:0 python3 /usr/local/share/titanos/qualify-stage5-graphics.py --benchmark 8",' in commands
 assert (ROOT / "config/includes.chroot/usr/local/share/titanos/software_center.py").is_file()
+assert (ROOT / "config/includes.chroot/usr/local/share/titanos/qualify-stage5-graphics.py").is_file()
 assert ".vm-state/cloud-app-*.png" in workflow
 assert "test_apps:" in workflow and "APPS_SMOKE:" in workflow
 assert "TITANOS_VM_INSTALL_TEST=0" in workflow

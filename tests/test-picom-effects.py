@@ -120,6 +120,11 @@ class PicomSafety(unittest.TestCase):
         self.assertIn("Type=simple", service)
         self.assertIn("ExecStartPre=", service)
         self.assertIn("ExecStopPost=", service)
+        self.assertIn("StartLimitIntervalSec=30", service)
+        self.assertIn("StartLimitBurst=6", service)
+        # The first enable plus two legitimate motion restarts must fit
+        # within the bounded start limit; crashes must never auto-respawn.
+        self.assertIn("Restart=no", service)
         self.assertNotIn("Restart=always", service)
         auto = (ROOT / "config/includes.chroot/etc/xdg/autostart/titanos-optional-effects.desktop").read_text()
         self.assertIn("picom-session.py login", auto)

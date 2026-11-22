@@ -1,5 +1,13 @@
 # TitanOS Stage 5 — Acceptance Register
 
+## 23 November — actual corrected ISO boots, qualifier runs inside guest, Picom restart issue isolated
+
+The private release `titanos-iso-b7a860674617` is now **locally SHA-256 verified and tested in an actual 1920×1080 diskless KVM guest**. Strict original-theme pixel test PASS: complete TitanOS Welcome, panel, dock, original cosmic wallpaper and branding in `docs/evidence/stage5-b7a8606-full-desktop-1080p-20261123.png`.
+
+The newly packaged `TitanOS Graphics Qualification` script was executed **inside the actual guest**, not the WSLg source preview. Its fullscreen 8-second GTK sample produced **474 frame intervals, median 16.67 ms, p95 16.67 ms and 0.42% above 25 ms**, stored visibly in `docs/evidence/stage5-b7a8606-guest-gpu-qualifier-20261123.png`. It correctly returned **NOT_CERTIFIED** because the real guest reported `virtualization: kvm`, `renderer: llvmpipe`, virtual VGA (not Intel Xe) and active **1920×1080**; these timings are *not* native GPU FPS or physical 4K/60.
+
+The newer installed-system reboot QA exposed a separate production Picom service issue: **StartLimitBurst=2 per 30 seconds** incorrectly rejects three legitimate manual starts (initial enable and two immediate motion-mode changes). The source unit has been corrected to a bounded six starts per 30 seconds, preserving `Restart=no` crash containment and rollback. It must be rebuilt into an exact ISO and retested on a newly provisioned installed profile before certification.
+
 ## 23 November — physical-GPU fail-closed acceptance now automated (not yet passed)
 
 The new menu item **TitanOS Graphics Qualification** and the read-only `qualify-stage5-graphics.py` script check actual native/virtual status, physical monitor/DRM, Intel PCI adapter, accelerated OpenGL renderer, active 4K resolution and >=59 Hz display refresh, and a timed GTK frame-clock workload with strict 20 ms p95 / 5% over-25ms thresholds. Its results cannot be accepted as full end-to-end physical GPU certification without real hardware inspection. An explicit 1080p baseline cannot pass the 4K gate. The script never changes drivers, security, disk, compositor or resolution.
