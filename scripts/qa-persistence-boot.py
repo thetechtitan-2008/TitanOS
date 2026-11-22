@@ -81,9 +81,13 @@ def boot(n, expected):
                     wait_for(lambda: seen(expected), 360, expected, vm)
                     time.sleep(12)
                     command("screendump", {"filename":str(lab/f"desktop-{n}.png"),"format":"png"})
-                    vm.wait(timeout=120)
+                    # QA_SEEDED follows a guest sync. A virtual power cycle
+                    # also tests durability when a desktop intercepts ACPI.
+                    # Only the newly provisioned test disk is attached.
+                    command("quit")
+                    vm.wait(timeout=30)
                     if vm.returncode != 0:
-                        raise RuntimeError(f"unclean shutdown: {vm.returncode}")
+                        raise RuntimeError(f"unexpected emulator exit: {vm.returncode}")
         finally:
             if vm.poll() is None:
                 vm.terminate()

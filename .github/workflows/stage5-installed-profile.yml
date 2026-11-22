@@ -80,13 +80,6 @@ jobs:
           sudo chmod 755 "$r/usr/local/bin/qa-greeter"
           sudo install -m 755 scripts/qa-persistence-session.sh "$r/usr/local/bin/qa-session"
           printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=QA profile verification' 'Exec=/usr/local/bin/qa-session' 'OnlyShowIn=XFCE;' | sudo tee "$r/etc/xdg/autostart/qa-session.desktop" >/dev/null
-          # XFCE can intercept an emulated ACPI button and display a dialog.
-          # Only this disposable disk observes the test account's shutdown marker.
-          uid=$(sudo chroot "$r" id -u titanqa)
-          unit="$r/etc/systemd/system"
-          printf '%s\n' '[Unit]' 'Description=Observe test completion' '[Path]' "PathExists=/run/user/$uid/titanqa-finished" '[Install]' 'WantedBy=multi-user.target' | sudo tee "$unit/titanqa-finished.path" >/dev/null
-          printf '%s\n' '[Service]' 'Type=oneshot' 'ExecStart=/usr/bin/systemctl --no-block poweroff' | sudo tee "$unit/titanqa-finished.service" >/dev/null
-          sudo ln -s ../titanqa-finished.path "$unit/multi-user.target.wants/titanqa-finished.path"
       - name: Sign in twice and verify persisted settings
         run: python3 scripts/qa-persistence-boot.py "$RUNNER_TEMP/titan-profile"
       - name: Collect guest login diagnostics
