@@ -300,6 +300,10 @@ jobs:
               sleep 3
               perl scripts/vm-guest-ui-smoke.pl "theme_$theme"
               sleep 7
+              # Preserve the real guest terminal output: a source-level
+              # theme selection can fail before desktop repaint begins.
+              perl scripts/vm-monitor.pl screenshot
+              cp .vm-state/screen.png ".vm-state/cloud-theme-cli-${theme_step}-${theme}.png"
               perl scripts/vm-monitor.pl tty7
               # Visual repaint on a slow, software-rendered QEMU desktop
               # may lag behind the successfully saved Xfce preference.
@@ -318,7 +322,13 @@ jobs:
                 echo "Theme $theme not yet visibly repainted (attempt $repaint_attempt/4)"
               done
               if [[ "$theme_painted" != 1 ]]; then
-                echo "FAILED: theme $theme did not visibly repaint; screenshot preserved." >&2
+                # Capture the full guest CLI traceback after the failure;
+                # saved theme ID alone cannot identify a repaint failure.
+                perl scripts/vm-monitor.pl tty2
+                sleep 3
+                perl scripts/vm-monitor.pl screenshot
+                cp .vm-state/screen.png ".vm-state/cloud-theme-error-${theme}-tty.png"
+                echo "FAILED: theme $theme did not visibly repaint; screenshots preserved." >&2
                 exit 1
               fi
               perl scripts/vm-monitor.pl tty2
