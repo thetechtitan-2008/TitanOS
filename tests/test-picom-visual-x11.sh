@@ -9,14 +9,17 @@ done
 export DISPLAY=:86
 lab="$(mktemp -d)"
 xpid=
+backdrop_pid=
 window_pid=
 picom_pid=
 cleanup() {
   [[ -z "$picom_pid" ]] || kill "$picom_pid" 2>/dev/null || true
   [[ -z "$window_pid" ]] || kill "$window_pid" 2>/dev/null || true
+  [[ -z "$backdrop_pid" ]] || kill "$backdrop_pid" 2>/dev/null || true
   [[ -z "$xpid" ]] || kill "$xpid" 2>/dev/null || true
   [[ -z "$picom_pid" ]] || wait "$picom_pid" 2>/dev/null || true
   [[ -z "$window_pid" ]] || wait "$window_pid" 2>/dev/null || true
+  [[ -z "$backdrop_pid" ]] || wait "$backdrop_pid" 2>/dev/null || true
   [[ -z "$xpid" ]] || wait "$xpid" 2>/dev/null || true
   rm -rf -- "$lab"
 }
@@ -30,6 +33,13 @@ for i in $(seq 1 50); do
 done
 test "$ready" = 1 || { cat "$lab/xvfb.log"; exit 1; }
 xsetroot -solid '#718599'
+# Xvfb may retain a black root backing pixmap even after xsetroot.
+# Paint a real, opaque light-blue X11 client underneath the probe window,
+# so a black Picom shadow produces measurable exterior pixel changes.
+xmessage -bg '#718599' -fg '#718599' -geometry 1000x740+12+12 \
+  -title 'TitanOS-Backdrop' 'background' >"$lab/backdrop.log" 2>&1 &
+backdrop_pid=$!
+sleep .4
 xmessage -center -geometry 310x220+330+260 -title "TitanOS-Compositor-Probe" \
   "Compositor visual smoke test" >"$lab/window.log" 2>&1 &
 window_pid=$!
@@ -81,6 +91,10 @@ for yy in range(max(0,y+8),min(768,y+h-8),5):
 for xx in range(max(0,x+8),min(1024,x+w-8),5):
     for yy in list(range(max(0,y-18),y-1,2))+list(range(y+h+1,min(768,y+h+18),2)):
         points.append((xx,yy))
+baseline_exterior=[before.getpixel(p) for p in points]
+print("Baseline exterior sample:", baseline_exterior[len(baseline_exterior)//2],flush=True)
+if not any(max(v)>40 for v in baseline_exterior):
+    raise SystemExit("INCONCLUSIVE: no visible light backdrop behind test window")
 changes=[max(abs(a-b) for a,b in zip(before.getpixel(p),after.getpixel(p))) for p in points]
 count=sum(delta>=3 for delta in changes)
 print(f"Compositor visual shadow ring: {count}/{len(points)} changed >=3 levels",flush=True)
