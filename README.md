@@ -4,7 +4,13 @@
 
 TitanOS is based on Debian/Linux rather than a kernel or desktop environment implemented from scratch.
 
-## Actual verified state (November 18, 2026)
+## Current Stage 5 checkpoint — 22 November 2026
+
+- The current checksum-verified ISO is `.vm-state/cloud-releases/cloud-85f905363d4d/titanos-amd64.hybrid.iso`. It booted locally on the developer laptop into a genuine **1920×1080 TitanOS desktop**, with its original wallpaper, Welcome, six appearance themes, icons, panel and dock. The strict live framebuffer pixel validator passed; `Super+E` launched the real file manager, and `Super+A` launched the real dark GNOME Software GUI (package catalog/install transaction still unverified).
+- `bash scripts/launch-titanos-preview.sh` is the safe, no-guest-disk preview launcher and defaults to **standard VGA with KVM CPU acceleration when available**, after the local Virtio default produced a black frame. The updated script, its guard tests, and the complete source QA passed. Existing Stage 1–4 work and all six themes are preserved.
+- **Important distinction:** Stage 5 software/UI is substantially implemented and locally tested, but its final physical **Intel Iris Xe TitanOS graphics-acceleration and sustained frame-time gate is not verified**. 1920×1080 VM rendering and 4K cloud software screenshots do not prove native 4K/60 FPS. Do not install to Windows or an external SSD. See [PROGRESS.md](PROGRESS.md) and [Stage 5 evidence](docs/STAGE5-LOCAL-KVM-BOOT.md).
+
+## Historical verified state (November 18, 2026)
 
 - Latest live ISO: `titanos-amd64.hybrid.iso`, approximately 1.6 GiB. Verified its matching SHA-256 checksum on November 18, 2026 after the original 4K wallpaper was imported; both BIOS and UEFI boot catalog entries are present. The ISO is not stored in GitHub. The displayed version marker is **0.4 Alpha (development)**.
 - **BIOS + KVM:** graphical desktop, native GTK welcome app, black-hole/nebula wallpaper, custom Cosmos icon theme, top panel and centered dock verified.

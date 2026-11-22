@@ -80,7 +80,7 @@ for required in (
     'TITANOS_PREVIEW_ACCEL:-auto',
     'if [[ -r /dev/kvm && -w /dev/kvm ]]',
     'PREVIEW_ACCEL=tcg',
-    'TITANOS_PREVIEW_VIDEO:-virtio',
+    'TITANOS_PREVIEW_VIDEO:-std',
     'virtio|std)',
     'TITANOS_VM_VIDEO="$PREVIEW_VIDEO"',
     "TITANOS_VM_VIDEO_RES=1920x1080",

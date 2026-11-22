@@ -1,5 +1,16 @@
 # Stage 5 — Local KVM-accelerated installed guest evidence
 
+## 22 November 2026 — latest source-matched ISO boot and local preview correction
+
+- The SHA-256-verified cloud release `85f905363d4d` (1,811,939,328 bytes) was booted **locally** from `.vm-state/cloud-releases/cloud-85f905363d4d/titanos-amd64.hybrid.iso` in a diskless, 1536-MiB, 1-vCPU KVM guest at true 1920×1080, using **non-GL standard VGA**. Real QMP evidence is stored in `.vm-state/stage5-85f9053-laptop-full-desktop-1080p.png`; the latest Welcome app, centered dock, panel, original black-hole wallpaper, icons and branding are actually visible.
+- `tests/verify-live-welcome-frame.py --theme original` **PASS** against that local screenshot: exterior wallpaper MAE 0.00, visible Welcome center 36.84, 28 changed pixels, and background/card palette MAE 0.00/0.00. `Super+E` opened the **actual Thunar GUI**, saved in `.vm-state/stage5-85f9053-laptop-files-open-1080p.png`. This is the latest ISO, not an older source GTK mock or cloud screenshot.
+- Earlier in the same session, **non-GL Virtio** with 2-vCPU KVM repeatedly stayed at an all-black 640×480 framebuffer for over two minutes; repeated boot-menu Enter did not recover. Do not equate QMP status `running` with a rendered desktop. Changed `scripts/launch-titanos-preview.sh` to default to the locally proven **standard-VGA** path, while preserving explicit `TITANOS_PREVIEW_VIDEO=virtio` for compatible VM/cloud testing; no VirGL, GPU sharing, host driver or installation changes.
+- CPU-side KVM `enabled=true` is not GPU acceleration. This 1080p VM acceptance does **not** prove physical Intel Xe rendering, native 4K/60, sustained frame-time smoothness, real hardware input lag or release readiness. Keep those acceptance gates open.
+
+### Verified actual launcher with its 2-vCPU default
+
+The **user-facing** `bash scripts/launch-titanos-preview.sh` selected verified release `85f905363d4d` without a manual ISO path. Standard VGA + 1536 MiB + two KVM vCPUs booted a complete native 1920×1080 Xfce desktop in the visible QEMU window. Source screenshot `.vm-state/stage5-85f9053-default-launcher-2cpu-full-1080p.png`; strict pixel validator **PASS** (wallpaper MAE 0.00, window/card MAE 0.00/0.00). `Super+A` opened the actual dark GNOME Software GUI (`.vm-state/stage5-85f9053-default-launcher-software-test.png`); it remained at **Refreshing Data** over a later 32-second check, so no working catalog/install claim is made. The preview is left running for user inspection without any attached virtual hard disk.
+
 ## 22 November follow-up — actual user render-node permission and EGL probe
 
 A read-only, unprivileged Python probe was executed on the connected Debian WSL host (user `thetechtitan`, UID 1000). It checked `os.access` and attempted **only `os.open(O_RDONLY|O_NONBLOCK)`**, not graphics initialization, changes to device permissions or guest disk attachment. Results:
@@ -9,7 +20,7 @@ A read-only, unprivileged Python probe was executed on the connected Debian WSL 
 - User is in group `kvm` but not `render`. CPU KVM is available and the existing QEMU preview uses it; CPU acceleration **is not GPU acceleration**.
 - Therefore a hardware-backed `virtio-vga-gl/egl-headless` guest cannot be safely accepted with the current unprivileged host stack. Do **not** work around access controls, enable insecure device permissions, or assert native TitanOS 4K/60 FPS based on software-rendered Virtio frames. Real hardware GPU, frame pacing and interaction remain a separately identified acceptance gate.
 
-## 22 Nov follow-up — safer preview video default
+## Earlier 22 Nov — Virtio preview default (superseded by the later local standard-VGA result above)
 
 The non-GL **Virtio VGA** adapter is now the default for future `scripts/launch-titanos-preview.sh` launches at 1920×1080, replacing the old standard VGA default. It has previously rendered the complete 1080p TitanOS desktop in local KVM and 4K application GUIs in disposable cloud tests. The old standard adapter remains available through the deliberate `TITANOS_PREVIEW_VIDEO=std` override. The input is strictly validated (`virtio` or `std` only); no VirGL, host GPU sharing or physical disk access is enabled. The currently running legacy preview is left unchanged.
 
