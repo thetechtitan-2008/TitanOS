@@ -1,5 +1,12 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 22 November 2026 — Crash-safe Picom and original wallpaper alias source corrections
+
+- At `ac1210e`, Picom's systemd `ExecStopPost` handles `SERVICE_RESULT` failures by restoring the saved Xfwm4 compositing preference **and clearing the opt-in marker**, preventing repeated crashes at next login. Normal stop/restart remains user-controlled; 13 Picom regressions and real Picom X11 smoke PASS. Added a disposable installed guest forced-crash test to `scripts/qa-persistence-session.sh`; real installed-guest crash-recovery acceptance is still **pending**, not claimed.
+- At `9fc2f91`, `appearance.py` includes the previously existing Xfdesktop `monitorVirtual-1` wallpaper slot when XRandR's current connected monitor name differs (such as standard-VGA `VGA-1`). No alias is created for unrelated profiles. Three isolated regression cases, mocked six-theme tests and real private xfconfd multi-process settings test PASS. **Real new-ISO live wallpaper repaint still unverified**.
+- New unattended ISO build `44994731900` and matching installed-profile workflow `44994770322` dispatched. An earlier interim build `44994329420` was superseded/cancelled by CI concurrency and its dependent profile workflow `44994329407` failed without a test guest; this is not evidence that Picom failed runtime acceptance. The earlier non-GL 1080p Virtio six-theme comparison `44993304177` is still in progress at this checkpoint.
+- Stage 5 remains **~90% estimated alpha engineering completion** with a strict six-theme live repaint and native guest GPU/performance acceptance still open; stages 1–4 100% alpha, Stage 6 0%. Original theme, apps/branding and established physical/local disks untouched.
+
 ## 22 November 2026 — Stage 5 newly verified installed reboot, 4K apps, X11 compositor ownership
 
 - Existing TitanOS source and defaults preserved: original theme plus Obsidian, Aurora, Pearl, Imperial and Cosmos; apps, icons, 4K art and branding unchanged. Stages 1–4 remain 100% alpha scope.
