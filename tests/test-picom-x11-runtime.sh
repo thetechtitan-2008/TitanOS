@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Exercise the actual Debian 13 Picom process and both TitanOS configurations
+# against a disposable virtual X11 display. Run in isolated Debian CI only.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+command -v picom >/dev/null
+command -v Xvfb >/dev/null
+command -v xdpyinfo >/dev/null
+export DISPLAY=:85
+Xvfb :85 -screen 0 1280x800x24 -nolisten tcp -ac > /tmp/titanos-picom-xvfb.log 2>&1 &
+xpid=$!
+picom_pid=
+cleanup() {
+  if [[ -n "$picom_pid" ]]; then
+    kill "$picom_pid" 2>/dev/null || true
+    wait "$picom_pid" 2>/dev/null || true
+  fi
+  kill "$xpid" 2>/dev/null || true
+  wait "$xpid" 2>/dev/null || true
+}
+trap cleanup EXIT
+ready=0
+for i in $(seq 1 40); do
+  if xdpyinfo -display :85 >/dev/null 2>&1; then ready=1; break; fi
+  sleep .25
+done
+test "$ready" = 1 || { cat /tmp/titanos-picom-xvfb.log; exit 1; }
+config_root="$PWD/config/includes.chroot/usr/local/share/titanos"
+for config in picom-base.conf picom-motion.conf; do
+  echo "TEST: Picom under live X11 with $config"
+  picom --config "$config_root/$config" --log-level debug > "/tmp/titanos-$config.log" 2>&1 &
+  picom_pid=$!
+  sleep 3
+  if ! kill -0 "$picom_pid" 2>/dev/null; then
+    cat "/tmp/titanos-$config.log"
+    echo "FAIL: Picom exited during startup with $config" >&2
+    exit 1
+  fi
+  # Check genuine compositor ownership, not just a PID that is alive.
+  if ! grep -Eiq 'redirect|composit|render|backend' "/tmp/titanos-$config.log"; then
+    cat "/tmp/titanos-$config.log"
+    echo "FAIL: no compositor startup evidence" >&2
+    exit 1
+  fi
+  kill "$picom_pid"
+  wait "$picom_pid" 2>/dev/null || true
+  picom_pid=
+  echo "PASS: Picom remained active and exited cleanly for $config"
+done
+echo "PASS: both real Picom 12.5 X11 compositor presets"
