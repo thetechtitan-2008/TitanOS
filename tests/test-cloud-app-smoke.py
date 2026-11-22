@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Protect the real four-app, diskless QEMU cloud smoke-test wiring."""
+"""Protect the real five-app, diskless QEMU cloud smoke-test wiring."""
 from pathlib import Path
 import re
 
@@ -18,7 +18,9 @@ for action, (command, package) in apps.items():
         rf'^\s*{action}\s*=>\s*"DISPLAY=:0 {command}"\s*,',
         commands, re.MULTILINE), (action, "not a fixed GUI command")
     assert re.search(rf"^{package}(?:\s|$)", packages, re.MULTILINE), package
-assert "for app in calculator image_viewer media_player calendar; do" in workflow
+assert "for app in calculator image_viewer media_player calendar software_center; do" in workflow
+assert 'software_center => "DISPLAY=:0 python3 /usr/local/share/titanos/software_center.py",' in commands
+assert (ROOT / "config/includes.chroot/usr/local/share/titanos/software_center.py").is_file()
 assert ".vm-state/cloud-app-*.png" in workflow
 assert "test_apps:" in workflow and "APPS_SMOKE:" in workflow
 assert "TITANOS_VM_INSTALL_TEST=0" in workflow
@@ -47,4 +49,4 @@ assert 'if [[ "$theme_painted" != 1 ]]' in workflow
 assert 'gir1.2-gdkpixbuf-2.0' in workflow
 assert 'perl scripts/vm-guest-readonly.pl theme_current' in workflow
 assert "THEMES_SMOKE:" in workflow and "test_themes:" in workflow
-print("PASS: 4 installed-app GUIs and all 6 safe theme actions are available for diskless cloud smoke")
+print("PASS: 5 installed-app GUIs and all 6 safe theme actions are available for diskless cloud smoke")

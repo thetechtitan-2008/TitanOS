@@ -2,11 +2,8 @@
 name: TitanOS cloud ISO boot smoke
 
 on:
-  push:
-    branches:
-      - feature/cinematic-wallpapers-and-installer-guard
-    paths:
-      - ".github/workflows/iso-smoke.yml"
+  # A workflow-only commit must not accidentally test an older prerelease ISO.
+  # Run on a published ISO release or dispatch with its exact build run ID.
   release:
     types: [published]
   workflow_dispatch:
@@ -36,7 +33,7 @@ on:
           - "std"
           - "virtio"
       test_apps:
-        description: "Launch four real desktop utility apps at 1080p or 4K"
+        description: "Launch five real apps including TitanOS Software at 1080p or 4K"
         required: false
         default: false
         type: boolean
@@ -302,7 +299,7 @@ jobs:
             # Guest-mode input was already restricted above to 1080p/4K.
             # At 4K these are real software-rendered GTK windows, not a
             # benchmark of GPU acceleration or sustained frame rate.
-            for app in calculator image_viewer media_player calendar; do
+            for app in calculator image_viewer media_player calendar software_center; do
               perl scripts/vm-monitor.pl tty2
               sleep 2
               perl scripts/vm-guest-ui-smoke.pl "$app"
@@ -314,7 +311,7 @@ jobs:
               perl scripts/vm-monitor.pl close-window
               sleep 2
             done
-            echo "Captured actual calculator, photo, media and calendar GUIs for visual review."
+            echo "Captured actual calculator, photo, media, calendar and TitanOS Software GUIs for visual review. A screenshot is not proof of functional package installation."
           fi
           if [[ "$THEMES_SMOKE" == 1 ]]; then
             # One disposable live session, with the exact actual themed
