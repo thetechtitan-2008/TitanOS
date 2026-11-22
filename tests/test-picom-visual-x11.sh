@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Probe actual X11 pixels from Picom's compositor, not merely a live PID.
+# Runs ONLY in a disposable, isolated GitHub CI Xvfb screen.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for app in Xvfb xsetroot xmessage xdotool xwd convert picom; do
+  command -v "$app" >/dev/null
+done
+export DISPLAY=:86
+lab="$(mktemp -d)"
+xpid=
+window_pid=
+picom_pid=
+cleanup() {
+  [[ -z "$picom_pid" ]] || kill "$picom_pid" 2>/dev/null || true
+  [[ -z "$window_pid" ]] || kill "$window_pid" 2>/dev/null || true
+  [[ -z "$xpid" ]] || kill "$xpid" 2>/dev/null || true
+  [[ -z "$picom_pid" ]] || wait "$picom_pid" 2>/dev/null || true
+  [[ -z "$window_pid" ]] || wait "$window_pid" 2>/dev/null || true
+  [[ -z "$xpid" ]] || wait "$xpid" 2>/dev/null || true
+  rm -rf -- "$lab"
+}
+trap cleanup EXIT
+Xvfb :86 -screen 0 1024x768x24 -nolisten tcp -ac >"$lab/xvfb.log" 2>&1 &
+xpid=$!
+ready=0
+for i in $(seq 1 50); do
+  if xdpyinfo >/dev/null 2>&1; then ready=1; break; fi
+  sleep .1
+done
+test "$ready" = 1 || { cat "$lab/xvfb.log"; exit 1; }
+xsetroot -solid '#718599'
+xmessage -center -geometry 310x220+330+260 -title "TitanOS-Compositor-Probe" \
+  "Compositor visual smoke test" >"$lab/window.log" 2>&1 &
+window_pid=$!
+wid=
+for i in $(seq 1 40); do
+  wid="$(xdotool search --name TitanOS-Compositor-Probe 2>/dev/null | head -1 || true)"
+  [[ -z "$wid" ]] || break
+  sleep .1
+done
+[[ -n "$wid" ]] || { cat "$lab/window.log"; exit 1; }
+eval "$(xdotool getwindowgeometry --shell "$wid")"
+# X11 coordinates and dimensions are measurements from the isolated app.
+[[ "$X" =~ ^[0-9]+$ && "$Y" =~ ^[0-9]+$ &&
+   "$WIDTH" =~ ^[0-9]+$ && "$HEIGHT" =~ ^[0-9]+$ ]]
+sleep .4
+xwd -root -screen -silent -out "$lab/baseline.xwd"
+convert "$lab/baseline.xwd" "$lab/baseline.png"
+picom --config "$PWD/config/includes.chroot/usr/local/share/titanos/picom-base.conf" \
+  --log-level debug >"$lab/picom.log" 2>&1 &
+picom_pid=$!
+sleep 3
+kill -0 "$picom_pid"
+python3 tests/check-x11-compositor-owner.py active
+xwd -root -screen -silent -out "$lab/composited.xwd"
+convert "$lab/composited.xwd" "$lab/composited.png"
+python3 - "$lab/baseline.png" "$lab/composited.png" "$X" "$Y" "$WIDTH" "$HEIGHT" <<'PY'
+from PIL import Image
+import sys
+before=Image.open(sys.argv[1]).convert("RGB")
+after=Image.open(sys.argv[2]).convert("RGB")
+x,y,w,h=map(int,sys.argv[3:])
+assert before.size==after.size==(1024,768)
+points=[]
+# Shadow should darken an exterior band around the actual, measured window.
+for yy in range(max(0,y+8),min(768,y+h-8),5):
+    for xx in list(range(max(0,x-18),x-1,2))+list(range(x+w+1,min(1024,x+w+18),2)):
+        points.append((xx,yy))
+for xx in range(max(0,x+8),min(1024,x+w-8),5):
+    for yy in list(range(max(0,y-18),y-1,2))+list(range(y+h+1,min(768,y+h+18),2)):
+        points.append((xx,yy))
+changes=[max(abs(a-b) for a,b in zip(before.getpixel(p),after.getpixel(p))) for p in points]
+count=sum(delta>=3 for delta in changes)
+print(f"Compositor visual shadow ring: {count}/{len(points)} changed >=3 levels",flush=True)
+if count<25:
+    raise SystemExit("FAIL: no measurable window shadow in the actual composite framebuffer")
+print("PASS: real Picom altered exterior X11 window pixels using packaged shadow config")
+PY
+echo "PASS: Picom X11 visual effect under disposable Xvfb"
