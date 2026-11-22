@@ -81,7 +81,6 @@ def boot(n, expected):
                     wait_for(lambda: seen(expected), 360, expected, vm)
                     time.sleep(12)
                     command("screendump", {"filename":str(lab/f"desktop-{n}.png"),"format":"png"})
-                    command("system_powerdown")
                     vm.wait(timeout=120)
                     if vm.returncode != 0:
                         raise RuntimeError(f"unclean shutdown: {vm.returncode}")

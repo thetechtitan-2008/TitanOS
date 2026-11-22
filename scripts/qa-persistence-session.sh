@@ -27,3 +27,7 @@ else
     xfconf-query -c xfce4-desktop -lv | grep -E 'workspace0/last-image[[:space:]]+/usr/share/backgrounds/titanos/titan-pearl.png'
     echo "QA_PERSISTED $boot"
 fi
+
+# Allow the host to capture the successful desktop before clean shutdown.
+sleep 30
+touch "$XDG_RUNTIME_DIR/titanqa-finished"
