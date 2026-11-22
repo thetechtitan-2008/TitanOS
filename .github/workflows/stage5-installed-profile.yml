@@ -51,7 +51,17 @@ jobs:
           [[ "$run" =~ ^[0-9]+$ && "$status" == completed ]]
           [[ $(gh run view "$run" --json conclusion --jq .conclusion) == success ]]
           git diff --quiet "$sha" HEAD -- config scripts/configure.sh scripts/build.sh
-          gh run download "$run" -n "titanos-iso-$sha" -D "$RUNNER_TEMP/iso"
+          # GitHub Actions artifact quota can block uploads even when the
+          # source-matched ISO was successfully published to a private release.
+          # Never substitute an unverified/latest build: use the exact run SHA.
+          mkdir -p "$RUNNER_TEMP/iso"
+          tag="titanos-iso-${sha:0:12}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release download "$tag" -p 'titanos-amd64.hybrid.iso' \
+              -p 'titanos-amd64.hybrid.iso.sha256' -D "$RUNNER_TEMP/iso"
+          else
+            gh run download "$run" -n "titanos-iso-$sha" -D "$RUNNER_TEMP/iso"
+          fi
           cd "$RUNNER_TEMP/iso"
           sha256sum -c titanos-amd64.hybrid.iso.sha256
       - name: Provision fresh disposable disk from the ISO
