@@ -1,5 +1,12 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 22 November 2026 — strict 4K false-positive regression eliminated from acceptance harness
+
+- An independent review of actual `45003313046` 3840×2160 QEMU screenshot artifact `14747117613` found **Imperial still rendered the ORIGINAL wallpaper** after the scripted theme command, despite the app-launch workflow succeeding. Original and supposed Imperial screens have identical RGB samples at all exterior checked locations. This is a real Stage 5 rendering gap, not a 4K wallpaper PASS.
+- Added `tests/verify-live-4k-wallpaper.py`, which checks 3840×2160 pixel dimensions and matches unoccluded exterior pixels with the **selected** Imperial/Original artwork, and hard-verifies the original wallpaper's locked SHA256. Wired it into the 4K cloud VM after bounded slow software-renderer retries, including a mandatory return-to-Original check and retained failure screenshots + graphical user-bus diagnostics.
+- Four independent pixel verifier regressions PASS: pristine Original and Imperial pass, a stale Original pretending to be Imperial fails, a stale Imperial pretending to be Original fails, and an incorrect-resolution frame fails. Source CI `45007226537` PASS; commit `3ad413d`. New strict live 4K cloud run `45007248796` was dispatched against source-matched BIOS/UEFI ISO build `45001957193`, **not accepted until it completes and emits pixel-validation PASS markers**.
+- Source-matched 1080p full-theme color and window validation `45003289470`, installed authenticated two-boot crash recovery `45003315859`, and X11 real Picom hide animation frames `45003741281` all PASS. Native TitanOS in-guest hardware graphics, sustained 4K/60 FPS, and physical-device compositing remain unavailable for safe verification; current Stage 5 estimate **~95% alpha engineering, NOT 100% release signoff**. Original art/brand/apps and Windows/external SSD/installed VM untouched.
+
 ## 22 November 2026 — latest strict palette ISO and genuine motion animation verification
 
 - **Source-matched corrected ISO build `45001957193` SUCCESS** at commit `85f9053`: complete Debian 13 image, BIOS/UEFI entries, checksum, required packages and 409 source-identical assets. Private published prerelease `titanos-iso-85f905363d4d`. The corrected Welcome root selector and missed-file-event fallback are inside this build; subsequent commits on the feature branch modify tests and documentation only.
