@@ -27,6 +27,8 @@ my %commands = (
     pkg_repos => 'pkcon get-repo-list',
     guest_network => 'nmcli general status',
     wallpaper_properties => 'xfconf-query -c xfce4-desktop -lv',
+    wallpaper_session_bus => 'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus xfconf-query -c xfce4-desktop -lv',
+    session_bus => 'ls -l /run/user/1000/bus',
     wallpaper_active => 'xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitorVirtual-1/workspace0/last-image',
 );
 my $action = $ARGV[0] // '';
@@ -77,6 +79,8 @@ for my $char (split //, $commands{$action}) {
         send_keys('shift', 'semicolon');
     } elsif ($char eq '-') {
         send_keys('minus');
+    } elsif ($char eq '_') {
+        send_keys('shift', 'minus');
     } elsif ($char eq '.') {
         send_keys('dot');
     } elsif ($char eq '/') {

@@ -328,6 +328,16 @@ jobs:
                 sleep 3
                 perl scripts/vm-monitor.pl screenshot
                 cp .vm-state/screen.png ".vm-state/cloud-theme-error-${theme}-tty.png"
+                # Distinguish a stale tty2 Xfconf daemon from the actual Xfce
+                # user bus before treating a slow compositor as a theme bug.
+                perl scripts/vm-guest-readonly.pl session_bus
+                sleep 5
+                perl scripts/vm-monitor.pl screenshot
+                cp .vm-state/screen.png ".vm-state/cloud-theme-error-${theme}-bus.png"
+                perl scripts/vm-guest-readonly.pl wallpaper_session_bus
+                sleep 8
+                perl scripts/vm-monitor.pl screenshot
+                cp .vm-state/screen.png ".vm-state/cloud-theme-error-${theme}-xfconf.png"
                 echo "FAILED: theme $theme did not visibly repaint; screenshots preserved." >&2
                 exit 1
               fi

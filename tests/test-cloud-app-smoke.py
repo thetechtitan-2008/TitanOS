@@ -29,9 +29,11 @@ assert 'Application smoke requires 1920x1080' not in workflow
 assert "key('ctrl', 'c')" in commands
 # These are six fixed guest-only Xfce user-appearance actions, not arbitrary
 # shell input, host driver changes or a substitute for screenshot review.
+assert "XDG_RUNTIME_DIR=/run/user/1000" in commands
+assert "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus" in commands
 for theme in ("original", "obsidian", "aurora", "pearl", "imperial", "cosmos"):
     assert re.search(
-        rf'^\s*theme_{theme}\s*=>\s*"DISPLAY=:0 python3 '
+        rf'^\s*theme_{theme}\s*=>\s*"\$theme_bus python3 '
         rf'/usr/local/share/titanos/appearance.py --apply {theme}"\s*,',
         commands, re.MULTILINE), theme
 assert 'for theme in original obsidian aurora pearl imperial cosmos original; do' in workflow

@@ -8,6 +8,11 @@ use IO::Socket::UNIX;
 use FindBin qw($Bin);
 use Cwd qw(abs_path);
 use Time::HiRes qw(usleep);
+# The live user is UID 1000. tty2 has a separate login environment from
+# Xfce's graphical session; use the existing per-user systemd bus explicitly
+# so Xfconf changes notify the active xfdesktop instead of an auto-launched
+# isolated D-Bus daemon. This is guest-only test input, never host execution.
+my $theme_bus = 'DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus';
 my %allowlisted = (
     software => "DISPLAY=:0 gnome-software",
     appearance => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py",
@@ -16,12 +21,12 @@ my %allowlisted = (
     image_viewer => "DISPLAY=:0 ristretto",
     calculator => "DISPLAY=:0 galculator",
     calendar => "DISPLAY=:0 gsimplecal",
-    theme_original => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply original",
-    theme_obsidian => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply obsidian",
-    theme_aurora => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply aurora",
-    theme_pearl => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply pearl",
-    theme_imperial => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply imperial",
-    theme_cosmos => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py --apply cosmos",
+    theme_original => "$theme_bus python3 /usr/local/share/titanos/appearance.py --apply original",
+    theme_obsidian => "$theme_bus python3 /usr/local/share/titanos/appearance.py --apply obsidian",
+    theme_aurora => "$theme_bus python3 /usr/local/share/titanos/appearance.py --apply aurora",
+    theme_pearl => "$theme_bus python3 /usr/local/share/titanos/appearance.py --apply pearl",
+    theme_imperial => "$theme_bus python3 /usr/local/share/titanos/appearance.py --apply imperial",
+    theme_cosmos => "$theme_bus python3 /usr/local/share/titanos/appearance.py --apply cosmos",
     # This changes only a disposable guest user preference, not its host.
     # Useful to check GTK4/libadwaita dark-mode consistency with Xfce.
     prefer_dark => "gsettings set org.gnome.desktop.interface color-scheme prefer-dark",
@@ -77,6 +82,7 @@ for my $char (split //, $command) {
     elsif ($char eq ':') { key('shift', 'semicolon'); }
     elsif ($char eq '=') { key('equal'); }
     elsif ($char eq '-') { key('minus'); }
+    elsif ($char eq '_') { key('shift', 'minus'); }
     elsif ($char eq '.') { key('dot'); }
     elsif ($char eq '/') { key('slash'); }
     else { die "Unapproved key request\n"; }
