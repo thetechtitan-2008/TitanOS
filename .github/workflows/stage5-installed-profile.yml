@@ -2,7 +2,11 @@ name: Stage 5 installed profile reboot
 on:
   push:
     branches: [feature/cinematic-wallpapers-and-installer-guard]
-    paths: [.github/workflows/stage5-installed-profile.yml]
+    paths:
+      - .github/workflows/stage5-installed-profile.yml
+      - scripts/qa-persistence-boot.py
+      - scripts/qa-persistence-session.sh
+      - tests/verify-installed-uefi-greeter.py
   workflow_dispatch:
     inputs:
       build_run:

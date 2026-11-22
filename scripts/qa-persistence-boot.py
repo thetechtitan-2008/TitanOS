@@ -67,7 +67,7 @@ def boot(n, expected):
                     def painted_greeter():
                         command("screendump", {"filename":str(frame),"format":"png"})
                         result = subprocess.run(
-                            ["/usr/bin/python3", "tests/verify-installed-uefi-greeter.py", str(frame)],
+                            ["/usr/bin/python3", "tests/verify-installed-uefi-greeter.py", str(frame), "--current-image"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                         if result.returncode:
                             time.sleep(4)

@@ -33,13 +33,13 @@ def pixel(pixbuf, x: int, y: int) -> tuple[int, int, int]:
     return tuple(pixbuf.get_pixels()[offset:offset + 3])
 
 
-def compare(frame_path: Path) -> tuple[float, float]:
+def compare(frame_path: Path, background_path: Path = ART) -> tuple[float, float]:
     if hashlib.sha256(ART.read_bytes()).hexdigest() != EXPECTED_SHA256:
         raise AssertionError("The original Titan wallpaper changed unexpectedly")
     screen = GdkPixbuf.Pixbuf.new_from_file(str(frame_path))
     if (screen.get_width(), screen.get_height()) != (WIDTH, HEIGHT):
         raise AssertionError("Installed greeter is not displaying 1920x1080")
-    wallpaper = GdkPixbuf.Pixbuf.new_from_file(str(ART))
+    wallpaper = GdkPixbuf.Pixbuf.new_from_file(str(background_path))
     wallpaper = wallpaper.scale_simple(WIDTH, HEIGHT, GdkPixbuf.InterpType.BILINEAR)
 
     def mean_difference(xs, ys):
@@ -64,12 +64,21 @@ def compare(frame_path: Path) -> tuple[float, float]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("png", type=Path, help="Captured QEMU screenshot of installed greeter")
+    parser.add_argument("--current-image", action="store_true",
+                        help="Use the current build's configured LightDM background")
     args = parser.parse_args()
+    background_path = ART
+    if args.current_image:
+        import configparser
+        config = configparser.ConfigParser()
+        image_root = ROOT / "config/includes.chroot"
+        config.read(image_root / "etc/lightdm/lightdm-gtk-greeter.conf.d/50-titanos.conf")
+        background_path = image_root / config["greeter"]["background"].lstrip("/")
     try:
-        bg, center = compare(args.png)
+        bg, center = compare(args.png, background_path)
     except (AssertionError, OSError, GLib.Error) as exc:
         print(f"NOT ACCEPTED: {exc}", file=sys.stderr)
         raise SystemExit(1)
     print(
-        f"PASS: installed UEFI greeter at 1920x1080, original wallpaper MAE {bg:.2f}, "
+        f"PASS: installed greeter at 1920x1080, reference wallpaper MAE {bg:.2f}, "
         f"center UI difference {center:.2f}; authentication/reboot preferences NOT tested")
