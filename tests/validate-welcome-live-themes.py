@@ -182,13 +182,18 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
                 Gtk.StateFlags.NORMAL)
             last_root = tuple(round(channel * 255) for channel in
                               (root_rgba.red, root_rgba.green, root_rgba.blue))
+            fg_rgba = hero.get_style_context().get_color(Gtk.StateFlags.NORMAL)
+            last_fg = tuple(round(channel * 255) for channel in
+                            (fg_rgba.red, fg_rgba.green, fg_rgba.blue))
             if (all(abs(a - b) <= 2 for a, b in zip(last, expected)) and
-                    all(abs(a - b) <= 2 for a, b in zip(last_root, expected_root))):
+                    all(abs(a - b) <= 2 for a, b in zip(last_root, expected_root)) and
+                    all(abs(a - b) <= 2 for a, b in zip(last_fg, expected_fg))):
                 return
             time.sleep(.02)
         raise AssertionError(
             f"Welcome {theme_id} card {last} != {expected}; "
-            f"window background {last_root} != {expected_root}")
+            f"window background {last_root} != {expected_root}; "
+            f"hero text {last_fg} != {expected_fg}")
 
     replace_theme("pearl")
     assert changed_to("pearl"), "Welcome missed first-time premium theme creation"
