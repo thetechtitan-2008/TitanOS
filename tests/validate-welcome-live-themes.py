@@ -16,7 +16,8 @@ import time
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gio, GLib, Gtk
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, Gio, GLib, Gtk
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "config/includes.chroot/usr/local/share/titanos/welcome.py"
@@ -63,6 +64,13 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
         return original_cards(self, applications)
 
     welcome.Welcome.installed_app_cards = track_native_catalog
+    # Simulate a stale GTK USER-priority style file during a theme switch.
+    # Welcome's live palette must win for .titan widgets even if GTK hasn't
+    # finished reloading the Appearance-managed gtk.css stylesheet.
+    stale = Gtk.CssProvider()
+    stale.load_from_data(b".titan .card { background-color: #ff00ff; }")
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(), stale, Gtk.STYLE_PROVIDER_PRIORITY_USER)
     window = welcome.Welcome()
     window.show_all()
     assert window._selected_theme["id"] == "original"
@@ -138,12 +146,46 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
             time.sleep(.015)
         return False
 
+    # Check actual computed GTK card colors, not only a stored theme ID or
+    # syntactically valid CSS. A competing user stylesheet used to leave an
+    # open Welcome window visibly one theme behind in slow VM captures.
+    window.select_page(window.buttons["start"], "start")
+    def first_card(widget):
+        if widget.get_style_context().has_class("card"):
+            return widget
+        if isinstance(widget, Gtk.Container):
+            for child in widget.get_children():
+                found = first_card(child)
+                if found is not None:
+                    return found
+        return None
+    card = first_card(window)
+    assert card is not None, "Welcome missing a live styled action card"
+    def assert_card_palette(theme_id):
+        theme = next(item for item in catalog if item["id"] == theme_id)
+        expected = tuple(int(theme["surface"][i:i+2], 16) for i in (1, 3, 5))
+        deadline = time.monotonic() + 1.5
+        last = None
+        while time.monotonic() < deadline:
+            while GLib.MainContext.default().pending():
+                GLib.MainContext.default().iteration(False)
+            rgba = card.get_style_context().get_background_color(Gtk.StateFlags.NORMAL)
+            last = tuple(round(channel * 255) for channel in
+                         (rgba.red, rgba.green, rgba.blue))
+            if all(abs(a - b) <= 2 for a, b in zip(last, expected)):
+                return
+            time.sleep(.02)
+        raise AssertionError(f"Welcome {theme_id} color {last} != {expected}")
+
     replace_theme("pearl")
     assert changed_to("pearl"), "Welcome missed first-time premium theme creation"
+    assert_card_palette("pearl")
     replace_theme("imperial")
     assert changed_to("imperial"), "Welcome did not react to Appearance atomic save"
+    assert_card_palette("imperial")
     replace_theme("cosmos")
     assert changed_to("cosmos"), "Welcome did not react to second theme switch"
+    assert_card_palette("cosmos")
     replace_theme("unknown")
     assert changed_to(None), "Unknown saved theme must safely avoid applying an unsupported palette"
     assert window.refresh_theme() is False
@@ -155,6 +197,7 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     assert window._app_info_monitor is None and not window._apps_reload_source, (
         "AppInfo observer and pending timer must disconnect with Welcome")
     welcome.Welcome.installed_app_cards = original_cards
+    Gtk.StyleContext.remove_provider_for_screen(Gdk.Screen.get_default(), stale)
 
     # Exercise the ACTUAL single-column GTK grid on narrow 2×-style screens,
     # not only the pure geometry helper. Avoid modifying global GDK geometry.

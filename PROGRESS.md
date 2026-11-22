@@ -1,5 +1,12 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 22 November 2026 — Full six-theme Virtio live sweep PASS; Welcome color-lag source fix
+
+- Strict 1080p non-GL Virtio seven-selection desktop workflow `44993304177` **SUCCEEDED**, independently checked each wallpaper's exterior pixels plus visible real GTK Welcome contents. Passes Original→Obsidian→Aurora→Pearl→Imperial→Cosmos→Original, including Original restoration. All seven actual screenshots from private artifact `14742857895` were visually reviewed; slow TCG needed one extra repaint attempt for some themes. No accelerated GPU or 60-FPS inference.
+- The frame review identified Welcome palette colors trailing certain wallpaper changes while the theme CSS user file reloaded. Welcome's scoped `.titan` live CSS provider now outranks stale GTK user-level CSS. A GTK runtime test with deliberately conflicting USER-priority stylesheet verifies the **actual computed card colors** after live Pearl→Imperial→Cosmos saves and no Welcome app restart, for GDK_SCALE=1 and 2. GitHub headless regression added; fresh ISO visual confirmation **pending**.
+- The previously failed `44989466301` used standard VGA; non-GL Virtio is now the preferred tested preview adapter. The `9fc2f91` existing Xfdesktop Virtual-1 alias is extra compatibility for screen-name mismatches; no new alias is created in unrelated user profiles.
+- Stage 5 remains **~90% estimated alpha engineering** rather than 100%, because the corrected latest source still needs fresh ISO/installed crash QA and **native guest hardware GPU / sustained 4K frame-time & effects testing** are unavailable in the current restricted/TCG setup. Do not enable dangerous VirGL or touch Windows/external drives.
+
 ## 22 November 2026 — Crash-safe Picom and original wallpaper alias source corrections
 
 - At `ac1210e`, Picom's systemd `ExecStopPost` handles `SERVICE_RESULT` failures by restoring the saved Xfwm4 compositing preference **and clearing the opt-in marker**, preventing repeated crashes at next login. Normal stop/restart remains user-controlled; 13 Picom regressions and real Picom X11 smoke PASS. Added a disposable installed guest forced-crash test to `scripts/qa-persistence-session.sh`; real installed-guest crash-recovery acceptance is still **pending**, not claimed.
