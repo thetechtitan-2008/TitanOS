@@ -61,5 +61,25 @@ else
     test ! -f "$store/xfwm-before-picom"
     test "$(xfconf-query -c xfwm4 -p /general/use_compositing)" = "$(cat "$HOME/.qa-xfwm-before")"
     echo "QA_PICOM_XFWM_RESTORED"
+    # Force a Picom-only crash INSIDE THE DISPOSABLE CLOUD GUEST.
+    # systemd must restore Xfwm4 and clear the opt-in to avoid re-crashing
+    # every login. This command never runs on the user's computer.
+    python3 "$picom" enable
+    pid=$(systemctl --user show "$unit" -p MainPID --value)
+    [[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 1 ]]
+    ps -p "$pid" -o comm= | grep -q picom
+    kill -KILL "$pid"
+    recovered=0
+    for i in $(seq 1 40); do
+        if [[ ! -e "$store/picom-enabled" && ! -e "$store/xfwm-before-picom" ]] &&
+           [[ "$(xfconf-query -c xfwm4 -p /general/use_compositing)" == "$(cat "$HOME/.qa-xfwm-before")" ]]; then
+            recovered=1
+            break
+        fi
+        sleep .5
+    done
+    test "$recovered" = 1
+    test "$(systemctl --user is-active "$unit" 2>/dev/null || true)" != active
+    echo "QA_PICOM_CRASH_SAFE"
     echo "QA_PERSISTED $boot"
 fi

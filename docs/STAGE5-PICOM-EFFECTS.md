@@ -6,7 +6,7 @@
 
 Open **TitanOS Appearance** in an installed X11/Xfce session and choose **Enable optional Picom blur and window animations**. Use **Restore standard Xfwm4 effects** to revert. The on/off choice is saved per user under `~/.local/state/titanos/picom-enabled`; it does not affect Windows, drives, bootloader, other user accounts, or the original theme.
 
-Picom runs as a **systemd user service**, not as two simultaneous compositors. A supervised startup backs up the current `xfwm4 /general/use_compositing` value, disables Xfwm4 compositing, waits for X11 compositor release, then launches Picom. If Picom cannot start, is stopped, or exits unexpectedly, `ExecStopPost` restores the saved Xfwm4 value. Turning the option off also restores the original value, including when it was originally `false`.
+Picom runs as a **systemd user service**, not as two simultaneous compositors. A supervised startup backs up the current `xfwm4 /general/use_compositing` value, disables Xfwm4 compositing, waits for X11 compositor release, then launches Picom. If Picom cannot start, is stopped, or exits unexpectedly, `ExecStopPost` restores the saved Xfwm4 value. On an unexpected crash, it also clears the opt-in marker to avoid repeating the same crash at the next login; deliberate disable/restart operations preserve the original behavior. Turning the option off also restores the original value, including when it was originally `false`.
 
 The existing **Smooth motion** and **Reduce motion** controls affect Picom: smooth motion selects open/close and minimize/show presets; reduced motion selects the base blur/shadow configuration without Picom's scripted animations. The Xfwm4 **Balanced shadows / Minimal effects** presets remain available for the fallback desktop.
 

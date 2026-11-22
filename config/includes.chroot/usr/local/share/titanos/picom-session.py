@@ -35,6 +35,12 @@ def compositor_preference():
 
 
 def restore():
+    # systemd sets SERVICE_RESULT for ExecStopPost. An unexpected Picom
+    # failure must not silently re-enable the crashing effects next login.
+    # Intentional stop/restart has result 'success' and keeps the opt-in
+    # until TitanOS Appearance explicitly disables it.
+    if os.environ.get("SERVICE_RESULT") not in (None, "success"):
+        CHOICE.unlink(missing_ok=True)
     if not BACKUP.exists():
         return
     value = BACKUP.read_text(encoding="utf-8").strip()

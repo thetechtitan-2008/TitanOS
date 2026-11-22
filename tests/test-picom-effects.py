@@ -38,6 +38,32 @@ class PicomSafety(unittest.TestCase):
             module.restore()
         self.assertEqual(calls, [tuple(module.XFWM + ["-s", "false"])])
 
+    def test_unexpected_picom_crash_disables_effects_and_restores_xfwm(self):
+        module.CHOICE.touch()
+        module.BACKUP.write_text("true\n")
+        calls = []
+        with patch.dict(module.os.environ, {"SERVICE_RESULT": "signal"}), \
+             patch.object(module, "run", side_effect=lambda *a, **k: calls.append(a)):
+            module.restore()
+        self.assertFalse(module.CHOICE.exists())
+        self.assertFalse(module.BACKUP.exists())
+        self.assertEqual(calls, [tuple(module.XFWM + ["-s", "true"])])
+
+    def test_clean_service_stop_leaves_optin_for_manager_to_handle(self):
+        module.CHOICE.touch()
+        module.BACKUP.write_text("false\n")
+        with patch.dict(module.os.environ, {"SERVICE_RESULT": "success"}), \
+             patch.object(module, "run"):
+            module.restore()
+        self.assertTrue(module.CHOICE.exists())
+        self.assertFalse(module.BACKUP.exists())
+
+    def test_abnormal_service_end_without_backup_clears_stale_optin(self):
+        module.CHOICE.touch()
+        with patch.dict(module.os.environ, {"SERVICE_RESULT": "exit-code"}):
+            module.restore()
+        self.assertFalse(module.CHOICE.exists())
+
     def test_refuses_tampered_rollback_value(self):
         module.BACKUP.write_text("anything")
         with self.assertRaises(ValueError):
