@@ -1,5 +1,13 @@
 # TitanOS Stage 5 — Acceptance Register
 
+## 23 November — strict 3840×2160 virtual UI wallpaper repaint SUCCESS
+
+**The 4K software-rendered guest acceptance has PASSED.** [GitHub run 45167014207](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45167014207), using the independently verified `56f51b5a0a4b` ISO, recorded an actual **3840×2160** PNG framebuffer and executed the 4K Appearance/Thunar GUI and theme-repaint checks. Strict actual-pixel validators reported **Imperial wallpaper exterior MAE 0.00** and **Original wallpaper exterior MAE 0.00 after switching back**, fixing the stale-wallpaper mismatch that failed an earlier run.
+
+The run sent and captured screenshot evidence for five allowlisted installed app actions—calculator, photo viewer, media player, calendar, TitanOS Software—but GitHub's exhausted Actions artifact quota prevented uploading those captures. **Do not present them as independently reviewed 4K app-window screenshots.** The GitHub job's actual 4K pixel and guest action checks all passed, and the job concluded SUCCESS; screenshot upload was optional only.
+
+The current source addition `353afa1` keeps strict MAE thresholds and adds detailed expected-versus-actual RGB mismatch logs if future 4K checks fail. **Stage 5's software/UI, 4K virtual display repaint, and installed Picom/two-boot persistence are verified.** Native Intel Iris Xe GPU acceleration and sustained **physical** 3840×2160/60Hz compositing are still not certified because the laptop's active physical monitor is only 1920×1080 and the QEMU display is software rendered.
+
 ## 23 November — final authenticated installed-profile PASS; physical 4K hardware gate still open
 
 **Verdict:** Stage 5 software/UI and installed-system alpha functionality **PASSED**. The original physical Intel Iris Xe + sustained native 4K/60 requirement **NOT CERTIFIED** on a Windows laptop with only a 1920×1080 physical display. Do not label the complete original specification 100% released.
