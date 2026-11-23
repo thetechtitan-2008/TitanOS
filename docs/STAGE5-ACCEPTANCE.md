@@ -1,5 +1,14 @@
 # TitanOS Stage 5 — Acceptance Register
 
+## 23 November — final corrected Picom ISO on laptop; full native graphics qualifier packaged and tested
+
+- `56f51b5a0a4b` is the newest source-matched, successful private ISO build, verified on the laptop via full SHA-256 after exact rsync patch replay from the checksum-matched `85f9053` base. BIOS and UEFI El Torito catalog check PASS. Previous verified images remain unchanged.
+- Genuine diskless **2-GiB, 2-vCPU KVM guest** booted a complete 1920×1080 original-theme TitanOS desktop; strict screenshot checker reports original wallpaper MAE **0.00** and Welcome window/card color MAE **0.00/0.00**. [Actual desktop capture](evidence/stage5-56f51b5-live-desktop-1080p-20261123.png).
+- In the same exact-source guest, `Super+A` opened TitanOS Software showing **61 installed application entries**. A real local search found `TitanOS Graphics Qualification`, and its Open action launched the packaged temporary fullscreen GTK benchmark for its configured 20 seconds. [App discovery](evidence/stage5-56f51b5-graphics-qualifier-in-software-20261123.png).
+- The test completed and printed **virtualization=kvm, software renderer llvmpipe, 1920×1080 guest video, p95 GTK tick interval 33.33 ms, 56.35% of intervals above 25 ms, NOT_CERTIFIED**, as it should. [Real in-guest diagnostic output](evidence/stage5-56f51b5-graphics-qualifier-result-20261123.png). This is not physical Intel Xe acceleration or measured native 4K/60.
+- Installed reboot QA for this build previously failed after a valid first login/seeded Picom toggles, awaiting `QA_PERSISTED` on the **second** logged-in boot. The test harness now emits bounded serial/kernel/screenshot diagnostics to the job log and makes quota-hit screenshot-artifact upload nonfatal without suppressing actual verification failures. The second boot must actually pass before treating installed profile persistence as complete.
+- Host Windows and external SSD/real partitions have not been modified or attached to any of these guests. Full original Stage 5 **native Intel Xe plus physical 4K/60** hardware acceptance remains open.
+
 ## 23 November — actual corrected ISO boots, qualifier runs inside guest, Picom restart issue isolated
 
 The private release `titanos-iso-b7a860674617` is now **locally SHA-256 verified and tested in an actual 1920×1080 diskless KVM guest**. Strict original-theme pixel test PASS: complete TitanOS Welcome, panel, dock, original cosmic wallpaper and branding in `docs/evidence/stage5-b7a8606-full-desktop-1080p-20261123.png`.
