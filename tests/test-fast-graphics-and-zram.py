@@ -98,6 +98,13 @@ class HardwareSafeCompositor(unittest.TestCase):
             ])
         with patch.object(picom.os,"execvp") as spawn, \
              patch.object(picom, "run",return_value="false"), \
+             patch.object(picom,"native_intel_gpu",return_value=True):
+            picom.launch()
+            spawn.assert_called_once_with("picom",[
+                "picom", "--config", str(APP/"picom-intel-fast.conf"), "--backend", "glx"
+            ])
+        with patch.object(picom.os,"execvp") as spawn, \
+             patch.object(picom, "run",return_value="false"), \
              patch.object(picom,"native_intel_gpu",return_value=False):
             picom.launch()
             spawn.assert_called_once_with("picom",[
@@ -131,6 +138,13 @@ class HardwareSafeCompositor(unittest.TestCase):
             self.assertIn('blur-method = "none";', conf)
             self.assertIn('opacity = 1.0; blur-background = false;', conf)
             self.assertNotIn('blur-background = true;', conf)
+        native_fast = (APP / 'picom-intel-fast.conf').read_text()
+        for expected in ('backend = "glx";', 'vsync = true;',
+                         'use-damage = true;', 'blur-method = "none";',
+                         'opacity = 1.0; blur-background = false;'):
+            self.assertIn(expected, native_fast)
+        self.assertNotIn('animations =', native_fast)
+        self.assertNotIn('blur-background = true;', native_fast)
         self.assertNotIn('animations =', (APP / "picom-software-fast.conf").read_text())
         self.assertIn('animations =', (APP / "picom-software-motion.conf").read_text())
         assert (ROOT / "config/includes.chroot/usr/share/applications").is_dir()
@@ -148,6 +162,22 @@ class HardwareSafeCompositor(unittest.TestCase):
             self.assertNotIn(dangerous,conf)
         # Nothing is written to host /etc/systemd or modified until rebuilding
         # the *guest* live ISO in an isolated builder.
+
+
+class NativeIntelGraphicsPackages(unittest.TestCase):
+    def test_supported_graphics_stack_is_explicitly_packaged(self):
+        packages=(ROOT / 'config/package-lists/titan-desktop.list.chroot').read_text().splitlines()
+        for package in ('firmware-intel-graphics', 'libgl1-mesa-dri',
+                        'mesa-vulkan-drivers', 'intel-media-va-driver', 'mesa-utils'):
+            with self.subTest(package=package):
+                self.assertEqual(packages.count(package), 1)
+        build=(ROOT / 'scripts/configure.sh').read_text()
+        self.assertIn('non-free-firmware', build)
+        release=(ROOT / 'scripts/release-check.sh').read_text()
+        for package in ('firmware-intel-graphics', 'libgl1-mesa-dri',
+                        'mesa-vulkan-drivers', 'intel-media-va-driver'):
+            self.assertIn(package, release)
+        self.assertNotIn('xserver-xorg-video-intel\n', packages)
 
 
 if __name__=="__main__":

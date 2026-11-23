@@ -39,8 +39,16 @@ python3
 python3-gi
 gir1.2-gtk-3.0
 xfce4-taskmanager
+# Native Intel Iris Xe/Tiger Lake graphics: Debian-supported i915/xe firmware,
+# Mesa OpenGL/Vulkan userspace, and hardware video decode backend.
+# The kernel's built-in DRM modesetting driver is retained; no proprietary
+# external driver, experimental boot flag, or host GPU change is required.
+# These packages only take effect in a real TitanOS boot with Intel GPU access.
+firmware-intel-graphics
+libgl1-mesa-dri
+mesa-vulkan-drivers
+intel-media-va-driver
 # Read-only OpenGL renderer identification for Stage 5 hardware diagnostics.
-# Diagnostic utilities do not force or install an experimental GPU driver.
 mesa-utils
 # Compressed in-RAM swap reduces low-memory guest OOM and slow disk swapping.
 # It does not reserve all configured space in physical RAM up front.

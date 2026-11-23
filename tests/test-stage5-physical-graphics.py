@@ -29,6 +29,14 @@ assert base["resolution"] == [3840, 2160]
 assert base["refresh_hz"] == 60.0
 assert base["glx_accelerated"] and base["pci_intel_gpu"]
 assert mod.evaluate(base)["status"] == "CANDIDATE_FOR_PHYSICAL_VISUAL_REVIEW"
+# Owner removed the 4K condition: native 1080p/60 can qualify.
+at1080 = copy.deepcopy(good)
+at1080["xrandr"] = (at1080["xrandr"].replace("current 3840 x 2160", "current 1920 x 1080")
+                     .replace("3840x2160 60.00*+", "3840x2160 60.00+")
+                     .replace("1920x1080 60.00", "1920x1080 60.00*"))
+assert mod.evaluate(mod.parse_facts(at1080), require_4k=False)["status"] == "CANDIDATE_FOR_PHYSICAL_VISUAL_REVIEW"
+assert mod.evaluate(mod.parse_facts(at1080), require_4k=True)["status"] == "NOT_CERTIFIED"
+assert "--require-4k" in SCRIPT.read_text()
 for label, mutate in (
     ("WSL", lambda q: q.update(virtualization="wsl")),
     ("QEMU", lambda q: q.update(virtualization="qemu")),

@@ -1,5 +1,14 @@
 # TitanOS Stage 5 — physical GPU qualification
 
+**23 Nov 2026 owner scope update (supersedes historical 4K gate below):**
+The owner dropped the 4K requirement. An actual native 1920×1080/59+ Hz
+Intel Iris Xe X11 session is now the target for Stage 5 GPU frame-pacing
+qualification. The menu's default `--benchmark 20` uses this 1080p criterion;
+`--require-4k` is optional and must never block 1080p acceptance. Older
+4K-only text and cloud evidence below are historical, not current requirements.
+A passing GTK proxy result remains a candidate for physical visual review,
+never automatic proof of physical scanout or lag-free use.
+
 **Scope:** The existing TitanOS Debian 13/Xfce project. This is a release acceptance gate, not a request to reinstall or modify Windows.
 
 ## Why a virtual-machine screenshot is not a pass

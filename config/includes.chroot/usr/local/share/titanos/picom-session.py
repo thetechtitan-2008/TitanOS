@@ -134,7 +134,10 @@ def launch():
     if hardware:
         # Preserve the complete premium blur/shadows/motion configuration on
         # real directly accelerated Intel Xe. No forced host or VM GPU modes.
-        name = "picom-base.conf" if reduced else "picom-motion.conf"
+        # Reduce motion is also the low-latency Intel GPU profile: keep GLX,
+        # vsync and shadows, but skip costly per-window blur and translucency.
+        # Smooth-motion retains the original premium animated/blurred preset.
+        name = "picom-intel-fast.conf" if reduced else "picom-motion.conf"
         backend = "glx"
     else:
         # Xrender + a software-only video adapter pays for every translucent

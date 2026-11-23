@@ -182,7 +182,9 @@ def main():
     ap.add_argument("--benchmark", type=int, choices=range(8, 61), metavar="SECONDS",
                     help="run an 8-60 second fullscreen visual frame-clock proxy")
     ap.add_argument("--allow-1080p", action="store_true",
-                    help="1080p physical display baseline, NOT a 4K Stage 5 pass")
+                    help="legacy compatible flag; native 1080p/60 is now the default target")
+    ap.add_argument("--require-4k", action="store_true",
+                    help="optional physical 4K display qualification (not required for Stage 5)")
     args = ap.parse_args()
     facts = get_fact_lines()
     if args.benchmark is not None:
@@ -191,11 +193,12 @@ def main():
         except Exception as exc:
             facts["frameclock"] = {"frames": 0, "error": type(exc).__name__ + ": " + str(exc)}
     result = parse_facts(facts)
-    result["assessment"] = evaluate(result, require_4k=not args.allow_1080p)
-    result["target"] = "physical_1080p_preflight" if args.allow_1080p else "physical_4k_60"
+    # The user dropped the 4K requirement: physical 1080p/60 is sufficient.
+    # Keep 4K as an optional explicitly requested test, never a blocker.
+    result["assessment"] = evaluate(result, require_4k=args.require_4k)
+    result["target"] = "physical_4k_60_optional" if args.require_4k else "physical_1080p_60"
     print(json.dumps(result, indent=2, sort_keys=True))
-    return 0 if (not args.allow_1080p and
-                 result["assessment"]["status"] == "CANDIDATE_FOR_PHYSICAL_VISUAL_REVIEW") else 2
+    return 0 if result["assessment"]["status"] == "CANDIDATE_FOR_PHYSICAL_VISUAL_REVIEW" else 2
 
 
 if __name__ == "__main__":

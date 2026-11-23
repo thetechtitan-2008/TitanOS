@@ -61,6 +61,7 @@ files.extend((
     "usr/local/share/titanos/picom-session.py",
     "usr/local/share/titanos/picom-base.conf",
     "usr/local/share/titanos/picom-motion.conf",
+    "usr/local/share/titanos/picom-intel-fast.conf",
     "usr/local/share/titanos/picom-software-fast.conf",
     "usr/local/share/titanos/picom-software-motion.conf",
     "usr/lib/systemd/user/titanos-picom.service",
