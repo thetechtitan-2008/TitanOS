@@ -179,6 +179,24 @@ class NativeIntelGraphicsPackages(unittest.TestCase):
             self.assertIn(package, release)
         self.assertNotIn('xserver-xorg-video-intel\n', packages)
 
+    def test_release_manifest_accepts_exact_native_arch_names(self):
+        # Reproduce the Debian 13 manifest spelling that the initial ISO
+        # build rejected: unqualified firmware and multiarch Mesa packages.
+        release = (ROOT / 'scripts/release-check.sh').read_text()
+        self.assertIn('(:[a-z0-9]+)?[[:space:]]', release)
+        samples = (('firmware-intel-graphics', 'firmware-intel-graphics'),
+                   ('libgl1-mesa-dri', 'libgl1-mesa-dri:amd64'),
+                   ('mesa-vulkan-drivers', 'mesa-vulkan-drivers:amd64'),
+                   ('intel-media-va-driver', 'intel-media-va-driver:amd64'))
+        for pkg, line in samples:
+            regex = f'^{pkg}(:[a-z0-9]+)?[[:space:]]'
+            line = line + chr(9) + '1' + chr(10)
+            with self.subTest(pkg=pkg):
+                self.assertEqual(subprocess.run(['grep','-Eq',regex],
+                                                 input=line, text=True).returncode, 0)
+                self.assertNotEqual(subprocess.run(['grep','-Eq',regex],
+                        input='wrong-' + line, text=True).returncode, 0)
+
 
 if __name__=="__main__":
     unittest.main()

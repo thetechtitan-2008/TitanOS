@@ -43,7 +43,10 @@ if [[ "$ISO" == titanos-amd64.hybrid.iso && -r titanos-amd64.packages ]]; then
         mesa-vulkan-drivers intel-media-va-driver
         parole ristretto galculator gsimplecal)
     for package in "${required[@]}"; do
-        if ! grep -Eq "^$package[[:space:]]" "$manifest"; then
+        # Debian manifests architecture-qualify multiarch packages (e.g.
+        # libgl1-mesa-dri:amd64), while architecture-independent packages
+        # have plain names. Require an exact package name with either form.
+        if ! grep -Eq "^${package}(:[a-z0-9]+)?[[:space:]]" "$manifest"; then
             echo "FAIL: no package manifest entry for $package" >&2
             exit 1
         fi
