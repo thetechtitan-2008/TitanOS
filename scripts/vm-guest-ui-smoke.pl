@@ -17,6 +17,8 @@ my %allowlisted = (
     software => "DISPLAY=:0 gnome-software",
     software_center => "DISPLAY=:0 python3 /usr/local/share/titanos/software_center.py",
     graphics_qualifier => "DISPLAY=:0 python3 /usr/local/share/titanos/qualify-stage5-graphics.py --benchmark 8",
+    picom_enable => "$theme_bus python3 /usr/local/share/titanos/picom-session.py enable",
+    picom_disable => "$theme_bus python3 /usr/local/share/titanos/picom-session.py disable",
     appearance => "DISPLAY=:0 python3 /usr/local/share/titanos/appearance.py",
     files => "DISPLAY=:0 thunar",
     media_player => "DISPLAY=:0 parole",
@@ -41,7 +43,7 @@ my %allowlisted = (
     desktop_reload => "xfdesktop --reload",
     wallpaper_legacy_path => "xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-path -s /usr/share/backgrounds/titanos/cinematic-blackhole.png",
 );
-die "Usage: vm-guest-ui-smoke.pl software|software_center|graphics_qualifier|appearance|files|media_player|image_viewer|calculator|calendar|theme_original|theme_obsidian|theme_aurora|theme_pearl|theme_imperial|theme_cosmos|prefer_dark|read_dark|display_1440|display_1080|wallpaper_legacy|wallpaper_legacy_path|desktop_reload\n"
+die "Usage: vm-guest-ui-smoke.pl software|software_center|graphics_qualifier|picom_enable|picom_disable|appearance|files|media_player|image_viewer|calculator|calendar|theme_original|theme_obsidian|theme_aurora|theme_pearl|theme_imperial|theme_cosmos|prefer_dark|read_dark|display_1440|display_1080|wallpaper_legacy|wallpaper_legacy_path|desktop_reload\n"
     unless (@ARGV == 1 && exists $allowlisted{$ARGV[0]});
 
 my $root = abs_path("$Bin/..");

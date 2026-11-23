@@ -21,6 +21,9 @@ for action, (command, package) in apps.items():
 assert "for app in calculator image_viewer media_player calendar software_center; do" in workflow
 assert 'software_center => "DISPLAY=:0 python3 /usr/local/share/titanos/software_center.py",' in commands
 assert 'graphics_qualifier => "DISPLAY=:0 python3 /usr/local/share/titanos/qualify-stage5-graphics.py --benchmark 8",' in commands
+for action in ('enable', 'disable'):
+    assert f'picom_{action} => "$theme_bus python3 /usr/local/share/titanos/picom-session.py {action}"' in commands
+assert "zram_swap => 'cat /proc/swaps'" in (ROOT / 'scripts/vm-guest-readonly.pl').read_text()
 assert (ROOT / "config/includes.chroot/usr/local/share/titanos/software_center.py").is_file()
 assert (ROOT / "config/includes.chroot/usr/local/share/titanos/qualify-stage5-graphics.py").is_file()
 assert ".vm-state/cloud-app-*.png" in workflow
