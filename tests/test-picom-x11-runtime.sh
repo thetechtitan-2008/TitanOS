@@ -27,9 +27,16 @@ done
 test "$ready" = 1 || { cat /tmp/titanos-picom-xvfb.log; exit 1; }
 python3 tests/check-x11-compositor-owner.py inactive
 config_root="$PWD/config/includes.chroot/usr/local/share/titanos"
-for config in picom-base.conf picom-motion.conf picom-software-fast.conf picom-software-motion.conf; do
+for config in picom-base.conf picom-motion.conf picom-software-fast.conf picom-software-motion.conf picom-intel-fast.conf; do
   echo "TEST: Picom under live X11 with $config"
-  picom --config "$config_root/$config" --log-level debug > "/tmp/titanos-$config.log" 2>&1 &
+  args=(--config "$config_root/$config" --log-level debug)
+  if [[ "$config" == picom-intel-fast.conf ]]; then
+    # Xvfb has no native Intel GLX. Override only the backend to validate
+    # the exact new config file syntax/rules and real compositor lifecycle.
+    # This is not a hardware GLX acceleration or frame pacing proof.
+    args+=(--backend xrender)
+  fi
+  picom "${args[@]}" > "/tmp/titanos-$config.log" 2>&1 &
   picom_pid=$!
   sleep 3
   if ! kill -0 "$picom_pid" 2>/dev/null; then
@@ -52,4 +59,4 @@ for config in picom-base.conf picom-motion.conf picom-software-fast.conf picom-s
   python3 tests/check-x11-compositor-owner.py inactive
   echo "PASS: Picom remained active and exited cleanly for $config"
 done
-echo "PASS: all four real Picom 12.5 X11 compositor presets"
+echo "PASS: all five real Picom 12.5 X11 compositor presets (Intel GLX file parsed with virtual XRender backend)"
