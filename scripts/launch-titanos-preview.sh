@@ -96,8 +96,18 @@ case "$PREVIEW_CPUS" in
   *) echo "Invalid preview CPU count (2 or 3)" >&2; exit 2 ;;
 esac
 echo "Preview vCPUs: $PREVIEW_CPUS (KVM CPU only; not guest GPU acceleration)."
+# This 8-GiB Windows laptop's WSL2 guest is CPU-rendering its virtual GPU.
+# A 1536x864 preview draws 36% fewer pixels than 1080p and matches the host's
+# logical 125%-scaled desktop. 1080p remains a reversible quality option;
+# installed TitanOS display resolution and source wallpapers are untouched.
+PREVIEW_RES="${TITANOS_PREVIEW_RES:-1536x864}"
+case "$PREVIEW_RES" in
+  1536x864|1920x1080) ;;
+  *) echo "Invalid preview resolution (1536x864 or 1920x1080)" >&2; exit 2 ;;
+esac
+echo "VM software graphics: $PREVIEW_RES (set TITANOS_PREVIEW_RES=1920x1080 for full HD)."
 TITANOS_VM_RAM_MB="$PREVIEW_RAM_MB" TITANOS_VM_CPUS="$PREVIEW_CPUS" TITANOS_VM_ACCEL="$PREVIEW_ACCEL" \
-TITANOS_VM_VIDEO="$PREVIEW_VIDEO" TITANOS_VM_VIDEO_RES=1920x1080 \
+TITANOS_VM_VIDEO="$PREVIEW_VIDEO" TITANOS_VM_VIDEO_RES="$PREVIEW_RES" \
 TITANOS_VM_HEADLESS=0 TITANOS_VM_INSTALL_TEST=0 \
   bash scripts/test-qemu.sh "$ISO" &
 guest_pid=$!

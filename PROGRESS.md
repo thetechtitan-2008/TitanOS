@@ -1,5 +1,11 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 23 Nov 2026 — small-RAM laptop preview rendering optimization
+
+- Read-only Windows system probe reports 8.2 GB physical RAM and 8 logical CPUs. The prior local 1080p QEMU graphics qualifier consistently identified llvmpipe software rendering. The 20-second GTK timing screenshots show p95 33.33 ms in the software VM under all compared modes; this is not sustained 60 FPS or native GPU.
+- The diskless laptop preview now defaults to 1536×864 under WSL/KVM (36% fewer software-rendered framebuffer pixels than 1920×1080), matching the host's 125%-scaled logical desktop. This is a latency-oriented preview tradeoff, not a reduction in actual TitanOS installed resolution or wallpaper quality; full HD remains reversible via `TITANOS_PREVIEW_RES=1920x1080`.
+- `tests/test-vm-launch-guards.py` asserts bounded resolution choices, default CPU/RAM, KVM safety and diskless boot. Local targeted test and shell syntax passed. No measured frame-rate gain is claimed until the **new preview** is actually benchmarked. No Windows, disks or GPU drivers touched.
+
 ## 23 November 2026 — Intel Iris Xe native firmware and 1080p speed-first gate
 
 - Owner explicitly dropped the physical 4K requirement. The qualification menu now defaults to **native Intel GPU + real 1920×1080/59+ Hz display + satisfactory GTK frame pacing**, with optional `--require-4k` for separate use. WSLg GPU acceleration or a software QEMU guest cannot satisfy the native GPU gate. Passing GTK timing gives a candidate for hands-on physical review, not proven scanout latency.
