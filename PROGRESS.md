@@ -1,5 +1,13 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 23 November 2026 — Stage 5 continuation: fast theme writes and exact 1080p boot proof
+
+- The outstanding [1080p boot-only QEMU release check 45203888787](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45203888787) finished **SUCCESS** for Intel-ready c945 ISO. [Installed two-login run 45197516049](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45197516049) also **SUCCESS**, including all six Xfce theme properties, Picom persistence, crash recovery, and Original restoration.
+- The more demanding [1080p apps/six-theme cloud check 45201132516](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45201132516) **FAILED** a real Pearl wallpaper pixel gate after Obsidian and Aurora successfully repainted. Do NOT mark Stage 5 completely verified on this evidence. It may be a software-TCG lag, command timeout, guest setting or repaint issue; root cause is not yet proven.
+- A reversible source optimization in `appearance.py` eliminates the extra per-property `xfconf-query` lookup during theme writes: each previous value is already captured for transactional rollback. The new `set_property_from_snapshot` uses that value to choose `--create`, skips unchanged properties, and retains full rollback, themes, GTK CSS, panel and native GLX effects. `tests/test-premium-appearance.py` enforces exactly one prior read per changed setting and zero redundant Xfconf writes on repeat selection. Focused mocked tests and process refresh tests PASS. Full source suite and rebuilt-ISO verification are independent gates. See `docs/STAGE5-THEME-LATENCY-20261123.md`.
+- No physical Iris Xe native boot or true GPU FPS claims are possible from llvmpipe; Windows, physical SSD, firmware, existing verified ISO, wallpaper and theme assets stay unchanged.
+
+
 ## 23 November 2026 — VERIFIED Intel-ready ISO delivered to laptop, physical GPU proof pending
 
 - **Source / native graphics:** commit `30e51fb` adds explicit Debian Iris Xe firmware/Mesa/video packages, native Intel GLX low-latency reduced-motion Picom mode and a default physical 1080p/59+ Hz GPU qualification gate (4K now optional). Commit `c945c34` fixes the Debian multiarch manifest name assertion, which incorrectly rejected `libgl1-mesa-dri:amd64` on the first build. The true installed package was present; requirements were NOT relaxed.

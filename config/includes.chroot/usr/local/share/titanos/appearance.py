@@ -146,6 +146,22 @@ def xfset(channel, key, kind, value):
     run(command + ["-s", str(value)])
 
 
+def set_property_from_snapshot(channel, key, kind, value, previous):
+    """Apply from the transaction snapshot without a second xfconf process.
+
+    A theme first reads all prior values for full rollback. Re-querying the
+    same value for every property doubled the read-side round trips, which is
+    costly under CPU-emulated guest graphics. Keep --create for missing keys
+    and skip unchanged values; failures still use the existing rollback path.
+    """
+    if previous == str(value):
+        return
+    command = ["xfconf-query", "-c", channel, "-p", key]
+    if previous is None:
+        command += ["--create", "-t", kind]
+    run(command + ["-s", str(value)])
+
+
 def set_properties(changes):
     original = []
     for channel, key, kind, value in changes:
@@ -367,8 +383,8 @@ def apply_theme(theme_id):
     original = set_properties(changes)
     previous_gnome_scheme = gnome_color_scheme()
     try:
-        for channel, key, kind, value in changes:
-            xfset(channel, key, kind, value)
+        for (channel, key, kind, value), (_, _, _, prior) in zip(changes, original):
+            set_property_from_snapshot(channel, key, kind, value, prior)
         # Keep GTK4/libadwaita applications coordinated with light/dark Xfce
         # without replacing GNOME Software or its working native components.
         if previous_gnome_scheme is not None:

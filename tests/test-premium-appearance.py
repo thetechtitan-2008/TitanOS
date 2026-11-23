@@ -158,7 +158,32 @@ with tempfile.TemporaryDirectory() as temp:
     assert properties[("xfwm4", "/general/show_frame_shadow")] == "true"
     assert properties[("xfwm4", "/general/shadow_opacity")] == "44"
     assert (app.STATE / "window-effects.json").read_text() == effect_before
-    app.apply_theme("aurora")
+    # Performance regression: every changed setting must be read ONCE for
+    # transactional rollback, not read a second time just to decide whether
+    # an xfconf property needs --create. Reapplying a theme is a no-op at
+    # the xfconf subprocess layer, even with multi-workspace backgrounds.
+    observed = []
+    saved_run = app.run
+    def traced_run(args, required=True):
+        observed.append(tuple(args))
+        return saved_run(args, required=required)
+    app.run = traced_run
+    try:
+        app.apply_theme("aurora")
+        xfreads = [(args[args.index("-c") + 1], args[args.index("-p") + 1])
+                   for args in observed if args[0] == "xfconf-query" and "-s" not in args and "-r" not in args]
+        xfwrites = {(args[args.index("-c") + 1], args[args.index("-p") + 1])
+                    for args in observed if args[0] == "xfconf-query" and "-s" in args}
+        for key in xfwrites:
+            assert xfreads.count(key) == 1, ("duplicate xfconf read", key)
+        assert len(xfwrites) >= 12, "exercise several real wallpaper slots"
+        print(f"PASS: optimized theme uses {len(xfreads)} Xfconf read calls for {len(xfwrites)} changed properties")
+        observed.clear()
+        app.apply_theme("aurora")
+        assert not any(args[0] == "xfconf-query" and "-s" in args for args in observed), (
+            "Repeated identical theme should not rewrite any Xfconf property")
+    finally:
+        app.run = saved_run
     assert app.display_scale() == 2, "Theme switching must not reset HiDPI"
     assert properties[("xsettings", "/Gtk/EnableAnimations")] == "true"
     assert app.current_theme() == "Titan Aurora"
