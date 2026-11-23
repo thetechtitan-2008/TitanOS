@@ -24,6 +24,12 @@ assert 'graphics_qualifier => "DISPLAY=:0 python3 /usr/local/share/titanos/quali
 assert (ROOT / "config/includes.chroot/usr/local/share/titanos/software_center.py").is_file()
 assert (ROOT / "config/includes.chroot/usr/local/share/titanos/qualify-stage5-graphics.py").is_file()
 assert ".vm-state/cloud-app-*.png" in workflow
+assert 'name: Upload cloud-boot screenshot and VM diagnostics' in workflow
+assert 'continue-on-error: true' in workflow.split(
+    'name: Upload cloud-boot screenshot and VM diagnostics', 1)[1]
+# Upload quota is optional, but the actual guest framebuffer/GTK checks remain fatal.
+assert 'set -euo pipefail' in workflow
+assert 'if [[ "$theme_painted" != 1 ]]' in workflow
 assert "test_apps:" in workflow and "APPS_SMOKE:" in workflow
 assert "TITANOS_VM_INSTALL_TEST=0" in workflow
 assert "TITANOS_VM_HEADLESS=1" in workflow

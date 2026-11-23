@@ -381,6 +381,11 @@ jobs:
 
       - name: Upload cloud-boot screenshot and VM diagnostics
         if: always()
+        # Account-level Actions artifact quota is already exhausted. A
+        # framebuffer/real-GTK verification PASS must not become a misleading
+        # job FAILURE solely because screenshot storage is unavailable.
+        # The actual smoke assertions above are still strictly fatal.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: titanos-cloud-boot-${{ github.run_number }}
