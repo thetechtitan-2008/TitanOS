@@ -88,6 +88,26 @@ def boot(n, expected):
                     vm.wait(timeout=30)
                     if vm.returncode != 0:
                         raise RuntimeError(f"unexpected emulator exit: {vm.returncode}")
+        except Exception as exc:
+            # A failed second boot must preserve evidence of *why* the guest
+            # never got as far as LightDM. GitHub's artifact quota may block
+            # uploaded files, so always print bounded serial diagnostics into
+            # the workflow's live logs before shutting down the disposable VM.
+            print(f"QA_BOOT_FAILURE boot={n} marker={expected} reason={type(exc).__name__}: {exc}", flush=True)
+            for name in (f"kernel-{n}.log", f"session-{n}.log"):
+                trace = lab / name
+                if trace.is_file():
+                    data = trace.read_text(errors="replace")
+                    print(f"QA_BOOT_DIAGNOSTIC {name} bytes={len(data)}\n{data[-16000:]}", flush=True)
+                else:
+                    print(f"QA_BOOT_DIAGNOSTIC {name} MISSING", flush=True)
+            if "command" in locals() and vm.poll() is None:
+                try:
+                    command("screendump", {"filename": str(lab / f"failed-boot-{n}.png"), "format": "png"})
+                    print(f"QA_BOOT_SCREENSHOT failed-boot-{n}.png", flush=True)
+                except Exception as screenshot_exc:
+                    print(f"QA_BOOT_SCREENSHOT_FAILED {type(screenshot_exc).__name__}", flush=True)
+            raise
         finally:
             if vm.poll() is None:
                 vm.terminate()

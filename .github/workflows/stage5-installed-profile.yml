@@ -107,6 +107,9 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         if: always()
+        # Quota exhaustion must not turn a genuinely passing installed-VM
+        # verification into a failed job. Actual QA failures still fail.
+        continue-on-error: true
         with:
           name: installed-profile-${{ github.run_id }}
           path: |
