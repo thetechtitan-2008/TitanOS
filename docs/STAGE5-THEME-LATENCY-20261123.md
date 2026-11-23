@@ -17,6 +17,10 @@ The theme commit path now uses `set_property_from_snapshot` to apply with the al
 
 A focused regression test counts the actual Xfconf commands: switching mocked Aurora required **15 read subprocesses for 13 changed properties** (versus at least 28 reads with the former redundant per-write lookup). It rejects duplicate per-key reads, requires theme property coverage, and rejects redundant Xfconf writes on identical-theme reapply. The original six-theme and rollback tests continue to run. This demonstrates fewer Xfconf process launches, **not yet a measured real-world latency or hardware-GPU improvement**.
 
+## Focused live framebuffer regression
+
+The existing strict 1080p cloud smoke workflow now has an optional `test_aurora_to_pearl` input. It applies Aurora and Pearl sequentially to the exact selected private ISO in a diskless QEMU guest, captures actual screenshots and runs the original per-theme wallpaper and GTK-palette pixel gates. It keeps the full six-theme smoke available separately, with no relaxation to validation thresholds. The test is NOT considered passed merely because the source or ISO build passes; record the outcome of its exact workflow run separately.
+
 ## Acceptance boundary
 
 Source tests can establish correctness and reduced process work. An exact-source new ISO must still be built and run to establish whether the Pearl 1080p TCG failure is resolved. Never loosen the pixel gate or call it a success solely from saved theme IDs. Native GPU acceleration can only be proven from a direct TitanOS boot with Intel DRM render node, accelerated Mesa renderer and measured frame pacing.
