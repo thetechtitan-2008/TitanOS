@@ -87,7 +87,16 @@ case "$PREVIEW_RAM_MB" in
   *) echo "Invalid preview RAM (1536 or 2048 MiB)" >&2; exit 2 ;;
 esac
 echo "Preview RAM: $PREVIEW_RAM_MB MiB (host headroom enforced)."
-TITANOS_VM_RAM_MB="$PREVIEW_RAM_MB" TITANOS_VM_CPUS=2 TITANOS_VM_ACCEL="$PREVIEW_ACCEL" \
+# This Intel i5-1135G7 laptop has eight logical host CPUs. A third guest
+# vCPU helps parallel desktop/browser work without consuming all host CPUs;
+# keep 2 as an explicit fallback on weaker devices.
+PREVIEW_CPUS="${TITANOS_PREVIEW_CPUS:-3}"
+case "$PREVIEW_CPUS" in
+  2|3) ;;
+  *) echo "Invalid preview CPU count (2 or 3)" >&2; exit 2 ;;
+esac
+echo "Preview vCPUs: $PREVIEW_CPUS (KVM CPU only; not guest GPU acceleration)."
+TITANOS_VM_RAM_MB="$PREVIEW_RAM_MB" TITANOS_VM_CPUS="$PREVIEW_CPUS" TITANOS_VM_ACCEL="$PREVIEW_ACCEL" \
 TITANOS_VM_VIDEO="$PREVIEW_VIDEO" TITANOS_VM_VIDEO_RES=1920x1080 \
 TITANOS_VM_HEADLESS=0 TITANOS_VM_INSTALL_TEST=0 \
   bash scripts/test-qemu.sh "$ISO" &

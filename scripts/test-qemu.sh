@@ -91,8 +91,16 @@ umask 077
 mkdir -p .vm-state
 exec 9>.vm-state/vm.lock
 flock -n 9 || { echo "A TitanOS test VM is already running." >&2; exit 1; }
+# Paravirtualized VirtIO network avoids emulating an entire E1000 PCI NIC.
+# Keep the old E1000 adapter as an explicit compatibility fallback; neither
+# touches Windows network drivers or gives a guest access to host disks.
+NET_MODEL="${TITANOS_VM_NET_MODEL:-virtio-net-pci}"
+case "$NET_MODEL" in
+  virtio-net-pci|e1000) ;;
+  *) echo "Invalid virtual network adapter (virtio-net-pci or e1000)" >&2; exit 1 ;;
+esac
 ARGS=(-name "TitanOS Live Test" -m "$RAM" -smp "$CPUS" -cdrom "$ISO"
-  -boot d "${VIDEO_ARGS[@]}" -nic user,model=e1000 -no-reboot
+  -boot d "${VIDEO_ARGS[@]}" -nic "user,model=$NET_MODEL" -no-reboot
   -qmp "unix:$ROOT/.vm-state/qmp.sock,server=on,wait=off")
 # Optional guest serial capture for diagnosing a blank graphical transition.
 # Captures only serial output, not screenshots, credentials or host files.

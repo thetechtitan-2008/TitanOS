@@ -42,6 +42,9 @@ xfce4-taskmanager
 # Read-only OpenGL renderer identification for Stage 5 hardware diagnostics.
 # Diagnostic utilities do not force or install an experimental GPU driver.
 mesa-utils
+# Compressed in-RAM swap reduces low-memory guest OOM and slow disk swapping.
+# It does not reserve all configured space in physical RAM up front.
+systemd-zram-generator
 # Real Debian software catalogue with PackageKit; no simulated app store.
 gnome-software
 gnome-software-plugin-deb

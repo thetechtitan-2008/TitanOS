@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -78,8 +79,51 @@ def prepare():
         raise RuntimeError("Another compositor still owns this display")
 
 
+def valid_intel_glx(glx_text):
+    """Accept a real Intel hardware OpenGL renderer, never Mesa llvmpipe."""
+    match = re.search(r"^\s*OpenGL renderer string:\s*(.+)$", glx_text, re.M | re.I)
+    acceleration = re.search(r"^\s*Accelerated:\s*(yes|no)\s*$",
+                             glx_text, re.M | re.I)
+    renderer = match.group(1).lower() if match else ""
+    return (bool(acceleration and acceleration.group(1).lower() == "yes")
+            and "intel" in renderer
+            and not any(word in renderer for word in
+                        ("llvmpipe", "softpipe", "swrast", "software rasterizer",
+                         "lavapipe", "virgl", "d3d12")))
+
+
+def native_intel_gpu():
+    """Fail closed: the guest must itself own a physical Intel DRM render node.
+
+    WSLg's D3D12/Intel renderer belongs to Windows, and CPU-KVM virtual GPUs
+    are not Intel GPU passthrough. Neither can justify enabling GLX here.
+    """
+    if not os.environ.get("DISPLAY"):
+        return False
+    if os.environ.get("XDG_SESSION_TYPE", "x11").lower() not in ("x11", ""):
+        return False
+    if os.environ.get("WSL_INTEROP"):
+        return False
+    try:
+        if "microsoft" in Path("/proc/sys/kernel/osrelease").read_text().lower():
+            return False
+        virt = subprocess.run(["systemd-detect-virt", "--quiet"],
+                              timeout=3, check=False, capture_output=True)
+        if virt.returncode != 1:
+            return False
+        nodes = tuple(Path("/dev/dri").glob("renderD*"))
+        if not any(node.exists() and
+                   (Path("/sys/class/drm") / node.name / "device/vendor")
+                   .read_text(encoding="ascii").strip().lower() == "0x8086"
+                   for node in nodes):
+            return False
+        return valid_intel_glx(run("glxinfo", "-B", timeout=6))
+    except (OSError, UnicodeError, ValueError, subprocess.SubprocessError):
+        return False
+
+
 def launch():
-    """Run as systemd Type=simple: systemd directly supervises Picom."""
+    """Supervise Picom; use hardware GLX only on confirmed native Intel GPU."""
     reduced = False
     try:
         reduced = run("xfconf-query", "-c", "xsettings",
@@ -87,7 +131,12 @@ def launch():
     except (OSError, subprocess.SubprocessError):
         pass
     config = HERE / ("picom-base.conf" if reduced else "picom-motion.conf")
-    os.execvp("picom", ["picom", "--config", str(config)])
+    # The standard configs deliberately remain known-good Xrender. Only a
+    # verified real Intel render node upgrades this process to GLX; a missing
+    # driver, VM, WSL, or failed probe automatically retains Xrender. If Picom
+    # subsequently exits abnormally, ExecStopPost restores Xfwm4.
+    backend = "glx" if native_intel_gpu() else "xrender"
+    os.execvp("picom", ["picom", "--config", str(config), "--backend", backend])
 
 
 def service(action):

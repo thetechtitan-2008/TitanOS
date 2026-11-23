@@ -36,6 +36,9 @@ checks = (
     'TITANOS_VM_ALLOW_LOW_HEADROOM',
     'free_kb < RAM * 1024 + 786432',
     'Refusing low-headroom WSL guest',
+    'NET_MODEL="${TITANOS_VM_NET_MODEL:-virtio-net-pci}"',
+    'virtio-net-pci|e1000)',
+    '-nic "user,model=$NET_MODEL"',
 )
 for item in checks:
     assert item in launcher, item
@@ -78,6 +81,9 @@ for required in (
     'PREVIEW_RAM_MB="${TITANOS_PREVIEW_RAM_MB:-2048}"',
     '1536|2048)',
     'TITANOS_VM_RAM_MB="$PREVIEW_RAM_MB"',
+    'TITANOS_PREVIEW_CPUS:-3',
+    '2|3)',
+    'TITANOS_VM_CPUS="$PREVIEW_CPUS"',
     'host headroom enforced',
     'TITANOS_VM_ACCEL="$PREVIEW_ACCEL"',
     'TITANOS_PREVIEW_ACCEL:-auto',

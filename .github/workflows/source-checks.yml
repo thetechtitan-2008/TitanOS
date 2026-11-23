@@ -25,6 +25,8 @@ jobs:
         run: python3 tests/test-theme-icon-families.py
       - name: Optional Picom effect handoff and compositor rollback
         run: python3 tests/test-picom-effects.py
+      - name: Native Intel GLX detection, low-RAM zram and accelerated preview safeguards
+        run: python3 tests/test-fast-graphics-and-zram.py
       - name: Wallpaper monitor alias and startup regression
         run: |
           python3 tests/test-wallpaper-monitor-alias.py

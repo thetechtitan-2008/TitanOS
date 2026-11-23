@@ -44,6 +44,7 @@ for check in \
   tests/test-stage5-physical-graphics.py \
   tests/test-preview-liveness.py \
   tests/test-picom-effects.py \
+  tests/test-fast-graphics-and-zram.py \
   tests/test-display-renderer-diagnostics.py \
   tests/test-installed-greeter-runner.py \
   tests/test-installed-profile-release-fallback.py \
