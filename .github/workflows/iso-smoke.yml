@@ -449,6 +449,7 @@ jobs:
             .vm-state/cloud-hidpi-original-settled.png
             .vm-state/cloud-app-*.png
             .vm-state/cloud-theme-*.png
+            .vm-state/cloud-focused-*.png
             .vm-state/cloud-qemu.log
           if-no-files-found: error
           include-hidden-files: true
