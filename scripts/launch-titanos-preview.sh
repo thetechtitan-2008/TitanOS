@@ -10,6 +10,7 @@ cd "$ROOT"
 inputs=(config auto scripts/configure.sh scripts/build.sh scripts/rebuild.sh .github/workflows/iso-build.yml)
 SOURCE_SHA=$(git log -1 --format=%H -- "${inputs[@]}")
 ISO=""
+ISO_COMMIT=""
 for dir in "$ROOT"/.vm-state/cloud-releases/cloud-*; do
   [[ -d "$dir" && ! -L "$dir" ]] || continue
   short=${dir##*/cloud-}
@@ -22,12 +23,18 @@ for dir in "$ROOT"/.vm-state/cloud-releases/cloud-*; do
   read -r digest filename < "$file.sha256" || continue
   [[ "$digest" =~ ^[0-9a-f]{64}$ && "${filename#./}" == titanos-amd64.hybrid.iso ]] || continue
   if (cd "$dir" && printf '%s  %s\n' "$digest" titanos-amd64.hybrid.iso | sha256sum -c - >/dev/null); then
-    ISO="$file"
-    break
+    # A lexicographic directory loop previously picked the older c945 ISO
+    # before the newer ee3298 image and stopped at the first good checksum.
+    # Compare Git ancestry, not filename order: the most recent compatible
+    # source commit wins, and the checksum always remains mandatory.
+    if [[ -z "$ISO_COMMIT" ]] || git merge-base --is-ancestor "$ISO_COMMIT" "$candidate"; then
+      ISO="$file"
+      ISO_COMMIT="$candidate"
+    fi
   fi
 done
 if [[ -n "$ISO" ]]; then
-  echo "Previewing verified TitanOS build $short."
+  echo "Previewing verified TitanOS build ${ISO_COMMIT:0:12}."
 elif [[ "${TITANOS_PREVIEW_ALLOW_LEGACY:-0}" == 1 ]]; then
   ISO="$ROOT/titanos-amd64.hybrid.iso"
   [[ -f "$ISO" && ! -L "$ISO" ]] &&

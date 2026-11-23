@@ -105,6 +105,10 @@ for required in (
 for required in (
     'git merge-base --is-ancestor "$candidate" HEAD',
     'git diff --quiet "$candidate" -- "${inputs[@]}"',
+    'ISO_COMMIT=""',
+    'git merge-base --is-ancestor "$ISO_COMMIT" "$candidate"',
+    'ISO_COMMIT="$candidate"',
+    'Previewing verified TitanOS build ${ISO_COMMIT:0:12}',
     'sha256sum -c -',
     'TITANOS_PREVIEW_ALLOW_LEGACY:-0',
     'Refusing to open an older alpha',

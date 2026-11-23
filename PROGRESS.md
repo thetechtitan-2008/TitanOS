@@ -1,5 +1,12 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 24 November 2026 — newest verified preview ISO selection + tested GL safety
+
+- Fixed a preview freshness bug: the prior directory iteration chose the first lexicographically sorted verified ISO, so an old c945 image could win over the optimized ee3298 candidate. Now the most recent matching **Git ancestor** wins after all per-image checksum, source-parity and no-symlink safety gates. The optimized local ISO was registered with a hard link (no duplicate bytes) at `.vm-state/cloud-releases/cloud-ee3298ec6bff` and the actual preview launcher printed `Previewing verified TitanOS build ee3298ec6bff`, with KVM, 3 vCPU, 2GiB and software VGA at 1536x864. The OS was booted in a diskless VM and exited safely. No physical SSD, Windows host driver or installed ISO changed.
+- A **disposable GPU experiment** tried EGL-headless (DRM render node inaccessible), GTK GL (missing EGL context) and SDL GL with VirGL (guest Xfce Welcome visible but guest glxinfo stalled and QMP reported no framebuffer surface). The SDL capture also had suspect color conversion. **No GPU speed proof or safe default**; intentionally retained the verified CPU-KVM/software VGA path, and shut down the experimental VM. Local-only libraries are in ignored `.vm-state/experimental-gl-deps`, not installed in Windows or TitanOS.
+- Separate local Zstd SquashFS experiment underway because the Linux kernel supports Zstd. Do not assert speed improvement without content verification, boot and decompression measurement. See `docs/STAGE5-SPEED-EXPERIMENTS-20261124.md`. Native physical Intel Iris Xe hardware signoff is still not obtainable from WSL QEMU.
+
+
 ## 24 November 2026 IST — optimized local ISO boot and Pearl visual recovery
 
 - A new **non-destructive local candidate ISO** has been reconstructed from the verified `c945c34` base ISO with the single optimized `appearance.py` source delta from `ee3298e`. Path: `.vm-state/local-ee3298-build/titanos-amd64.hybrid.iso`; SHA-256 `7de4482d17215225c1d10d1b4fc1c122efa0c19b2ada344c6a305185d1a294c2`. Embedded appearance module SHA matches the current source; extracted filesystem image matches repacked SquashFS; BIOS+UEFI catalog gate PASS. Original ISO untouched.
