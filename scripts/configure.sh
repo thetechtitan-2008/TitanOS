@@ -23,6 +23,8 @@ lb config \
   --firmware-binary true \
   --apt-recommends true \
   --checksums sha256 \
+  --chroot-squashfs-compression-type zstd \
+  --chroot-squashfs-compression-level 5 \
   --bootappend-live "boot=live components quiet splash" \
   --iso-application "TitanOS Live" \
   --iso-publisher "TitanOS Project" \

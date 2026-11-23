@@ -18,7 +18,7 @@ SDL with `gl=on` and `virtio-vga-gl` started and reached the genuine TitanOS Xfc
 
 ## Separate Zstd compression experiment
 
-The original live SquashFS is XZ-compressed and requires CPU decoding for app reads. The embedded Debian 13 kernel config has `CONFIG_SQUASHFS_ZSTD=y`, and local `mksquashfs` supports Zstandard. An isolated Zstd-rootfs candidate is being evaluated for faster software-VM read/decompression at the cost of larger ISO size. **No Zstd gains are asserted until content integrity, live boot and actual decompression tests pass**.
+The original live SquashFS is XZ-compressed and requires CPU decoding for app reads. The embedded Debian 13 kernel config has `CONFIG_SQUASHFS_ZSTD=y`, and local `mksquashfs` supports Zstandard. The isolated Zstd-rootfs candidate has now passed byte-matching application/file checks, BIOS+UEFI ISO catalog verification and a genuine local 1536x864 KVM GTK desktop boot. A controlled, alternating single-worker read of the identical Firefox library measured 2.24/2.34 seconds on XZ versus 0.33/0.29 seconds on Zstd, with identical SHA-256 output. This is a **~7.4x gain in that one decompression operation**, not full-OS speed or FPS. The new ISO is larger, and its native GPU performance remains unverified. Full evidence: `docs/STAGE5-ZSTD-LIVE-PERFORMANCE-20261124.md`.
 
 ## Remaining final gate
 
