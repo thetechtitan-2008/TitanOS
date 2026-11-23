@@ -55,11 +55,28 @@ def expected_background(theme):
 def verify(image, background, theme):
     if (image.get_width(), image.get_height()) != SIZE:
         raise AssertionError("Not a real 3840x2160 framebuffer")
-    errors = [sum(abs(a-b) for a,b in zip(pixels(image,x,y), pixels(background,x,y))) / 3
-              for x,y in EXTERIOR]
+    samples = [
+        (x, y, pixels(image, x, y), pixels(background, x, y))
+        for x, y in EXTERIOR
+    ]
+    errors = [
+        sum(abs(a - b) for a, b in zip(actual, expected)) / 3
+        for _, _, actual, expected in samples
+    ]
     mae = sum(errors) / len(errors)
     if mae > 3:
-        raise AssertionError(f"Saved {theme} wallpaper did not repaint in 4K: exterior MAE {mae:.2f}")
+        # The Actions account may exhaust its screenshot artifact quota.
+        # Include actionable, bounded actual-vs-expected RGB samples in the
+        # normal job log without weakening the strict repaint acceptance.
+        worst = sorted(zip(errors, samples), key=lambda item: item[0], reverse=True)[:6]
+        details = "; ".join(
+            f"({x},{y}) actual={actual} expected={expected} delta={delta:.1f}"
+            for delta, (x, y, actual, expected) in worst
+        )
+        raise AssertionError(
+            f"Saved {theme} wallpaper did not repaint in 4K: exterior MAE {mae:.2f}; "
+            f"worst samples: {details}"
+        )
     return mae
 
 

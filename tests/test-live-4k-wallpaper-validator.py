@@ -26,7 +26,7 @@ class ActualPixelRegression(unittest.TestCase):
         self.assertEqual(module.verify(self.imperial, self.imperial, "imperial"), 0)
 
     def test_stale_original_rejected_when_imperial_selected(self):
-        with self.assertRaisesRegex(AssertionError, "did not repaint"):
+        with self.assertRaisesRegex(AssertionError, "did not repaint.*worst samples.*actual=.*expected="):
             module.verify(self.original, self.imperial, "imperial")
 
     def test_stale_imperial_rejected_when_original_restored(self):
