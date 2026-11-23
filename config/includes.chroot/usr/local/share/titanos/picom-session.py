@@ -130,13 +130,19 @@ def launch():
                       "-p", "/Gtk/EnableAnimations", timeout=5) == "false"
     except (OSError, subprocess.SubprocessError):
         pass
-    config = HERE / ("picom-base.conf" if reduced else "picom-motion.conf")
-    # The standard configs deliberately remain known-good Xrender. Only a
-    # verified real Intel render node upgrades this process to GLX; a missing
-    # driver, VM, WSL, or failed probe automatically retains Xrender. If Picom
-    # subsequently exits abnormally, ExecStopPost restores Xfwm4.
-    backend = "glx" if native_intel_gpu() else "xrender"
-    os.execvp("picom", ["picom", "--config", str(config), "--backend", backend])
+    hardware = native_intel_gpu()
+    if hardware:
+        # Preserve the complete premium blur/shadows/motion configuration on
+        # real directly accelerated Intel Xe. No forced host or VM GPU modes.
+        name = "picom-base.conf" if reduced else "picom-motion.conf"
+        backend = "glx"
+    else:
+        # Xrender + a software-only video adapter pays for every translucent
+        # pixel and every 3x3 blur in CPU time. Use opaque windows, small
+        # shadows, XDamage tracking and short optional motion instead.
+        name = "picom-software-fast.conf" if reduced else "picom-software-motion.conf"
+        backend = "xrender"
+    os.execvp("picom", ["picom", "--config", str(HERE / name), "--backend", backend])
 
 
 def service(action):

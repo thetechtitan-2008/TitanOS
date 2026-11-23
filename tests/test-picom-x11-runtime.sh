@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exercise the actual Debian 13 Picom process and both TitanOS configurations
+# Exercise real Debian 13 Picom with full native and fast software presets
 # against a disposable virtual X11 display. Run in isolated Debian CI only.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -27,7 +27,7 @@ done
 test "$ready" = 1 || { cat /tmp/titanos-picom-xvfb.log; exit 1; }
 python3 tests/check-x11-compositor-owner.py inactive
 config_root="$PWD/config/includes.chroot/usr/local/share/titanos"
-for config in picom-base.conf picom-motion.conf; do
+for config in picom-base.conf picom-motion.conf picom-software-fast.conf picom-software-motion.conf; do
   echo "TEST: Picom under live X11 with $config"
   picom --config "$config_root/$config" --log-level debug > "/tmp/titanos-$config.log" 2>&1 &
   picom_pid=$!
@@ -52,4 +52,4 @@ for config in picom-base.conf picom-motion.conf; do
   python3 tests/check-x11-compositor-owner.py inactive
   echo "PASS: Picom remained active and exited cleanly for $config"
 done
-echo "PASS: both real Picom 12.5 X11 compositor presets"
+echo "PASS: all four real Picom 12.5 X11 compositor presets"

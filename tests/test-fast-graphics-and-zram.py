@@ -101,7 +101,14 @@ class HardwareSafeCompositor(unittest.TestCase):
              patch.object(picom,"native_intel_gpu",return_value=False):
             picom.launch()
             spawn.assert_called_once_with("picom",[
-                "picom", "--config", str(APP/"picom-base.conf"), "--backend", "xrender"
+                "picom", "--config", str(APP/"picom-software-fast.conf"), "--backend", "xrender"
+            ])
+        with patch.object(picom.os,"execvp") as spawn, \
+             patch.object(picom, "run",return_value="true"), \
+             patch.object(picom,"native_intel_gpu",return_value=False):
+            picom.launch()
+            spawn.assert_called_once_with("picom",[
+                "picom", "--config", str(APP/"picom-software-motion.conf"), "--backend", "xrender"
             ])
         # The compositor still has a safe rollback, never a crash respawn loop.
         unit=(ROOT/"config/includes.chroot/usr/lib/systemd/user/titanos-picom.service").read_text()
@@ -115,6 +122,18 @@ class HardwareSafeCompositor(unittest.TestCase):
             self.assertIn("vsync = true;", settings)
             self.assertIn("blur-background = true;", settings)
         self.assertIn('animations = (', (APP / 'picom-motion.conf').read_text())
+        for name in ("picom-software-fast.conf", "picom-software-motion.conf"):
+            conf=(APP / name).read_text()
+            self.assertIn('backend = "xrender";', conf)
+            self.assertIn('vsync = false;', conf)
+            self.assertIn('use-damage = true;', conf)
+            self.assertIn('unredir-if-possible = true;', conf)
+            self.assertIn('blur-method = "none";', conf)
+            self.assertIn('opacity = 1.0; blur-background = false;', conf)
+            self.assertNotIn('blur-background = true;', conf)
+        self.assertNotIn('animations =', (APP / "picom-software-fast.conf").read_text())
+        self.assertIn('animations =', (APP / "picom-software-motion.conf").read_text())
+        assert (ROOT / "config/includes.chroot/usr/share/applications").is_dir()
 
     def test_zram_only_inside_titanos_and_bounded_compression(self):
         file=ROOT/"config/includes.chroot/etc/systemd/zram-generator.conf"

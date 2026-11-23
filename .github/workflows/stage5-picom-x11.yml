@@ -7,6 +7,8 @@ on:
       - tests/test-picom-x11-runtime.sh
       - config/includes.chroot/usr/local/share/titanos/picom-base.conf
       - config/includes.chroot/usr/local/share/titanos/picom-motion.conf
+      - config/includes.chroot/usr/local/share/titanos/picom-software-fast.conf
+      - config/includes.chroot/usr/local/share/titanos/picom-software-motion.conf
       - config/includes.chroot/usr/local/share/titanos/picom-session.py
   workflow_dispatch:
 permissions:
