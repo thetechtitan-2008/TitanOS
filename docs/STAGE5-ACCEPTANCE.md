@@ -1,5 +1,11 @@
 # TitanOS Stage 5 — Acceptance Register
 
+## 23 November — verified second boot and Picom recovery; CI timeout corrected
+
+GitHub installed-profile run [45162124378](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45162124378) authenticated a **fresh second boot with a different boot ID**, observed persisted Pearl/2×/reduced-motion, then produced `QA_PICOM_REBOOT_PERSISTED`, `QA_PICOM_XFWM_RESTORED`, `QA_PICOM_CRASH_SAFE` and actual graphical-session `QA_THEME_APPLIED` markers for Original, Obsidian, Aurora, Pearl, Imperial and Cosmos. The **only observed missing step was the final return to Original**: QEMU TCG exceeded a hard 360-second post-login timeout before `QA_PERSISTED`.
+
+The test harness now allows up to **660 seconds** only while guest serial output progresses, detects a **240-second no-progress stall**, rejects QEMU exit or `QA_FAILURE`, and preserves kernel/session diagnostics. Its independent tests simulate slow-but-progressing work, complete stalls, dead guests, hard deadline, and reopening a real fake QMP socket for failure screenshots. **The last final marker still needs an actual rerun PASS.** These are test-runner changes only, so the verified `56f51b5` ISO need not be rebuilt. Hardware Intel Xe native 4K/60 remains a separate unresolved gate.
+
 ## 23 November — final corrected Picom ISO on laptop; full native graphics qualifier packaged and tested
 
 - `56f51b5a0a4b` is the newest source-matched, successful private ISO build, verified on the laptop via full SHA-256 after exact rsync patch replay from the checksum-matched `85f9053` base. BIOS and UEFI El Torito catalog check PASS. Previous verified images remain unchanged.

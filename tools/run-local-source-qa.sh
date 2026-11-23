@@ -54,6 +54,7 @@ for check in \
   tests/test-cloud-artifact-selection.py \
   tests/test-laptop-iso-delta.py \
   tests/test-iso-delivery-fallback.py \
+  tests/test-qa-progress-watchdog.py \
   tests/test-appearance-persistence-process.py \
   tests/test-real-xfconf-session.py \
   tests/desktop-startup.py

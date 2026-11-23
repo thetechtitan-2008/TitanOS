@@ -18,6 +18,8 @@ assert "continue-on-error: true" in wf and "actions/upload-artifact@v4" in wf
 script=(root/"scripts/qa-persistence-boot.py").read_text()
 for marker in ("QA_BOOT_FAILURE boot=", "QA_BOOT_DIAGNOSTIC", "kernel-{n}.log", "session-{n}.log", "QA_BOOT_SCREENSHOT"):
     assert marker in script, marker
-assert 'wait_for(lambda: seen(expected), 360' in script
+assert 'wait_for(lambda: seen(expected), 660' in script
+assert 'progress_file=log, idle_limit=240' in script
+assert 'capture_failure_frame(sock,' in script
 assert 'boot(1, "QA_SEEDED")' in script and 'boot(2, "QA_PERSISTED")' in script
 print("PASS: installed profile ISO resolver is exact-run pinned, release fallback, checksum verified; boot failure logs survive artifact quota")

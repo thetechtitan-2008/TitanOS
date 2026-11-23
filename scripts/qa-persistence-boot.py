@@ -13,15 +13,50 @@ assert lab.parent == Path(os.environ["RUNNER_TEMP"]).resolve()
 assert (lab / "root.ext4").is_file()
 password = (lab / "password").read_text().strip()
 
-def wait_for(check, seconds, message, vm):
+def wait_for(check, seconds, message, vm, progress_file=None, idle_limit=None):
+    # Installed-theme switching on QEMU TCG can make steady progress for over
+    # six minutes. Distinguish a *slow* guest from an actual frozen guest:
+    # allow a larger total budget only while the serial marker log advances.
     until = time.monotonic() + seconds
+    last_advance = time.monotonic()
+    last_size = progress_file.stat().st_size if progress_file and progress_file.exists() else 0
     while time.monotonic() < until:
         if vm.poll() is not None:
             raise RuntimeError(f"VM exited during {message}")
         if check():
             return
+        if progress_file is not None:
+            size = progress_file.stat().st_size if progress_file.exists() else 0
+            if size != last_size:
+                last_size = size
+                last_advance = time.monotonic()
+            elif idle_limit is not None and time.monotonic() - last_advance > idle_limit:
+                raise TimeoutError(f"{message}: no new guest progress for {idle_limit}s")
         time.sleep(1)
-    raise TimeoutError(message)
+    raise TimeoutError(f"{message}: total {seconds}s budget exceeded")
+
+def capture_failure_frame(sock_path, output):
+    # The original QMP stream has been closed by exception unwinding.
+    # Establish a fresh connection instead of using that closed stream.
+    with socket.socket(socket.AF_UNIX) as conn:
+        conn.settimeout(10)
+        conn.connect(str(sock_path))
+        with conn.makefile("rwb", buffering=0) as stream:
+            greeting = json.loads(stream.readline())
+            if "QMP" not in greeting:
+                raise RuntimeError("missing QMP greeting")
+            for name, args in (
+                ("qmp_capabilities", {}),
+                ("screendump", {"filename": str(output), "format": "png"}),
+            ):
+                stream.write((json.dumps({"execute": name, "arguments": args}) + "\n").encode())
+                while True:
+                    answer = json.loads(stream.readline())
+                    if "error" in answer:
+                        raise RuntimeError(answer["error"])
+                    if "return" in answer:
+                        break
+
 
 def boot(n, expected):
     log = lab / f"session-{n}.log"
@@ -78,7 +113,13 @@ def boot(n, expected):
                     time.sleep(3)
                     keys(password)
                     wait_for(lambda: seen("QA_DESKTOP"), 240, "authenticated Xfce desktop", vm)
-                    wait_for(lambda: seen(expected), 360, expected, vm)
+                    # Seven actual Xfce theme repaints plus Picom crash
+                    # recovery exceeded the old fixed 360s budget in TCG,
+                    # reaching QA_THEME_APPLIED cosmos before timeout. The
+                    # watchdog still fails if the guest stops making serial
+                    # progress for four minutes; it cannot mask a true stall.
+                    wait_for(lambda: seen(expected), 660, expected, vm,
+                             progress_file=log, idle_limit=240)
                     time.sleep(12)
                     command("screendump", {"filename":str(lab/f"desktop-{n}.png"),"format":"png"})
                     # QA_SEEDED follows a guest sync. A virtual power cycle
@@ -101,12 +142,12 @@ def boot(n, expected):
                     print(f"QA_BOOT_DIAGNOSTIC {name} bytes={len(data)}\n{data[-16000:]}", flush=True)
                 else:
                     print(f"QA_BOOT_DIAGNOSTIC {name} MISSING", flush=True)
-            if "command" in locals() and vm.poll() is None:
+            if sock.is_socket() and vm.poll() is None:
                 try:
-                    command("screendump", {"filename": str(lab / f"failed-boot-{n}.png"), "format": "png"})
+                    capture_failure_frame(sock, lab / f"failed-boot-{n}.png")
                     print(f"QA_BOOT_SCREENSHOT failed-boot-{n}.png", flush=True)
                 except Exception as screenshot_exc:
-                    print(f"QA_BOOT_SCREENSHOT_FAILED {type(screenshot_exc).__name__}", flush=True)
+                    print(f"QA_BOOT_SCREENSHOT_FAILED {type(screenshot_exc).__name__}: {screenshot_exc}", flush=True)
             raise
         finally:
             if vm.poll() is None:
