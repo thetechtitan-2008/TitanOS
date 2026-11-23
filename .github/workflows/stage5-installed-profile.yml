@@ -10,8 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       build_run:
-        description: Successful ISO build run from this branch
-        required: true
+        description: Successful ISO build run from this branch (optional with release_tag)
+        required: false
+        type: string
+      release_tag:
+        description: Exact verified private ISO prerelease tag (optional instead of build_run)
+        required: false
         type: string
 permissions:
   actions: read
@@ -29,8 +33,29 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SELECTED: ${{ inputs.build_run }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
+          # Accept the exact owner-published private release when GitHub
+          # Actions artifact storage is full and a build workflow could not
+          # deliver the ISO. Verify tag commit, source parity and SHA-256;
+          # never use a latest/unknown release or an unverified guest image.
+          if [[ -n "$RELEASE_TAG" ]]; then
+            [[ -z "$SELECTED" ]] || { echo "Choose release_tag OR build_run" >&2; exit 2; }
+            [[ "$RELEASE_TAG" =~ ^titanos-iso-[0-9a-f]{12}$ ]] || exit 2
+            tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)"
+            [[ "$tag_sha" =~ ^[0-9a-f]{40}$ ]] || exit 2
+            [[ "${tag_sha:0:12}" == "${RELEASE_TAG#titanos-iso-}" ]] || exit 2
+            git merge-base --is-ancestor "$tag_sha" HEAD
+            git diff --quiet "$tag_sha" HEAD -- config scripts/configure.sh scripts/build.sh
+            mkdir -p "$RUNNER_TEMP/iso"
+            gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              -p "titanos-amd64.hybrid.iso" -p "titanos-amd64.hybrid.iso.sha256" \
+              -D "$RUNNER_TEMP/iso"
+            (cd "$RUNNER_TEMP/iso" && sha256sum -c titanos-amd64.hybrid.iso.sha256)
+            echo "PASS: exact owner-published source-matched ISO verified before installed profile test"
+            exit 0
+          fi
           run="$SELECTED"
           for i in {1..120}; do
             if [[ -z "$run" ]]; then

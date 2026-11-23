@@ -49,6 +49,7 @@ for check in \
   tests/test-display-renderer-diagnostics.py \
   tests/test-installed-greeter-runner.py \
   tests/test-installed-profile-release-fallback.py \
+  tests/test-installed-release-exact-tag.py \
   tests/test-theme-icon-families.py \
   tests/test-premium-contrast.py \
   tests/test-display-advice-and-autostart.py \
