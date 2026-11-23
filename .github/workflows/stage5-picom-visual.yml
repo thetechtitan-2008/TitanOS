@@ -36,6 +36,10 @@ jobs:
             '
       - uses: actions/upload-artifact@v4
         if: always()
+        # The user's GitHub Actions artifact quota is currently exhausted.
+        # Actual Picom/X11 pixel/animation assertions above remain fatal;
+        # screenshot storage failure must not turn a real PASS into failure.
+        continue-on-error: true
         with:
           name: titanos-picom-frame-${{ github.run_id }}
           path: ${{ runner.temp }}/picom-effects/*
