@@ -1,5 +1,13 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 24 November 2026 IST — optimized local ISO boot and Pearl visual recovery
+
+- A new **non-destructive local candidate ISO** has been reconstructed from the verified `c945c34` base ISO with the single optimized `appearance.py` source delta from `ee3298e`. Path: `.vm-state/local-ee3298-build/titanos-amd64.hybrid.iso`; SHA-256 `7de4482d17215225c1d10d1b4fc1c122efa0c19b2ada344c6a305185d1a294c2`. Embedded appearance module SHA matches the current source; extracted filesystem image matches repacked SquashFS; BIOS+UEFI catalog gate PASS. Original ISO untouched.
+- **Actual local diskless KVM GUI PASS at 1536x864** with 3 vCPUs, 2 GiB memory, standard software-VGA: desktop reached Xfce + branded Welcome; Titan Original wallpaper/GTK GUI present; switched to **Titan Aurora** (visible wallpaper), then **Titan Pearl** (visible light wallpaper, panel, cards and Welcome), and restored **Titan Original** (visible original blackhole/dark GUI). The tested VM was closed and host memory recovered. Source-only tests were already green. Screenshot preserved at `.vm-state/local-ee3298-build/preview-original-1536.png`.
+- [CI 45213949833](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45213949833) produced/inspected a valid ISO but overall **FAILED** only at delivery because GitHub Actions artifact quota was full and its workflow token got release HTTP 403. Dependent cloud delta and two-login jobs therefore **did not validate this updated version**. The locally reconstructed ISO is not asserted byte-for-byte identical to inaccessible CI output. The earlier full 1080p cloud seven-theme smoke also failed Titan Pearl; the new 1536 KVM success is encouraging but does **not** close the strict 1080p TCG gate.
+- **Outstanding:** a verified physical Intel Iris Xe native renderer, native motion/frame-pacing and input-latency checks; clean cloud delivery/installed reboot for the updated optimized ISO; long-running strict 1080p six-theme framebuffer test. No 4K display requirement, no Windows or physical SSD writes. Full evidence and caveats: `docs/STAGE5-LOCAL-ISO-KVM-20261124.md`.
+
+
 ## 23 November 2026 — Stage 5 continuation: fast theme writes and exact 1080p boot proof
 
 - The outstanding [1080p boot-only QEMU release check 45203888787](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45203888787) finished **SUCCESS** for Intel-ready c945 ISO. [Installed two-login run 45197516049](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45197516049) also **SUCCESS**, including all six Xfce theme properties, Picom persistence, crash recovery, and Original restoration.
