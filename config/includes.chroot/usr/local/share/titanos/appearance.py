@@ -225,7 +225,7 @@ def palette_css(t):
   border-color: {t["accent2"]}; border-radius: 20px;
 }}
 .xfce4-panel button {{ color: {t["fg"]};
-  transition: background-color 150ms ease-out, border-color 180ms ease-out;
+  transition: background-color 100ms ease-out, border-color 120ms ease-out;
 }}
 .xfce4-panel button:hover, .xfce4-panel button:checked {{
   background-image: none; background-color: {t["surface"]};

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TitanOS Native Device Settings
+Comment=Apply touchpad and newly connected Bluetooth audio preferences
+Exec=python3 /usr/local/share/titanos/desktop-extras.py --session
+OnlyShowIn=XFCE;
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

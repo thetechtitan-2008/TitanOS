@@ -33,6 +33,7 @@ for check in \
   tests/test-installer-probe.py \
   tests/test-vm-launch-guards.py \
   tests/test-live-zstd-performance.py \
+  tests/test-native-polish.py \
   tests/validate-window-theme.py \
   tests/validate-app-hub.py \
   tests/validate-software-center.py \

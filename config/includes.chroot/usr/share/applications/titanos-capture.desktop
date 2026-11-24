@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TitanOS Capture
+Comment=Screen and desktop audio recorder · Win+G
+Exec=python3 /usr/local/share/titanos/capture.py
+Icon=media-record
+Terminal=false
+Categories=AudioVideo;Video;Utility;
+StartupNotify=true

@@ -21,6 +21,8 @@ jobs:
           sh -n config/includes.chroot/usr/local/share/titanos/diagnose-system.sh
       - name: Asset and Python syntax
         run: python3 tests/validate-assets.py
+      - name: Native desktop polish source and mocked device checks
+        run: python3 tests/test-native-polish.py
       - name: Six theme icon-family source integrity
         run: python3 tests/test-theme-icon-families.py
       - name: Optional Picom effect handoff and compositor rollback

@@ -73,7 +73,7 @@ class SoftwareCenter(Gtk.Window):
         self.apps = installed_applications()
 
         style = Gtk.CssProvider()
-        style.load_from_data(b"""
+        css = b"""
           .titan-store { background-color: #090f22; color: #f4f6ff; }
           .titan-store .store-header { background: #101a35; padding: 20px; border-bottom: 1px solid #263759; }
           .titan-store .store-heading { font-size: 25px; font-weight: 700; color: #f8f9ff; }
@@ -88,7 +88,26 @@ class SoftwareCenter(Gtk.Window):
           .titan-store button { background: #263758; color: #f4f6ff; border: 1px solid #3c527c; border-radius: 8px; }
           .titan-store button:hover { background: #364c75; }
           .titan-store button:disabled { color: #96a4c0; }
-        """)
+        """
+        light_css = b"""
+          .titan-store, .titan-store scrolledwindow, .titan-store viewport, .titan-store list { background: #e8eff6; color: #1a2b42; }
+          .titan-store .store-header { background: #ffffff; border-color: #d1e0ed; }
+          .titan-store .store-heading, .titan-store .store-name { color: #1a2b42; }
+          .titan-store .store-caption, .titan-store .store-desc { color: #55697f; }
+          .titan-store row.store-row, .titan-store row.store-row:nth-child(even) { background: #ffffff; border-color: #d1e0ed; color: #1a2b42; }
+          .titan-store row.store-row:hover { background: #dbeaf7; }
+          .titan-store entry, .titan-store button { background: #f7fbff; color: #1a2b42; border-color: #92bedb; border-radius: 6px; }
+          .titan-store button:hover { background: #d1e0ed; }
+          .titan-store button:disabled { color: #55697f; }
+        """
+        settings = Gtk.Settings.get_default()
+        def refresh_style(*_args):
+            is_light = settings is not None and settings.get_property("gtk-theme-name") == "Arc"
+            style.load_from_data(css + (light_css if is_light else b""))
+        refresh_style()
+        if settings is not None:
+            handler = settings.connect("notify::gtk-theme-name", refresh_style)
+            self.connect("destroy", lambda *_: settings.disconnect(handler))
         Gtk.StyleContext.add_provider_for_screen(
             Gdk.Screen.get_default(), style,
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
@@ -121,6 +140,10 @@ class SoftwareCenter(Gtk.Window):
         native_button.set_tooltip_text("Optional full catalog; may need network and more memory")
         native_button.connect("clicked", self.open_native)
         mode_row.pack_end(native_button, False, False, 0)
+        local_button = Gtk.Button(label="Install .deb file")
+        local_button.set_tooltip_text("Review a trusted Linux package downloaded from its official website")
+        local_button.connect("clicked", self.open_deb)
+        mode_row.pack_end(local_button, False, False, 0)
 
         self.search = Gtk.SearchEntry()
         self.search.set_placeholder_text("Search installed applications")
@@ -139,6 +162,24 @@ class SoftwareCenter(Gtk.Window):
         self.list.set_selection_mode(Gtk.SelectionMode.NONE)
         scroll.add(self.list)
         self.switch("installed")
+
+    def open_deb(self, _button):
+        chooser = Gtk.FileChooserDialog(title="Select a trusted Debian package",
+            transient_for=self, action=Gtk.FileChooserAction.OPEN)
+        chooser.add_buttons("Cancel", Gtk.ResponseType.CANCEL,
+                            "Review package", Gtk.ResponseType.OK)
+        file_filter = Gtk.FileFilter()
+        file_filter.set_name("Debian packages (.deb)")
+        file_filter.add_pattern("*.deb")
+        chooser.add_filter(file_filter)
+        response = chooser.run()
+        filename = chooser.get_filename() if response == Gtk.ResponseType.OK else None
+        chooser.destroy()
+        if filename and Path(filename).is_file() and Path(filename).suffix.lower() == ".deb":
+            try:
+                subprocess.Popen(["gdebi-gtk", str(Path(filename).resolve())])
+            except OSError as exc:
+                self.alert("Package installer unavailable", str(exc))
 
     def message(self, text: str):
         self.info.set_text(text)

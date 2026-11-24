@@ -8,8 +8,8 @@
       <property name="position" type="string" value="p=6;x=0;y=0"/>
       <property name="length" type="uint" value="100"/>
       <property name="position-locked" type="bool" value="true"/>
-      <property name="size" type="uint" value="40"/>
-      <property name="icon-size" type="uint" value="20"/>
+      <property name="size" type="uint" value="48"/>
+      <property name="icon-size" type="uint" value="26"/>
       <property name="plugin-ids" type="array">
         <value type="int" value="1"/><value type="int" value="2"/>
         <value type="int" value="3"/><value type="int" value="4"/>
@@ -22,13 +22,14 @@
       <property name="position-locked" type="bool" value="true"/>
       <property name="length" type="uint" value="1"/>
       <property name="length-adjust" type="bool" value="true"/>
-      <property name="size" type="uint" value="62"/>
-      <property name="icon-size" type="uint" value="44"/>
+      <property name="size" type="uint" value="78"/>
+      <property name="icon-size" type="uint" value="56"/>
       <property name="autohide-behavior" type="uint" value="1"/>
       <property name="plugin-ids" type="array">
         <value type="int" value="20"/><value type="int" value="21"/>
         <value type="int" value="22"/><value type="int" value="23"/>
         <value type="int" value="24"/><value type="int" value="25"/><value type="int" value="26"/>
+        <value type="int" value="27"/><value type="int" value="28"/>
       </property>
     </property>
   </property>
@@ -46,7 +47,7 @@
     </property>
     <property name="plugin-4" type="string" value="systray">
       <property name="square-icons" type="bool" value="true"/>
-      <property name="icon-size" type="int" value="18"/>
+      <property name="icon-size" type="int" value="22"/>
     </property>
     <property name="plugin-5" type="string" value="pulseaudio">
       <property name="enable-keyboard-shortcuts" type="bool" value="true"/>
@@ -82,6 +83,12 @@
     </property>
     <property name="plugin-26" type="string" value="launcher">
       <property name="items" type="array"><value type="string" value="titanos-software.desktop"/></property>
+    </property>
+    <property name="plugin-27" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="galculator.desktop"/></property>
+    </property>
+    <property name="plugin-28" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="titanos-capture.desktop"/></property>
     </property>
   </property>
 </channel>

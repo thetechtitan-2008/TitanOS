@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TitanOS Quick Settings
+Comment=Appearance, speed, audio, touchpad and capture
+Exec=python3 /usr/local/share/titanos/desktop-extras.py
+Icon=preferences-system
+Terminal=false
+Categories=Settings;DesktopSettings;
+StartupNotify=true

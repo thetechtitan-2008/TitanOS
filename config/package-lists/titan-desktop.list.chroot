@@ -60,3 +60,11 @@ gnome-software-plugin-deb
 appstream
 packagekit
 picom
+
+# Native desktop polish: Bluetooth sound routing, X11 touchpad tapping, capture and local DEB installer.
+libspa-0.2-bluetooth
+pipewire-pulse
+pulseaudio-utils
+xinput
+ffmpeg
+gdebi
