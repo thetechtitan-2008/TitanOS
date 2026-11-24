@@ -1,5 +1,13 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 24 November 2026 — physical Iris Xe test checked; safe native boot unavailable
+
+- **Actual Windows laptop hardware inventory:** HP 15s-fq2xxx, 8.2 GB RAM, real Intel Iris Xe GPU reported OK in Windows driver 31.0.101.5186 at 1920x1080, but Windows GPU function is NOT TitanOS hardware acceleration proof. Windows storage inventory exposes only Disk 0 internal 512 GB SK hynix NVMe, with no removable boot disk/SSD currently connected.
+- **Native qualification objectively NOT_CERTIFIED:** the active Debian session is WSL2 (systemd-detect-virt = wsl), not native Linux, with no physical Intel GPU PCI/DRM/XRandR presentation in TitanOS. The shipped read-only Stage 5 qualifier rejects this environment despite WSL virtual render devices. A forced remote reboot or editing the only physical Windows boot drive could risk user data and sever the testing session, so neither action was attempted.
+- **Existing published ISO reverified:** SHA-256 matches locally and BIOS+UEFI El Torito entries PASS. All six strict 1080p themed GUI screenshots, cloud acceptance, installed two-login persistence and private release tests passed previously. Software verification remains complete.
+- **Remaining native performance condition:** obtain a separate removable boot medium expressly designated for overwriting, perform native TitanOS live boot, run the existing TitanOS Graphics Qualification app, and check direct physical Intel Xe 1080p/59+ Hz frame pacing and real responsiveness. The sole blocker is the unavailable physical native test environment, not incomplete source or another cloud test. Read-only hardware evidence: docs/STAGE5-NATIVE-IRISXE-CERTIFICATION-BLOCKER-20261124.md.
+
+
 ## 24 November 2026 — STAGE 5 SOFTWARE ACCEPTANCE COMPLETE; NATIVE IRIS XE FPS NOT CERTIFIED
 
 - **All five variants plus Titan Original PASS at real 1920x1080 actual-pixel gate**, both in locally tested diskless KVM and [independent cloud QEMU suite 45264013554](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45264013554). Source-matched Zstd prerelease `d863bc2adaff` passed Original → Obsidian → Aurora → Pearl → Imperial → Cosmos → Original. [Focused Aurora-Pearl 45263201917](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45263201917), [1080p boot 45262651706](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45262651706) and [five-app action/screenshot smoke 45264719916](https://github.com/thetechtitan-2008/TitanOS/actions/runs/45264719916) **SUCCESS**. App screenshot artifacts hit quota, so distinct real app functionality is not asserted beyond launch/screenshot smoke.
