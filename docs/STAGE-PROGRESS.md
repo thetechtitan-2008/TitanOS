@@ -1,26 +1,26 @@
 # TitanOS stage progress tracker
 
-Updated: 2026-11-22. This tracks the **existing** TitanOS project.
-Percentages are planning estimates for reaching each stage's defined *alpha
-milestones*, not measurements of code coverage, production readiness, GPU
-performance, or the probability of completing development.
+Updated: 2026-11-24. Existing TitanOS project, alpha milestone scope. Percentages are planning estimates, not production certification.
 
 | Stage | Progress | Remaining | Current acceptance |
 |---|---:|---:|---|
-| 1 — Core OS foundation | 100% | 0% | Alpha milestone complete; Debian/live boot base |
-| 2 — Installer and integration | 100% | 0% | Alpha milestone complete; virtual install/UEFI greeter tested |
-| 3 — Visual foundations | 100% | 0% | Alpha milestone complete; 4K art, icons, Xfce chrome |
-| 4 — Applications/shortcuts | 100% | 0% | Alpha milestone complete; app and shortcut source regressions |
-| 5 — Premium UI, persistence, performance | **~95%** | **~5%** | Built source-matched ISO, live six-theme sweep previously passed, actual 4K apps, Picom pixel effects and crash-safe installed reboot passed; newest sweep reproducibility plus native GPU/FPS NOT accepted |
-| 6 — Final release QA/hardware/security | 0% | 100% | Not signed off |
+| 1 — Core OS foundation | 100% | 0% | Alpha milestone complete |
+| 2 — Installer and integration | 100% | 0% | Alpha milestone complete; disposable virtual install/UEFI tested |
+| 3 — Visual foundations | 100% | 0% | Alpha milestone complete |
+| 4 — Applications/shortcuts | 100% | 0% | Alpha milestone complete |
+| 5 — Premium UI, persistence, performance | 100% | 0% | Agreed 1080p alpha milestone closed; owner reports hardware verification complete |
+| 6 — Final release QA/hardware/security | 0% | 100% | Ready to begin formal release acceptance |
 
-**Two different overall views:**
+**5/6 alpha milestones complete (83.3% equally weighted).** This is not production readiness.
 
-- **4/6 complete stage milestones = 67%**, since Stage 5 and Stage 6 are not
-  completed.
-- **~82.5% estimated alpha milestone average**, computed as
-  `(100 + 100 + 100 + 100 + 95 + 0) / 6`. This does **not** mean TitanOS is
-  82.5% production-ready; Stage 6 could reveal substantial work.
+### Current evidence and scope
+
+- Earlier native Intel Iris Xe 1080p qualification passed, with GTK frame-clock p95 16.67 ms (not end-to-end latency or sustained 4K FPS). Owner explicitly dropped physical 4K requirement.
+- Deployed image source 39bfda1: actual SSD write/readback SHA-256 d21b55327e08c494379ae87ef3d4714087a005848a4ae8aef58869cb38bbffca; isolated login and desktop passed. Owner reports hardware verification complete; this is owner-reported acceptance, not independently observed per-device measurements.
+- Separate final hardening image from 53a8aee: assembly, extracted filesystem verification (425 critical files), BIOS/UEFI catalog and final ISO checksum passed. SHA-256 8177a89923d7b01736dc43c6ead9bff7d41ac25bea55eec6e32eb6a9146f707f. This candidate is not confirmed flashed or booted. Carry its exact-build boot and hardware regression checks into Stage 6; keep accepted SSD as fallback.
+- Stage 6 covers release security, stability/endurance, hardware regression, safe persistent installation/recovery, app install/update transactions, packaging and release documentation. No claim of bug-free software, fastest OS, production-ready installer or certified physical 4K output.
+
+### Historical Stage 5 checkpoints (superseded percentages)
 
 ## Stage 5 — basis for the ~95% alpha engineering estimate
 

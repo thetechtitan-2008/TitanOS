@@ -1,5 +1,10 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 24 November 2026 — Stage 5 alpha milestone closed; Stage 6 ready
+
+Owner explicitly reports hardware verification complete and requests Stage 1–6 progress. Combined with earlier native 1080p Intel Iris Xe qualification, actual 39bfda1 SSD flash/readback, VM login and desktop acceptance, and local UI QA, close Stage 5 at agreed 1080p alpha scope. Owner report is not independent per-feature instrumentation. Physical 4K is excluded at owner request. Latest separate 53a8aee hardening ISO passed extracted 425-file parity, boot catalog, checksum (8177a89923d7b01736dc43c6ead9bff7d41ac25bea55eec6e32eb6a9146f707f); exact-image boot and physical deployment are unconfirmed and remain Stage 6 regression tasks. 1–5: 100% alpha milestones, 6: 0% formal release acceptance. 5/6 = 83.3% equally weighted, not production readiness. Preserve existing visual design and accepted SSD, and protect internal Windows disk.
+
+
 ## 24 November 2026 — final reliability hardening (candidate)
 
 Owner reported the newly deployed 39bfda1 live desktop looks better. Preserved all wallpapers, branding, themes, scale and graphics settings. Found and corrected one-snapshot Bluetooth selection, bounded audio-service reconnection backoff, single-session device watcher, serialized Quick Settings actions and scroll access, asynchronous screenshot capture, recording-start control guards, bounded encoder shutdown and recording-folder error reporting. Extended shipped-file validation to Capture, Quick Settings and device autostart. Tests/ISO packaging and physical acceptance remain distinct; no claim of zero defects or an absolute speed record. Prior verified ISO SHA256 d21b55327e08c494379ae87ef3d4714087a005848a4ae8aef58869cb38bbffca remains the fallback.
