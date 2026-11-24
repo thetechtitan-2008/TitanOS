@@ -1,6 +1,13 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
 
+## 24 November 2026 — owner confirms real-world TitanOS responsiveness (physical laptop)
+
+- **Owner's hands-on assessment:** After successful physical Intel Iris Xe native boot/automated graphics qualification, the owner reports TitanOS is "nice" and "surprisingly smooth," although "not too much" — i.e. noticeably usable/smooth but **not yet as fluid as desired**. This is a genuine subjective native hardware observation, **not** a measured end-to-end input-latency or sustained FPS benchmark.
+- Stage 5 core software acceptance, physical GPU acceleration, and automated frame-clock targets are now passed; the live desktop is working on the external SSD. **Performance polish is a remaining improvement goal**, and the owner has not yet separately verified every app, optional effect, or long-duration workload. Stage 6 production/readiness tests remain distinct. Preserve the safe Intel-fast and motion-reduction options, six themes, original wallpaper and Windows internal disk.
+
+
+
 ## 24 November 2026 — PHYSICAL INTEL IRIS XE GRAPHICS QUALIFICATION PASSED THE AUTOMATED NATIVE GATE
 
 - The owner booted the exact Zstd TitanOS live image from the verified 240 GB Krishna external SSD on their real HP 15s, and supplied photographs of the real Xfce desktop with original wallpaper, TitanOS Welcome, app dock and Abhi's OS / Powered by Abhiram R Ajay branding intact. **Native boot PASS**, no Windows installation is involved.
