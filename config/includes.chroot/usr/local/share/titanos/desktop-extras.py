@@ -5,6 +5,7 @@ All writes are per-user X11/audio preferences. Bluetooth switches ONLY when
 a new BlueZ playback sink appears; changing the output manually is respected.
 """
 import json
+import fcntl
 import os
 from pathlib import Path
 import re
@@ -86,20 +87,31 @@ def route(sink):
                 run("pactl", "move-sink-input", parts[0], sink)
     return True
 
+def route_current_bluetooth():
+    # One snapshot: a disconnect between two reads must not raise IndexError.
+    current = sinks()
+    return bool(current) and route(current[-1])
+
+
 def audio_events():
-    # Subscribe before snapshotting, so a connection during startup is not
-    # lost. No continuous poll while the audio server is healthy.
-    for retry in range(6):
+    # Reconnect on audio-service failure with bounded backoff. Remember the
+    # prior snapshot across reconnects, respecting manual output selections.
+    previous = None
+    delay = 2
+    while True:
         process = None
         try:
             process = subprocess.Popen(["pactl", "subscribe"], text=True,
                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                        env=dict(os.environ, LC_ALL="C"))
-            previous = sinks()
-            if previous is None:
+            current = sinks()
+            if current is None:
                 continue
-            if previous and pref("bluetooth-auto"):
-                route(previous[-1])
+            new = choose_new(set(previous or ()), current)
+            previous = current
+            if new and pref("bluetooth-auto"):
+                route(new)
+            delay = 2
             for line in process.stdout:
                 if not re.search(r"Event '(?:new|remove)' on sink #", line):
                     continue
@@ -121,7 +133,8 @@ def audio_events():
                     except subprocess.TimeoutExpired:
                         process.kill()
                         process.wait()
-            time.sleep(min(2 + retry, 8))
+            time.sleep(delay)
+            delay = min(30, delay * 2)
 
 def appearance(*args):
     return ok(run(sys.executable, str(HERE / "appearance.py"), *args, timeout=35))
@@ -152,13 +165,23 @@ def set_shortcut(key, command):
             "--create", "-t", "string", "-s", command)
 
 def session():
-    # Let Xfce's session settings finish before applying supported tapping.
-    time.sleep(3)
-    apply_tapping(pref("touchpad-tap"))
-    set_shortcut("<Super>g", "python3 /usr/local/share/titanos/capture.py")
-    set_shortcut("<Super><Alt>Print", "python3 /usr/local/share/titanos/capture.py --screenshot")
-    set_shortcut("<Super>i", "python3 /usr/local/share/titanos/desktop-extras.py")
-    audio_events()
+    # Keep a single watcher per graphical user session. No duplicated
+    # audio subscriptions if a desktop session restores the autostart.
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    if not runtime:
+        return
+    with (Path(runtime) / "titanos-native-devices.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+        # Let Xfce finish applying supported pointing-device preferences.
+        time.sleep(3)
+        apply_tapping(pref("touchpad-tap"))
+        set_shortcut("<Super>g", "python3 /usr/local/share/titanos/capture.py")
+        set_shortcut("<Super><Alt>Print", "python3 /usr/local/share/titanos/capture.py --screenshot")
+        set_shortcut("<Super>i", "python3 /usr/local/share/titanos/desktop-extras.py")
+        audio_events()
 
 def gui():
     import gi
@@ -169,8 +192,13 @@ def gui():
     win.set_default_size(650, 590)
     win.set_border_width(22)
     win.connect("destroy", Gtk.main_quit)
+    scroll = Gtk.ScrolledWindow()
+    scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-    win.add(content)
+    scroll.add(content)
+    win.add(scroll)
+    action_buttons = []
+    running = False
     title = Gtk.Label()
     title.set_markup("<span size='xx-large' weight='bold'>Make TitanOS yours</span>")
     title.set_xalign(0)
@@ -183,13 +211,26 @@ def gui():
         status.set_text(message)
         return False
     def work(fn, good, bad):
+        nonlocal running
+        if running:
+            return
+        running = True
+        for button in action_buttons:
+            button.set_sensitive(False)
+        def done(message):
+            nonlocal running
+            running = False
+            report(message)
+            for button in action_buttons:
+                button.set_sensitive(True)
+            return False
         def worker():
             try:
                 success = bool(fn())
                 message = good if success else bad
             except Exception as exc:
                 message = str(exc)
-            GLib.idle_add(report, message)
+            GLib.idle_add(done, message)
         status.set_text("Applying…")
         threading.Thread(target=worker, daemon=True).start()
     def row(label, actions):
@@ -199,6 +240,7 @@ def gui():
         box.pack_start(text, True, True, 0)
         for name, fn in actions:
             button = Gtk.Button(label=name)
+            action_buttons.append(button)
             button.connect("clicked", lambda _button, action=fn: action())
             box.pack_start(button, False, False, 0)
         content.pack_start(box, False, False, 3)
@@ -215,7 +257,7 @@ def gui():
     def bluetooth(enabled):
         save("bluetooth-auto", "on" if enabled else "off")
         if enabled:
-            work(lambda: bool(sinks()) and route(sinks()[-1]), "Bluetooth audio selected.", "Auto-switch enabled; connect earbuds or open Sound settings.")
+            work(route_current_bluetooth, "Bluetooth audio selected.", "Auto-switch enabled; connect earbuds or open Sound settings.")
         else:
             report("Bluetooth auto-switch disabled. Manual output choices remain.")
     row("Bluetooth audio auto-switch", [("On", lambda: bluetooth(True)), ("Off", lambda: bluetooth(False))])

@@ -13,6 +13,11 @@ image = root / "binary/live/filesystem.squashfs"
 source = root / "config/includes.chroot"
 files = [
     "usr/local/share/titanos/welcome.py",
+    "usr/local/share/titanos/capture.py",
+    "usr/local/share/titanos/desktop-extras.py",
+    "usr/share/applications/titanos-capture.desktop",
+    "usr/share/applications/titanos-quick-settings.desktop",
+    "etc/xdg/autostart/titanos-native-devices.desktop",
     "usr/local/share/titanos/login-intro.py",
     "usr/local/share/titanos/login-intro.sh",
     "usr/share/applications/titanos-login-intro.desktop",

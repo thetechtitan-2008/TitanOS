@@ -23,6 +23,24 @@ assert d.parse_bluetooth_sinks("5 alsa_output.pci.analog-stereo x\n6 bluez_outpu
 assert d.choose_new({"bluez_output.AA.1"}, ["bluez_output.AA.1"]) is None
 assert d.choose_new({"bluez_output.AA.1"}, ["bluez_output.AA.1","bluez_output.BB.1"]) == "bluez_output.BB.1"
 assert not d.route("alsa_output.pci")
+# One Bluetooth snapshot per manual selection; disconnects are harmless.
+with patch.object(d,"sinks",return_value=None) as snapshot, patch.object(d,"route") as select:
+    assert not d.route_current_bluetooth()
+    snapshot.assert_called_once_with()
+    select.assert_not_called()
+with patch.object(d,"sinks",return_value=["bluez_output.AA.1"]) as snapshot, patch.object(d,"route",return_value=True) as select:
+    assert d.route_current_bluetooth()
+    snapshot.assert_called_once_with()
+    select.assert_called_once_with("bluez_output.AA.1")
+extras=(APP/"desktop-extras.py").read_text()
+assert "fcntl.LOCK_EX | fcntl.LOCK_NB" in extras
+assert "delay = min(30, delay * 2)" in extras
+assert "previous = None" in extras
+capture_source=(APP/"capture.py").read_text()
+assert "self.screenshot_pending" in capture_source
+assert "self.stop.set_sensitive(self.proc is not None and not self.stopping)" in capture_source
+assert "GLib.idle_add(done, message)" in capture_source
+assert "process.kill()" in capture_source
 def result(stdout="",code=0):
     return subprocess.CompletedProcess([],code,stdout,"")
 with patch.object(d,"run",side_effect=[result("11\n12\n"),result("Device Enabled (1): 1"),result("libinput Tapping Enabled (23): 0"),result()]) as mock:

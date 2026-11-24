@@ -1,5 +1,10 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 24 November 2026 — final reliability hardening (candidate)
+
+Owner reported the newly deployed 39bfda1 live desktop looks better. Preserved all wallpapers, branding, themes, scale and graphics settings. Found and corrected one-snapshot Bluetooth selection, bounded audio-service reconnection backoff, single-session device watcher, serialized Quick Settings actions and scroll access, asynchronous screenshot capture, recording-start control guards, bounded encoder shutdown and recording-folder error reporting. Extended shipped-file validation to Capture, Quick Settings and device autostart. Tests/ISO packaging and physical acceptance remain distinct; no claim of zero defects or an absolute speed record. Prior verified ISO SHA256 d21b55327e08c494379ae87ef3d4714087a005848a4ae8aef58869cb38bbffca remains the fallback.
+
+
 ## 24 November 2026 — native performance refinement without reducing visuals
 
 Welcome builds only Get Started for initial paint; other pages are built on demand and reused. Theme file identity caches avoid repeated JSON parsing while retaining atomic replacement detection. GTK navigation crossfade changes from 190 ms to 120 ms; hover transitions are shorter, retaining gradients, shadows, icons and palettes. Wireless probes run outside GTK's event loop. Intro caches its static gradient at native device-pixel resolution and generates original sound in a short-lived child instead of blocking animation. Regression checks cover lazy pages, caching, all six palettes and cached/uncached frame equivalence. Source changes are not measured hardware acceleration claims. Previous qualified SSD remains intact pending updated ISO and native tests.

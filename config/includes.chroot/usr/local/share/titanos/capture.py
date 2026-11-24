@@ -98,6 +98,7 @@ def main():
             self.proc = None
             self.pending = False
             self.stopping = False
+            self.screenshot_pending = False
             self.log = None
         def do_activate(self):
             if self.win is not None:
@@ -162,34 +163,51 @@ def main():
             self.reveal.set_reveal_child(True)
             self.win.present()
         def take_shot(self, *_):
+            if self.screenshot_pending:
+                return
+            self.screenshot_pending = True
+            self.shot.set_sensitive(False)
+            self.start.set_sensitive(False)
             self.win.hide()
-            def capture_frame():
-                try:
-                    path = screenshot()
-                    self.status.set_text("Lossless PNG saved: " + path.name)
-                except (OSError,RuntimeError,ValueError,subprocess.SubprocessError) as exc:
-                    self.status.set_text("Screenshot failed: " + str(exc))
+            def done(message):
+                self.screenshot_pending = False
+                self.shot.set_sensitive(True)
+                self.start.set_sensitive(self.proc is None and not self.pending)
+                self.status.set_text(message)
                 self.win.show_all()
                 self.win.present()
                 return False
+            def capture_frame():
+                import threading
+                def worker():
+                    try:
+                        message = "Lossless PNG saved: " + screenshot().name
+                    except (OSError,RuntimeError,ValueError,subprocess.SubprocessError) as exc:
+                        message = "Screenshot failed: " + str(exc)
+                    GLib.idle_add(done, message)
+                threading.Thread(target=worker, daemon=True).start()
+                return False
             GLib.timeout_add(300,capture_frame)
         def close(self, *_):
-            if self.proc is not None or self.pending:
+            if self.proc is not None or self.pending or self.screenshot_pending:
                 self.win.hide()
                 return True
             self.win = None
             return False
         def open_folder(self, *_):
-            folder = video_folder()
-            folder.mkdir(parents=True, exist_ok=True)
-            subprocess.Popen(["xdg-open", str(folder)])
+            try:
+                folder = video_folder()
+                folder.mkdir(parents=True, exist_ok=True)
+                subprocess.Popen(["xdg-open", str(folder)])
+            except (OSError,subprocess.SubprocessError) as exc:
+                self.status.set_text("Could not open recordings: " + str(exc))
         def busy(self, recording):
-            self.start.set_sensitive(not recording)
-            self.stop.set_sensitive(recording and not self.stopping)
+            self.start.set_sensitive(not recording and not self.screenshot_pending)
+            self.stop.set_sensitive(self.proc is not None and not self.stopping)
             self.audio.set_sensitive(not recording)
             self.quality.set_sensitive(not recording)
         def begin(self, *_):
-            if self.proc is not None or self.pending:
+            if self.proc is not None or self.pending or self.screenshot_pending:
                 return
             self.pending = True
             self.busy(True)
@@ -211,6 +229,7 @@ def main():
                 self.proc = subprocess.Popen(args,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=self.log)
                 self.started = time.monotonic()
                 self.stopping = False
+                self.busy(True)
                 self.audio_note = " · desktop audio" if monitor else " · video only"
                 GLib.timeout_add(500,self.tick)
             except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
@@ -219,6 +238,7 @@ def main():
                     self.log = None
                 self.status.set_text("Recording could not start: " + str(exc))
                 self.busy(False)
+                self.win.show_all()
                 self.win.present()
             return False
         def tick(self):
@@ -230,6 +250,8 @@ def main():
             if self.log:
                 self.log.close()
                 self.log = None
+            if self.proc.stdin is not None:
+                self.proc.stdin.close()
             self.proc = None
             self.stopping = False
             self.busy(False)
@@ -254,6 +276,11 @@ def main():
             def timeout():
                 if self.proc is process and process.poll() is None:
                     process.terminate()
+                    GLib.timeout_add_seconds(5, force_stop)
+                return False
+            def force_stop():
+                if self.proc is process and process.poll() is None:
+                    process.kill()
                 return False
             GLib.timeout_add_seconds(10,timeout)
     Capture().run(None)
