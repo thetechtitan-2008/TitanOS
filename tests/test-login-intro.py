@@ -44,5 +44,16 @@ if "--runtime" in sys.argv:
             surf.flush();frames.append(bytes(surf.get_data()))
         assert len(set(frames))==3
         assert len(set(frames[-1][::4]))>25
+        # Cached native-resolution artwork must retain the same visible pixels.
+        bg=cairo.ImageSurface(cairo.FORMAT_RGB24,w,h)
+        mod.background(cairo.Context(bg),w,h)
+        cached=cairo.ImageSurface(cairo.FORMAT_RGB24,w,h)
+        mod.draw(cairo.Context(cached),w,h,4.5,backdrop=bg)
+        cached.flush()
+        # Compare RGB rather than the undefined padding byte of RGB24.
+        actual=bytes(cached.get_data())
+        expected=frames[-1]
+        assert all(actual[offset:offset+3]==expected[offset:offset+3]
+                   for offset in range(0,len(actual),4))
     subprocess.run([sys.executable,str(path),"--silent"],check=True,timeout=10)
     print("PASS: real 1080p/720p Cairo frames and bounded GTK replay")

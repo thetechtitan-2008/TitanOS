@@ -5,6 +5,8 @@ import json
 import os
 import re
 from pathlib import Path
+from functools import lru_cache
+import threading
 import platform
 import shutil
 import subprocess
@@ -34,7 +36,7 @@ window.titan { background-color: #070b18; color: #e7eef8; }
  border: none; box-shadow: none; padding: 10px 12px; border-radius: 8px; }
 .titan .nav:checked { background-color: #30274f; }
 .titan .nav:hover { background-color: #1d2743; }
-.titan .card, .titan .icon-well, .titan .nav { transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 180ms ease-out; }
+.titan .card, .titan .icon-well, .titan .nav { transition: background-color 110ms ease-out, border-color 110ms ease-out, box-shadow 130ms ease-out; }
 .titan .card:hover { box-shadow: 0 3px 8px alpha(#000000, 0.32); }
 .titan .card:hover .icon-well { border-color: #aaa0f5; }
 .titan .card:active { background-color: #313058; box-shadow: inset 0 1px 4px alpha(#000000, 0.40); }
@@ -48,12 +50,27 @@ THEME_STATE = (Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/s
 _COLOR = re.compile(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\Z")
 
 
+def file_identity(path):
+    stat = path.stat()
+    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+
+@lru_cache(maxsize=4)
+def theme_catalog(path, identity):
+    return json.loads(path.read_text(encoding="utf-8"))["themes"]
+
+
+@lru_cache(maxsize=8)
+def theme_choice(path, identity):
+    return json.loads(path.read_text(encoding="utf-8"))["theme"]
+
+
 def selected_theme() -> dict | None:
-    """Respect saved themes; use Titan Original only for an unsaved new user."""
+    """Cache unchanged files, still detect atomic replacement and missed events."""
     try:
-        catalog = json.loads(THEMES_FILE.read_text(encoding="utf-8"))["themes"]
+        catalog = theme_catalog(THEMES_FILE, file_identity(THEMES_FILE))
         try:
-            selected = json.loads(THEME_STATE.read_text(encoding="utf-8"))["theme"]
+            selected = theme_choice(THEME_STATE, file_identity(THEME_STATE))
         except FileNotFoundError:
             selected = "original"
         return next((theme for theme in catalog if theme["id"] == selected), None)
@@ -185,8 +202,9 @@ class Welcome(Gtk.Window):
         # Respect reduced motion explicitly, even if a GTK implementation
         # would otherwise animate crossfades. Listen for runtime changes.
         self._gtk_settings = Gtk.Settings.get_default()
-        self._gtk_settings.connect(
+        self._motion_handler = self._gtk_settings.connect(
             "notify::gtk-enable-animations", self._update_motion)
+        self.connect("destroy", lambda *_: self._gtk_settings.disconnect(self._motion_handler))
         self._update_motion()
         root.pack_start(self.stack, True, True, 0)
         # Keep first paint fast: don't instantiate the entire installed-app
@@ -195,21 +213,26 @@ class Welcome(Gtk.Window):
         self._apps_reload_source = 0
         self.buttons = {}
         self._selecting = False
-        for name, title, page in (
-            ("start", "Get started", self.start_page()),
-            ("apps", "Applications", self.apps_page()),
-            ("personalize", "Make it yours", self.personalize_page()),
-            ("system", "Your system", self.system_page()),
+        self._page_builders = {}
+        self._page_scrolls = {}
+        for name, title, builder in (
+            ("start", "Get started", self.start_page),
+            ("apps", "Applications", self.apps_page),
+            ("personalize", "Make it yours", self.personalize_page),
+            ("system", "Your system", self.system_page),
         ):
             scroll = Gtk.ScrolledWindow()
             scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-            scroll.add(page)
+            self._page_builders[name] = builder
+            self._page_scrolls[name] = scroll
             self.stack.add_named(scroll, name)
             button = Gtk.ToggleButton(label=title)
             button.get_style_context().add_class("nav")
             button.connect("clicked", self.select_page, name)
             side.pack_start(button, False, False, 0)
             self.buttons[name] = button
+        # Do not build or rasterize dozens of hidden cards at first paint.
+        self._ensure_page("start")
         self.buttons["start"].set_active(True)
         self.stack.set_visible_child_name("start")
         # Installed packages can change while Welcome stays open. Observe
@@ -227,12 +250,20 @@ class Welcome(Gtk.Window):
             side.pack_end(text("Debian foundation\nTitanOS " + release(), "muted"),
                           False, False, 0)
 
+    def _ensure_page(self, name):
+        builder = self._page_builders.get(name)
+        if builder is not None:
+            page = builder()
+            self._page_scrolls[name].add(page)
+            self._page_builders.pop(name)
+            page.show_all()
+
     def _update_motion(self, *_args) -> None:
         enabled = bool(self._gtk_settings.get_property("gtk-enable-animations"))
         self.stack.set_transition_type(
             Gtk.StackTransitionType.CROSSFADE if enabled else
             Gtk.StackTransitionType.NONE)
-        self.stack.set_transition_duration(190 if enabled else 0)
+        self.stack.set_transition_duration(120 if enabled else 0)
 
     def _setup_theme_observer(self) -> None:
         """Refresh on atomic Appearance saves, without polling or app restart."""
@@ -300,69 +331,60 @@ class Welcome(Gtk.Window):
         if self._selecting:
             return
         self._selecting = True
-        self.stack.set_visible_child_name(name)
-        if name == "apps":
-            self._load_apps_catalog()
-        for key, other in self.buttons.items():
-            other.set_active(key == name)
-        self._selecting = False
+        try:
+            self._ensure_page(name)
+            self.stack.set_visible_child_name(name)
+            if name == "apps":
+                self._load_apps_catalog()
+            for key, other in self.buttons.items():
+                other.set_active(key == name)
+        finally:
+            self._selecting = False
 
     def launch(self, argv: list[str]) -> None:
-        if argv and argv[0] == "nm-connection-editor" and shutil.which("nmcli"):
-            try:
-                devices = subprocess.run(
-                    ["nmcli", "-t", "-f", "TYPE", "device", "status"],
-                    capture_output=True, text=True, timeout=3, check=False
-                )
-                if devices.returncode == 0 and not any(
-                    item.strip() == "wifi" for item in devices.stdout.splitlines()
-                ):
-                    dialog = Gtk.MessageDialog(
-                        transient_for=self, modal=True,
-                        message_type=Gtk.MessageType.INFO,
-                        buttons=Gtk.ButtonsType.CLOSE,
-                        text="No Wi-Fi adapter found in this session"
-                    )
-                    dialog.format_secondary_text(
-                        "Network settings will still open. QEMU usually exposes "
-                        "a virtual wired adapter instead of your laptop's Wi-Fi. "
-                        "On real hardware, check the wireless switch, chipset "
-                        "driver and firmware before expecting nearby networks."
-                    )
-                    dialog.run()
-                    dialog.destroy()
-            except (OSError, subprocess.TimeoutExpired, ValueError):
-                pass
-        # The normal QEMU guest exposes no physical Bluetooth controller.
-        # Explain that limitation in TitanOS rather than letting Blueman
-        # display an alarming generic BlueZ error.
-        if argv and argv[0] == "blueman-manager" and shutil.which("bluetoothctl"):
-            try:
-                check = subprocess.run(
-                    ["bluetoothctl", "list"], capture_output=True, text=True,
-                    timeout=3, check=False
-                )
-                if check.returncode == 0 and not any(
-                    line.startswith("Controller ") for line in check.stdout.splitlines()
-                ):
-                    dialog = Gtk.MessageDialog(
-                        transient_for=self, modal=True,
-                        message_type=Gtk.MessageType.INFO,
-                        buttons=Gtk.ButtonsType.CLOSE,
-                        text="No Bluetooth controller detected"
-                    )
-                    dialog.format_secondary_text(
-                        "Bluetooth management is installed, but this session has "
-                        "no available adapter. QEMU does not expose your Windows "
-                        "laptop's Bluetooth hardware automatically. On a physical "
-                        "computer, also check the wireless switch and BlueZ service."
-                    )
-                    dialog.run()
-                    dialog.destroy()
-                    return
-            except (OSError, subprocess.TimeoutExpired, ValueError):
-                # If probing fails, the normal Blueman diagnostics remain available.
-                pass
+        # A slow hardware/DBus probe must not stall GTK's input or frame clock.
+        if not argv:
+            return
+        if argv[0] in ("nm-connection-editor", "blueman-manager"):
+            tool = "nmcli" if argv[0] == "nm-connection-editor" else "bluetoothctl"
+            if shutil.which(tool):
+                def probe():
+                    missing = False
+                    try:
+                        args = ([tool, "-t", "-f", "TYPE", "device", "status"]
+                                if tool == "nmcli" else [tool, "list"])
+                        result = subprocess.run(args, capture_output=True, text=True,
+                                                timeout=3, check=False)
+                        if result.returncode == 0:
+                            missing = not any((line.strip() == "wifi" if tool == "nmcli"
+                                               else line.startswith("Controller "))
+                                              for line in result.stdout.splitlines())
+                    except (OSError, subprocess.TimeoutExpired, ValueError):
+                        pass
+                    GLib.idle_add(self._finish_hardware_launch, argv, tool, missing)
+                threading.Thread(target=probe, daemon=True).start()
+                return
+        self._open_application(argv)
+
+    def _finish_hardware_launch(self, argv, tool, missing):
+        if not self.get_visible():
+            return GLib.SOURCE_REMOVE
+        if missing:
+            dialog = Gtk.MessageDialog(transient_for=self, modal=True,
+                message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.CLOSE,
+                text=("No Wi-Fi adapter found in this session" if tool == "nmcli"
+                      else "No Bluetooth controller detected"))
+            dialog.format_secondary_text(
+                "A virtual machine may not expose the physical wireless adapter. "
+                "On real hardware, check the wireless switch, driver and firmware.")
+            dialog.run()
+            dialog.destroy()
+            if tool == "bluetoothctl":
+                return GLib.SOURCE_REMOVE
+        self._open_application(argv)
+        return GLib.SOURCE_REMOVE
+
+    def _open_application(self, argv):
         try:
             subprocess.Popen(argv, start_new_session=True)
         except (OSError, ValueError) as exc:

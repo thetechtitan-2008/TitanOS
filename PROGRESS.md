@@ -1,5 +1,10 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 24 November 2026 — native performance refinement without reducing visuals
+
+Welcome builds only Get Started for initial paint; other pages are built on demand and reused. Theme file identity caches avoid repeated JSON parsing while retaining atomic replacement detection. GTK navigation crossfade changes from 190 ms to 120 ms; hover transitions are shorter, retaining gradients, shadows, icons and palettes. Wireless probes run outside GTK's event loop. Intro caches its static gradient at native device-pixel resolution and generates original sound in a short-lived child instead of blocking animation. Regression checks cover lazy pages, caching, all six palettes and cached/uncached frame equivalence. Source changes are not measured hardware acceleration claims. Previous qualified SSD remains intact pending updated ISO and native tests.
+
+
 ## 24 November 2026 — post-login signature candidate
 
 Added a native fullscreen Cairo/GTK post-login signature, 5.6-second typewriter brand/credit reveal, localized chromatic shifts, orbit geometry, original synthesized notes and a fade into the existing Welcome. Escape/Enter/Space skip, M mutes, Quick Settings replay and enable/disable options, reduced-motion handling and a hard timeout ensure no permanent animation process. Updated outdated boot-splash test for the no-autologin requirement. Source/GTK tests and a fresh ISO build are pending; existing verified external SSD remains unchanged. Physical sound, login and desktop transition need a real boot.

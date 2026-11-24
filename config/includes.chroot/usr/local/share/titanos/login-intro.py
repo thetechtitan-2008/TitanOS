@@ -64,7 +64,17 @@ def write_sound(path):
         out.setnchannels(1);out.setsampwidth(2);out.setframerate(RATE)
         out.writeframes(synth())
 
-def draw(cr,w,h,t,reduced=False):
+def background(cr,w,h):
+    import cairo
+    cx,cy=w/2,h/2
+    bg=cairo.RadialGradient(cx,cy*.9,0,cx,cy*.9,max(w,h)*.7)
+    bg.add_color_stop_rgb(0,.052,.085,.15)
+    bg.add_color_stop_rgb(.55,.018,.031,.065)
+    bg.add_color_stop_rgb(1,.004,.008,.021)
+    cr.set_source(bg);cr.paint()
+
+
+def draw(cr,w,h,t,reduced=False, backdrop=None):
     import cairo
     title,credit,alpha,glitch,progress=timeline(t,reduced)
     cx,cy=w/2,h/2
@@ -79,11 +89,10 @@ def draw(cr,w,h,t,reduced=False):
         if center:
             x-=e.width/2+e.x_bearing
         rgba(*color);cr.move_to(x,y);cr.show_text(value)
-    bg=cairo.RadialGradient(cx,cy*.9,0,cx,cy*.9,max(w,h)*.7)
-    bg.add_color_stop_rgb(0,.052,.085,.15)
-    bg.add_color_stop_rgb(.55,.018,.031,.065)
-    bg.add_color_stop_rgb(1,.004,.008,.021)
-    cr.set_source(bg);cr.paint()
+    if backdrop is None:
+        background(cr,w,h)
+    else:
+        cr.set_source_surface(backdrop,0,0);cr.paint()
     m=72*s
     cr.set_line_width(max(1.,s))
     rgba(.28,.53,.78,.27)
@@ -173,9 +182,21 @@ def play(silent=False):
                 pass
             return True
         return False
+    cache = [None, None]
     def render(widget,cr):
-        draw(cr,widget.get_allocated_width(),widget.get_allocated_height(),
-             time.monotonic()-started,reduced)
+        import cairo
+        width,height=widget.get_allocated_width(),widget.get_allocated_height()
+        scale=max(1,widget.get_scale_factor())
+        identity=(width,height,scale)
+        # Keep the same background at physical pixel resolution; bound memory.
+        if cache[0]!=identity:
+            cache[:]=[identity,None]
+            if 0<width*height*scale*scale<=16_000_000:
+                surface=cairo.ImageSurface(cairo.FORMAT_RGB24,width*scale,height*scale)
+                surface.set_device_scale(scale,scale)
+                background(cairo.Context(surface),width,height)
+                cache[1]=surface
+        draw(cr,width,height,time.monotonic()-started,reduced,cache[1])
         return False
     last=[0.]
     def tick(widget,clock):
@@ -192,8 +213,10 @@ def play(silent=False):
         try:
             temp=tempfile.TemporaryDirectory(prefix="titanos-intro-")
             path=Path(temp.name)/"signature.wav"
-            write_sound(path)
-            process=subprocess.Popen(["paplay",str(path)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            # Generate audio in a short-lived child instead of stalling GTK.
+            process=subprocess.Popen([sys.executable,str(Path(__file__).resolve()),
+                                     "--sound-child",str(path)],
+                                     stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         except (OSError,ValueError,subprocess.SubprocessError):
             pass
         return False
@@ -213,7 +236,11 @@ def play(silent=False):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--silent",action="store_true")
+    parser.add_argument("--sound-child",type=Path,help=argparse.SUPPRESS)
     args=parser.parse_args()
+    if args.sound_child:
+        write_sound(args.sound_child)
+        os.execvp("paplay",["paplay",str(args.sound_child)])
     try:
         play(args.silent)
     except Exception as exc:

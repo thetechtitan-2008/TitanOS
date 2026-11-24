@@ -76,10 +76,26 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
     assert window._selected_theme["id"] == "original"
     assert not window._apps_catalog_loaded and not native_discoveries, (
         "Welcome first paint must not build all installed app cards")
+    assert set(window._page_builders) == {"apps","personalize","system"}
+    for name in window._page_builders:
+        assert not window._page_scrolls[name].get_children()
+    before = welcome.theme_catalog.cache_info().misses
+    for _ in range(15):
+        assert welcome.selected_theme()["id"] == "original"
+    assert welcome.theme_catalog.cache_info().misses == before
+    assert welcome.theme_catalog.cache_info().hits > 0
     window.select_page(window.buttons["apps"], "apps")
     assert window._apps_catalog_loaded and len(native_discoveries) == 1
+    assert "apps" not in window._page_builders
+    built_apps = window._page_scrolls["apps"].get_child()
     window.select_page(window.buttons["apps"], "apps")
     assert len(native_discoveries) == 1, "Repeated Apps selection must reuse catalog"
+    assert window._page_scrolls["apps"].get_child() is built_apps
+    for section in ("personalize","system"):
+        window.select_page(window.buttons[section],section)
+        assert section not in window._page_builders
+        assert window._page_scrolls[section].get_child() is not None
+    window.select_page(window.buttons["apps"],"apps")
     window._apps_search_entry.set_text("nonexistent-titanos-application")
     window._apps_search_entry.set_text("")
     # A package-install metadata notification reloads the real catalog,
@@ -126,7 +142,7 @@ with tempfile.TemporaryDirectory(prefix="titan-welcome-themes-") as temp:
         assert window.stack.get_transition_duration() == 0
         gtk_settings.set_property("gtk-enable-animations", True)
         assert window.stack.get_transition_type() == Gtk.StackTransitionType.CROSSFADE
-        assert window.stack.get_transition_duration() == 190
+        assert window.stack.get_transition_duration() == 120
     finally:
         gtk_settings.set_property("gtk-enable-animations", original_motion)
 
