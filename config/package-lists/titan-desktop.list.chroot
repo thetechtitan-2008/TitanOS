@@ -68,3 +68,7 @@ pulseaudio-utils
 xinput
 ffmpeg
 gdebi
+
+# Native login signature.
+python3-cairo
+python3-gi-cairo

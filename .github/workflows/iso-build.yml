@@ -45,6 +45,8 @@ jobs:
           python3 tests/validate-window-theme.py
           python3 tests/test-vm-launch-guards.py
           python3 tests/test-native-polish.py
+          python3 tests/test-login-intro.py
+          python3 tests/validate-installer-branding.py
 
       - name: Build and inspect ISO in isolated Debian 13 container
         shell: bash

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Welcome to TitanOS
-Exec=/usr/bin/python3 /usr/local/share/titanos/welcome.py --first-run
+Exec=/bin/sh /usr/local/share/titanos/login-intro.sh
 OnlyShowIn=XFCE;
 NoDisplay=true
 X-GNOME-Autostart-enabled=true

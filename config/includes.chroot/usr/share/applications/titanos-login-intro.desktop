@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TitanOS Login Intro
+Comment=Replay the signature post-login animation
+Exec=python3 /usr/local/share/titanos/login-intro.py
+Icon=titanos
+Terminal=false
+Categories=Settings;Utility;
+StartupNotify=false

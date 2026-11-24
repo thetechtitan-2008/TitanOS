@@ -61,5 +61,7 @@ assert hashlib.sha256(image.read_bytes()).digest() != hashlib.sha256(
     (PLYMOUTH / "cinematic-blackhole.png").read_bytes()).digest()
 # Live boot must request the splash as well as bundle its Plymouth theme.
 configure = (ROOT / "scripts/configure.sh").read_text()
-assert '--bootappend-live "boot=live components quiet splash"' in configure
+import re
+boot_args = re.search(r'--bootappend-live "([^"]+)"', configure)
+assert boot_args and {"boot=live","components","quiet","splash","live-config.noautologin"} <= set(boot_args.group(1).split())
 print("PASS: TitanOS installer and boot-splash source overlays are internally consistent.")

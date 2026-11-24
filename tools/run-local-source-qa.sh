@@ -34,6 +34,7 @@ for check in \
   tests/test-vm-launch-guards.py \
   tests/test-live-zstd-performance.py \
   tests/test-native-polish.py \
+  tests/test-login-intro.py \
   tests/validate-window-theme.py \
   tests/validate-app-hub.py \
   tests/validate-software-center.py \

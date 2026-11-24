@@ -1,5 +1,10 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 24 November 2026 — post-login signature candidate
+
+Added a native fullscreen Cairo/GTK post-login signature, 5.6-second typewriter brand/credit reveal, localized chromatic shifts, orbit geometry, original synthesized notes and a fade into the existing Welcome. Escape/Enter/Space skip, M mutes, Quick Settings replay and enable/disable options, reduced-motion handling and a hard timeout ensure no permanent animation process. Updated outdated boot-splash test for the no-autologin requirement. Source/GTK tests and a fresh ISO build are pending; existing verified external SSD remains unchanged. Physical sound, login and desktop transition need a real boot.
+
+
 ## 24 November 2026 — native quality capture and ABHI login candidate
 
 Source changes add native 60fps high-quality and lossless RGB/FLAC capture, lossless PNG screenshots, and a password-required ABHI live greeter with an encrypted live-only account password. Existing installed-user credentials untouched. The branch is a candidate pending fresh ISO, login and hardware validation. See `docs/NATIVE-POLISH-QUALITY-LOGIN-20261124.md`.

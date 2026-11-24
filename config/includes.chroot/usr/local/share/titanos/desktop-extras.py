@@ -166,7 +166,7 @@ def gui():
     from gi.repository import Gtk, GLib
     import threading
     win = Gtk.Window(title="TitanOS · Quick Settings")
-    win.set_default_size(590, 510)
+    win.set_default_size(650, 590)
     win.set_border_width(22)
     win.connect("destroy", Gtk.main_quit)
     content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
@@ -225,6 +225,21 @@ def gui():
         except OSError as exc:
             report(str(exc))
     row("Sound output", [("Sound settings", lambda: launch("pavucontrol"))])
+    def intro_preference(name, enabled):
+        try:
+            STATE.mkdir(parents=True, exist_ok=True)
+            marker = STATE / name
+            if enabled:
+                marker.unlink(missing_ok=True)
+            else:
+                marker.touch()
+            report("Intro preference saved.")
+        except OSError as exc:
+            report(str(exc))
+    row("Login animation", [("Replay", lambda: launch(sys.executable, str(HERE / "login-intro.py"))),
+        ("On", lambda: intro_preference("intro-disabled", True)), ("Off", lambda: intro_preference("intro-disabled", False))])
+    row("Intro sound", [("On", lambda: intro_preference("intro-muted", True)),
+        ("Mute", lambda: intro_preference("intro-muted", False))])
     row("Tools", [("Calculator", lambda: launch("galculator")),
                   ("Capture", lambda: launch(sys.executable, str(HERE / "capture.py")))])
     row("Install apps", [("Software", lambda: launch(sys.executable, str(HERE / "software_center.py"))),
