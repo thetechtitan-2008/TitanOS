@@ -1,0 +1,35 @@
+name: Stage 5 Picom real X11 startup
+on:
+  push:
+    branches: [feature/cinematic-wallpapers-and-installer-guard]
+    paths:
+      - .github/workflows/stage5-picom-x11.yml
+      - tests/test-picom-x11-runtime.sh
+      - config/includes.chroot/usr/local/share/titanos/picom-base.conf
+      - config/includes.chroot/usr/local/share/titanos/picom-motion.conf
+      - config/includes.chroot/usr/local/share/titanos/picom-intel-fast.conf
+      - config/includes.chroot/usr/local/share/titanos/picom-software-fast.conf
+      - config/includes.chroot/usr/local/share/titanos/picom-software-motion.conf
+      - config/includes.chroot/usr/local/share/titanos/picom-session.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  picom-x11:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Launch genuine Picom 12.5 in disposable X11 display
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/titanos,readonly \
+            --workdir /titanos debian:trixie bash -euo pipefail -c '
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends picom xvfb x11-utils
+              picom --version
+              bash tests/test-picom-x11-runtime.sh
+            '

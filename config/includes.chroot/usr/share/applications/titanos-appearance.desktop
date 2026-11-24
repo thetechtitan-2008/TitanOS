@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TitanOS Appearance
+GenericName=Theme and Desktop Appearance
+Comment=Switch among five TitanOS visual themes with per-user rollback
+Exec=/usr/bin/python3 /usr/local/share/titanos/appearance.py
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;
+Keywords=TitanOS;Obsidian;Aurora;Pearl;Imperial;Cosmos;theme;appearance;
+StartupNotify=true

@@ -21,7 +21,43 @@ jobs:
           sh -n config/includes.chroot/usr/local/share/titanos/diagnose-system.sh
       - name: Asset and Python syntax
         run: python3 tests/validate-assets.py
-      - name: Wallpaper startup regression
-        run: python3 tests/desktop-startup.py
+      - name: Six theme icon-family source integrity
+        run: python3 tests/test-theme-icon-families.py
+      - name: Optional Picom effect handoff and compositor rollback
+        run: python3 tests/test-picom-effects.py
+      - name: Native Intel GLX detection, low-RAM zram and accelerated preview safeguards
+        run: python3 tests/test-fast-graphics-and-zram.py
+      - name: Wallpaper monitor alias and startup regression
+        run: |
+          python3 tests/test-wallpaper-monitor-alias.py
+          python3 tests/desktop-startup.py
+      - name: Installer Lab safety regression
+        run: python3 tests/test-installer-probe.py
+      - name: Desktop visual-quality source regression
+        run: python3 tests/validate-visual-quality.py
+      - name: Installer branding and Plymouth source regression
+        run: python3 tests/validate-installer-branding.py
+      - name: VM isolation and installed-boot source regression
+        run: python3 tests/test-vm-launch-guards.py
+      - name: Original window chrome and actual App Hub source regression
+        run: |
+          python3 tests/validate-window-theme.py
+          python3 tests/validate-app-hub.py
+          python3 tests/test-cloud-app-smoke.py
+          perl -c scripts/vm-guest-ui-smoke.pl
+      - name: Install GTK3 parser for headless style checks
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 librsvg2-common xvfb xauth
+      - name: Native GTK3 CSS validation
+        run: /usr/bin/python3 tests/validate-gtk-css.py
+      - name: GTK3 icon-theme rasterization at multiple sizes
+        run: xvfb-run -a /usr/bin/python3 tests/validate-gtk-icons-runtime.py
+      - name: Full Welcome palette and missed file-event GTK regression
+        run: xvfb-run -a /usr/bin/python3 tests/validate-welcome-live-themes.py
+      - name: Strict guest-frame palette validator regression
+        run: |
+          /usr/bin/python3 tests/test-live-welcome-validator.py
+          /usr/bin/python3 tests/test-live-4k-wallpaper-validator.py
       - name: Rebuild ordering regression (stubs only; no privileged build)
         run: bash tests/rebuild-flow.sh

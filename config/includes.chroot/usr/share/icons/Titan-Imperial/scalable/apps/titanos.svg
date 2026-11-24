@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="TitanOS singularity mark">
+<defs>
+  <radialGradient id="field"><stop stop-color="#317c6d"/><stop offset="1" stop-color="#0b1f1d"/></radialGradient>
+  <linearGradient id="orbit" x1=".1" y1="1" x2=".9" y2=".05"><stop stop-color="#5ec0aa"/><stop offset=".46" stop-color="#e6d4a3"/><stop offset="1" stop-color="#e5d29f"/></linearGradient>
+</defs>
+<rect x="2" y="2" width="124" height="124" rx="30" fill="url(#field)"/>
+<ellipse cx="64" cy="64" rx="45" ry="23" transform="rotate(-31 64 64)" fill="none" stroke="#63c2ac" stroke-width="2" opacity=".5"/>
+<ellipse cx="64" cy="64" rx="49" ry="25" transform="rotate(-31 64 64)" fill="none" stroke="url(#orbit)" stroke-width="6" stroke-linecap="round" stroke-dasharray="151 90"/>
+<circle cx="64" cy="64" r="22" fill="#0a1e1b" stroke="#e7d7a8" stroke-width="5"/>
+<circle cx="64" cy="64" r="13" fill="#0a1e1c"/>
+<path d="M65 40l5 11-5-2-5 2zM89 63l-9 5 1-5-1-5zM41 65l9-5-1 5 1 5z" fill="#7fccb8" opacity=".9"/>
+<circle cx="29" cy="29" r="2" fill="#ebede1"/><circle cx="102" cy="98" r="1.5" fill="#e7d7a8"/>
+</svg>

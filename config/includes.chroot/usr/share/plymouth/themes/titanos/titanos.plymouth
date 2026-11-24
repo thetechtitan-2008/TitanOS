@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=TitanOS Cosmos
+Description=Cinematic black-hole boot splash for TitanOS Alpha
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/titanos
+ScriptFile=/usr/share/plymouth/themes/titanos/titanos.script

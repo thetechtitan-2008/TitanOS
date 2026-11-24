@@ -1,0 +1,68 @@
+name: TitanOS private ISO transfer
+on:
+  push:
+    branches: [feature/cinematic-wallpapers-and-installer-guard]
+    paths: [.github/workflows/stage5-laptop-transfer-probe.yml]
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Verified ISO build run (defaults to latest successful build on this branch)
+        required: false
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SELECTED: ${{ inputs.build_run }}
+    steps:
+      - name: Verify and split private ISO for limited-size transfers
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" == true ]]
+          run="${SELECTED:-$(gh run list -R "$GITHUB_REPOSITORY" -w iso-build.yml -b "$GITHUB_REF_NAME" -s success -L 1 --json databaseId --jq '.[0].databaseId')}"
+          [[ "$run" =~ ^[0-9]+$ ]]
+          read -r sha status workflow branch <<< "$(gh run view "$run" -R "$GITHUB_REPOSITORY" --json headSha,conclusion,workflowDatabaseId,headBranch --jq '[.headSha,.conclusion,.workflowDatabaseId,.headBranch]|@tsv')"
+          expected=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/iso-build.yml" --jq .id)
+          [[ "$sha" =~ ^[a-f0-9]{40}$ && "$status" == success && "$workflow" == "$expected" && "$branch" == "$GITHUB_REF_NAME" ]]
+          gh run download "$run" -R "$GITHUB_REPOSITORY" -n "titanos-iso-$sha" -D "$RUNNER_TEMP/src"
+          cd "$RUNNER_TEMP/src"
+          sha256sum -c titanos-amd64.hybrid.iso.sha256
+          size=$(stat -c %s titanos-amd64.hybrid.iso)
+          bytes=$(( (size + 3) / 4 ))
+          (( bytes > 0 && bytes < 500000000 ))
+          mkdir -p "$RUNNER_TEMP/parts"
+          split -b "$bytes" -d -a 1 titanos-amd64.hybrid.iso "$RUNNER_TEMP/parts/part-"
+          echo "build_sha=$sha" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iso-${{ env.build_sha }}-part-0
+          path: ${{ runner.temp }}/parts/part-0
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iso-${{ env.build_sha }}-part-1
+          path: ${{ runner.temp }}/parts/part-1
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iso-${{ env.build_sha }}-part-2
+          path: ${{ runner.temp }}/parts/part-2
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iso-${{ env.build_sha }}-part-3
+          path: ${{ runner.temp }}/parts/part-3
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

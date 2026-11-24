@@ -12,6 +12,18 @@ This project is a **custom Debian GNU/Linux distribution**, not a new kernel or 
 
 TitanOS-specific SVG wallpaper, `Titan-Cosmos` icon assets, app markup, scripts and visual branding were created as new project assets. Their final project-wide license is **not yet chosen**; the project owner must explicitly select and document permitted use/reuse before external publication.
 
+### NASA visualization wallpaper credits
+
+The new experimental Cosmic Canvas source also includes NASA-origin images from the official NASA Scientific Visualization Studio black-hole wallpaper collection:
+
+- `nasa-accretion-disk.png` — NASA Goddard Space Flight Center / Jeremy Schnittman.
+- `nasa-warped-blackholes.png` — NASA Goddard Space Flight Center / Jeremy Schnittman and collaborators.
+- `nasa-binary-cosmos.png` — NASA Goddard Space Flight Center / Scott Noble and simulation collaborators (d'Ascoli et al.).
+
+Source: https://svs.gsfc.nasa.gov/14146/. These are **NASA visualizations**, not images authored by TitanOS. Preserve descriptive credits and do not suggest NASA sponsors or endorses TitanOS.
+
+The separate original cinematic black-hole PNG generated in ChatGPT is **not in the repository or the last verified ISO** until the file owner downloads and imports it. Never confuse that generated artwork with an observed scientific photo.
+
 Do not remove required copyright notices, trademark disclaimers or third-party attribution. Keep the underlying `ID=debian` in system metadata when compatibility depends on it. Never claim that TitanOS has replaced Linux or Windows at the kernel level.
 
 ## Release checklist

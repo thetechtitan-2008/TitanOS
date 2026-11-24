@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=TitanOS optional window effects
+Exec=/usr/bin/python3 /usr/local/share/titanos/picom-session.py login
+OnlyShowIn=XFCE;
+NoDisplay=true

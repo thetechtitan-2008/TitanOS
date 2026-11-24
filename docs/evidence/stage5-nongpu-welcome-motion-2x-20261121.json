@@ -1,0 +1,1 @@
+{"scale": 2, "requested_motion": "smooth", "attempted_page_changes": 12, "reduced_motion_no_animation": false, "animations_enabled": true, "logical_window": [864, 510], "sampled_transitions": 12, "frames_per_transition": [13, 13, 13, 13, 13, 13, 13, 10, 13, 13, 13, 13], "intervals": 141, "median_ms": 16.67, "p95_ms": 16.67}

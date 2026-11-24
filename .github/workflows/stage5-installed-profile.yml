@@ -1,0 +1,143 @@
+name: Stage 5 installed profile reboot
+on:
+  push:
+    branches: [feature/cinematic-wallpapers-and-installer-guard]
+    paths:
+      - .github/workflows/stage5-installed-profile.yml
+      - scripts/qa-persistence-boot.py
+      - scripts/qa-persistence-session.sh
+      - tests/verify-installed-uefi-greeter.py
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful ISO build run from this branch (optional with release_tag)
+        required: false
+        type: string
+      release_tag:
+        description: Exact verified private ISO prerelease tag (optional instead of build_run)
+        required: false
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Locate verified ISO with identical guest sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SELECTED: ${{ inputs.build_run }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          # Accept the exact owner-published private release when GitHub
+          # Actions artifact storage is full and a build workflow could not
+          # deliver the ISO. Verify tag commit, source parity and SHA-256;
+          # never use a latest/unknown release or an unverified guest image.
+          if [[ -n "$RELEASE_TAG" ]]; then
+            [[ -z "$SELECTED" ]] || { echo "Choose release_tag OR build_run" >&2; exit 2; }
+            [[ "$RELEASE_TAG" =~ ^titanos-iso-[0-9a-f]{12}$ ]] || exit 2
+            tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)"
+            [[ "$tag_sha" =~ ^[0-9a-f]{40}$ ]] || exit 2
+            [[ "${tag_sha:0:12}" == "${RELEASE_TAG#titanos-iso-}" ]] || exit 2
+            git merge-base --is-ancestor "$tag_sha" HEAD
+            git diff --quiet "$tag_sha" HEAD -- config scripts/configure.sh scripts/build.sh
+            mkdir -p "$RUNNER_TEMP/iso"
+            gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              -p "titanos-amd64.hybrid.iso" -p "titanos-amd64.hybrid.iso.sha256" \
+              -D "$RUNNER_TEMP/iso"
+            (cd "$RUNNER_TEMP/iso" && sha256sum -c titanos-amd64.hybrid.iso.sha256)
+            echo "PASS: exact owner-published source-matched ISO verified before installed profile test"
+            exit 0
+          fi
+          run="$SELECTED"
+          for i in {1..120}; do
+            if [[ -z "$run" ]]; then
+              while read -r candidate commit; do
+                if git merge-base --is-ancestor "$commit" HEAD &&
+                   git diff --quiet "$commit" HEAD -- config scripts/configure.sh scripts/build.sh; then
+                  run="$candidate"
+                  break
+                fi
+              done < <(gh run list -w iso-build.yml -b "$GITHUB_REF_NAME" -L 30 --json headSha,databaseId,conclusion --jq '.[]|select(.conclusion=="success" or .conclusion=="")|[.databaseId,.headSha]|@tsv')
+            fi
+            if [[ "$run" =~ ^[0-9]+$ ]]; then
+              read -r sha status <<< "$(gh run view "$run" --json headSha,status --jq '[.headSha,.status]|@tsv')"
+              if [[ "$status" == completed ]]; then break; fi
+            fi
+            sleep 12
+          done
+          [[ "$run" =~ ^[0-9]+$ && "$status" == completed ]]
+          [[ $(gh run view "$run" --json conclusion --jq .conclusion) == success ]]
+          git diff --quiet "$sha" HEAD -- config scripts/configure.sh scripts/build.sh
+          # GitHub Actions artifact quota can block uploads even when the
+          # source-matched ISO was successfully published to a private release.
+          # Never substitute an unverified/latest build: use the exact run SHA.
+          mkdir -p "$RUNNER_TEMP/iso"
+          tag="titanos-iso-${sha:0:12}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release download "$tag" -p 'titanos-amd64.hybrid.iso' \
+              -p 'titanos-amd64.hybrid.iso.sha256' -D "$RUNNER_TEMP/iso"
+          else
+            gh run download "$run" -n "titanos-iso-$sha" -D "$RUNNER_TEMP/iso"
+          fi
+          cd "$RUNNER_TEMP/iso"
+          sha256sum -c titanos-amd64.hybrid.iso.sha256
+      - name: Provision fresh disposable disk from the ISO
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 squashfs-tools xorriso python3-gi gir1.2-gdkpixbuf-2.0
+          lab="$RUNNER_TEMP/titan-profile"
+          mkdir -p "$lab/mount"
+          iso="$RUNNER_TEMP/iso/titanos-amd64.hybrid.iso"
+          xorriso -osirrox on -indev "$iso" -extract /live/filesystem.squashfs "$lab/fs.sq" -extract /live/vmlinuz "$lab/vmlinuz" -extract /live/initrd.img "$lab/initrd.img"
+          truncate -s 12G "$lab/root.ext4"
+          mkfs.ext4 -q -F "$lab/root.ext4"
+          r="$lab/mount"
+          sudo mount -o loop "$lab/root.ext4" "$r"
+          trap 'sudo umount "$r"' EXIT
+          sudo unsquashfs -processors 2 -no-progress -f -d "$r" "$lab/fs.sq"
+          openssl rand -hex 8 > "$lab/password"
+          chmod 600 "$lab/password"
+          sudo chroot "$r" useradd -m -G dialout -s /bin/bash titanqa
+          { printf 'titanqa:'; cat "$lab/password"; } | sudo chroot "$r" chpasswd
+          printf '%s\n' '/dev/vda / ext4 defaults 0 1' | sudo tee "$r/etc/fstab" >/dev/null
+          sudo install -d "$r/etc/lightdm/lightdm.conf.d"
+          printf '%s\n' '[Seat:*]' 'greeter-show-manual-login=true' 'greeter-hide-users=true' 'user-session=xfce' 'greeter-setup-script=/usr/local/bin/qa-greeter' | sudo tee "$r/etc/lightdm/lightdm.conf.d/99-qa.conf" >/dev/null
+          printf '%s\n' '#!/bin/sh' 'echo QA_GREETER > /dev/ttyS1' | sudo tee "$r/usr/local/bin/qa-greeter" >/dev/null
+          sudo chmod 755 "$r/usr/local/bin/qa-greeter"
+          sudo install -m 755 scripts/qa-persistence-session.sh "$r/usr/local/bin/qa-session"
+          printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=QA profile verification' 'Exec=/usr/local/bin/qa-session' 'OnlyShowIn=XFCE;' | sudo tee "$r/etc/xdg/autostart/qa-session.desktop" >/dev/null
+      - name: Sign in twice and verify persisted settings
+        run: python3 scripts/qa-persistence-boot.py "$RUNNER_TEMP/titan-profile"
+      - name: Collect guest login diagnostics
+        if: failure()
+        run: |
+          lab="$RUNNER_TEMP/titan-profile"
+          if [[ -f "$lab/root.ext4" ]]; then
+            sudo mount -o ro,noload,loop "$lab/root.ext4" "$lab/mount"
+            trap 'sudo umount "$lab/mount"' EXIT
+            for file in lightdm/lightdm.log lightdm/seat0-greeter.log; do
+              if sudo test -f "$lab/mount/var/log/$file"; then
+                sudo cat "$lab/mount/var/log/$file" > "$lab/$(basename "$file")"
+              fi
+            done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        # Quota exhaustion must not turn a genuinely passing installed-VM
+        # verification into a failed job. Actual QA failures still fail.
+        continue-on-error: true
+        with:
+          name: installed-profile-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/titan-profile/*.png
+            ${{ runner.temp }}/titan-profile/*.log
+          retention-days: 7

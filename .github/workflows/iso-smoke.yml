@@ -1,0 +1,456 @@
+# Disposable cloud QEMU smoke test. No local sudo or physical disk involved.
+name: TitanOS cloud ISO boot smoke
+
+on:
+  # A workflow-only commit must not accidentally test an older prerelease ISO.
+  # Run on a published ISO release or dispatch with its exact build run ID.
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional existing private ISO prerelease tag"
+        required: false
+        type: string
+      artifact_run_id:
+        description: "Optional successful ISO build run ID (private artifact fallback)"
+        required: false
+        type: string
+      display_resolution:
+        description: "Guest VGA framebuffer for live display validation"
+        required: true
+        default: "1920x1080"
+        type: choice
+        options:
+          - "1920x1080"
+          - "3840x2160"
+      video_adapter:
+        description: "Non-GL virtual display adapter (not hardware acceleration)"
+        required: true
+        default: "std"
+        type: choice
+        options:
+          - "std"
+          - "virtio"
+      test_apps:
+        description: "Launch five real apps including TitanOS Software at 1080p or 4K"
+        required: false
+        default: false
+        type: boolean
+      test_themes:
+        description: "Cycle all six actual Xfce appearance themes at 1080p"
+        required: false
+        default: false
+        type: boolean
+      test_aurora_to_pearl:
+        description: "Focused 1080p Aurora-to-Pearl actual-pixel repaint regression"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+# Avoid repeated software-emulated 4K tests of the same target while still
+# allowing separate 1080p/4K and standard/non-GL Virtio comparisons.
+concurrency:
+  group: titanos-smoke-${{ github.ref }}-${{ inputs.display_resolution || '1920x1080' }}-${{ inputs.video_adapter || 'std' }}-${{ inputs.test_apps && 'apps' || inputs.test_themes && 'themes' || inputs.test_aurora_to_pearl && 'aurora-pearl' || 'desktop' }}
+  cancel-in-progress: true
+
+jobs:
+  headless-boot:
+    if: github.repository == 'thetechtitan-2008/TitanOS'
+    runs-on: ubuntu-24.04
+    # Strict 4K TCG repaint requires additional bounded attempts; an old
+    # wallpaper now fails instead of falsely satisfying successful app tests.
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install QEMU on isolated cloud runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils file python3-gi gir1.2-gdkpixbuf-2.0 librsvg2-common
+
+      - name: Download and verify private TitanOS ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name || '' }}
+          ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p cloud-iso
+          if [[ -n "$ARTIFACT_RUN_ID" ]]; then
+            # A successful, private ISO build can be fetched without Release
+            # write permission. Never execute the downloaded ISO on the host.
+            [[ "$ARTIFACT_RUN_ID" =~ ^[0-9]+$ ]] || {
+              echo "Invalid build run ID" >&2; exit 1;
+            }
+            read -r build_sha conclusion <<< "$(gh run view "$ARTIFACT_RUN_ID" \
+              --repo "$GITHUB_REPOSITORY" --json headSha,conclusion \
+              --jq '[.headSha, .conclusion] | @tsv')"
+            [[ "$build_sha" =~ ^[0-9a-f]{40}$ && "$conclusion" == success ]] || {
+              echo "Refusing an unverified cloud ISO build" >&2; exit 1;
+            }
+            gh run download "$ARTIFACT_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+              --name "titanos-iso-$build_sha" --dir cloud-iso
+          else
+            if [[ -z "$RELEASE_TAG" ]]; then
+              RELEASE_TAG="$(gh release list --repo "$GITHUB_REPOSITORY" \
+                --limit 1 --json tagName --jq '.[0].tagName')"
+            fi
+            [[ "$RELEASE_TAG" =~ ^titanos-iso-[0-9a-f]{12}$ ]] || {
+              echo "Invalid prerelease tag" >&2; exit 1;
+            }
+            gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --pattern 'titanos-amd64.hybrid.iso' \
+              --pattern 'titanos-amd64.hybrid.iso.sha256' \
+              --dir cloud-iso
+          fi
+          cd cloud-iso
+          sha256sum -c titanos-amd64.hybrid.iso.sha256
+
+      - name: Boot verified ISO disklessly and capture actual framebuffer
+        shell: bash
+        env:
+          GUEST_MODE: ${{ inputs.display_resolution || '1920x1080' }}
+          GUEST_VIDEO: ${{ inputs.video_adapter || 'std' }}
+          APPS_SMOKE: ${{ inputs.test_apps && '1' || '0' }}
+          THEMES_SMOKE: ${{ inputs.test_themes && '1' || '0' }}
+          AURORA_PEARL_SMOKE: ${{ inputs.test_aurora_to_pearl && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          mkdir -p .vm-state
+          case "$GUEST_MODE" in
+            1920x1080) ram=2048 ;;
+            3840x2160) ram=3072 ;;
+            *) echo "Invalid test resolution" >&2; exit 1 ;;
+          esac
+          case "$GUEST_VIDEO" in
+            std|virtio) ;;
+            *) echo "Invalid non-GL video adapter" >&2; exit 1 ;;
+          esac
+          if [[ "$THEMES_SMOKE" == 1 && "$GUEST_MODE" != 1920x1080 ]]; then
+            echo "Six-theme sweep is restricted to 1080p non-GL guests." >&2
+            exit 1
+          fi
+          TITANOS_VM_RAM_MB="$ram" \
+          TITANOS_VM_CPUS=2 \
+          TITANOS_VM_ACCEL=auto \
+          TITANOS_VM_VIDEO="$GUEST_VIDEO" \
+          TITANOS_VM_VIDEO_RES="$GUEST_MODE" \
+          TITANOS_VM_HEADLESS=1 \
+          TITANOS_VM_INSTALL_TEST=0 \
+            bash scripts/test-qemu.sh "$GITHUB_WORKSPACE/cloud-iso/titanos-amd64.hybrid.iso" > .vm-state/cloud-qemu.log 2>&1 &
+          guest_pid=$!
+          cleanup() {
+            perl scripts/vm-monitor.pl quit >/dev/null 2>&1 || true
+            wait "$guest_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          ready=0
+          for i in $(seq 1 25); do
+            if ! kill -0 "$guest_pid" 2>/dev/null; then
+              cat .vm-state/cloud-qemu.log
+              exit 1
+            fi
+            if perl scripts/vm-monitor.pl status >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          [[ "$ready" == 1 ]] || { echo "QMP never became ready" >&2; exit 1; }
+          sleep 12
+          perl scripts/vm-monitor.pl enter >/dev/null
+          # GitHub's standard runner lacks /dev/kvm in this configuration.
+          # Software TCG reaches TitanOS wallpaper before Xfce panels/apps.
+          # Capture three bounded checkpoints instead of accepting the first.
+          sleep 100
+          perl scripts/vm-monitor.pl screenshot
+          cp .vm-state/screen.png .vm-state/cloud-boot-early.png
+          sleep 135
+          perl scripts/vm-monitor.pl screenshot
+          cp .vm-state/screen.png .vm-state/cloud-boot-middle.png
+          sleep 110
+          perl scripts/vm-monitor.pl screenshot
+          cp .vm-state/screen.png ".vm-state/cloud-boot-$GUEST_MODE.png"
+          file ".vm-state/cloud-boot-$GUEST_MODE.png"
+          display_size="${GUEST_MODE/x/ x }"
+          file ".vm-state/cloud-boot-$GUEST_MODE.png" | grep -q "$display_size"
+          if [[ "$GUEST_MODE" == 1920x1080 ]]; then
+            # Under TCG a window frame may paint before its GTK body.
+            # Record a later, independent GUI frame instead of assuming
+            # the first correctly sized framebuffer is a usable desktop.
+            sleep 120
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-boot-1920x1080-late.png
+            # A titlebar over bare wallpaper is NOT a painted GTK app.
+            # Earlier cloud jobs incorrectly passed that incomplete state.
+            /usr/bin/python3 tests/verify-live-welcome-frame.py \
+              .vm-state/cloud-boot-1920x1080-late.png --theme original
+          fi
+          if [[ "$GUEST_MODE" == 3840x2160 ]]; then
+            # The diagnostic runs only inside this disposable VM. Capture
+            # a guest-side Xfce preference value; do not infer GTK scale
+            # merely from QEMU's virtual monitor framebuffer size.
+            perl scripts/vm-monitor.pl tty2
+            sleep 3
+            perl scripts/vm-guest-readonly.pl display_scale
+            sleep 6
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-scale-tty.png
+            # Launch real GTK apps from the already-authenticated LIVE tty2,
+            # avoiding the Alt+F2 finder focus race observed under slow TCG.
+            # These are allowlisted guest commands, not host execution.
+            perl scripts/vm-guest-ui-smoke.pl appearance
+            sleep 5
+            perl scripts/vm-monitor.pl tty7
+            sleep 38
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-appearance.png
+            perl scripts/vm-monitor.pl close-window
+            sleep 3
+            perl scripts/vm-monitor.pl tty2
+            sleep 2
+            perl scripts/vm-guest-ui-smoke.pl files
+            sleep 5
+            perl scripts/vm-monitor.pl tty7
+            sleep 38
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-files.png
+            # Exercise two genuine themes from the new six-theme ISO in
+            # the disposable live session, not only artwork/source snapshots.
+            # Preserve the real Xfce wallpaper/window/UI after each switch.
+            perl scripts/vm-monitor.pl close-window
+            sleep 2
+            perl scripts/vm-monitor.pl tty2
+            sleep 2
+            perl scripts/vm-guest-ui-smoke.pl theme_imperial
+            sleep 6
+            perl scripts/vm-monitor.pl tty7
+            sleep 28
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial.png
+            perl scripts/vm-monitor.pl tty2
+            sleep 2
+            perl scripts/vm-guest-readonly.pl theme_current
+            sleep 5
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial-tty.png
+            # The 4K GUI previously PASSED even though the saved Imperial
+            # preference never visibly repainted. Require actual exterior
+            # wallpaper pixels, not just JSON/Xfconf metadata. Allow bounded
+            # additional time on extremely slow CPU-only TCG renderers.
+            perl scripts/vm-monitor.pl tty7
+            sleep 50
+            imperial_painted=0
+            for repaint_attempt in 1 2 3 4; do
+              if [[ "$repaint_attempt" != 1 ]]; then sleep 35; fi
+              perl scripts/vm-monitor.pl screenshot
+              cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial-settled.png
+              cp .vm-state/screen.png ".vm-state/cloud-hidpi-imperial-attempt-${repaint_attempt}.png"
+              if /usr/bin/python3 tests/verify-live-4k-wallpaper.py \
+                   .vm-state/cloud-hidpi-imperial-settled.png --theme imperial; then
+                imperial_painted=1
+                break
+              fi
+              echo "4K Imperial wallpaper not yet visibly repainted (attempt $repaint_attempt/4)"
+            done
+            if [[ "$imperial_painted" != 1 ]]; then
+              perl scripts/vm-monitor.pl tty2
+              sleep 2
+              perl scripts/vm-guest-readonly.pl wallpaper_session_bus
+              sleep 6
+              perl scripts/vm-monitor.pl screenshot
+              cp .vm-state/screen.png .vm-state/cloud-hidpi-imperial-xfconf-tty.png
+              echo "FAILED: 4K theme preference saved without a painted Imperial wallpaper." >&2
+              exit 1
+            fi
+            perl scripts/vm-monitor.pl tty2
+            sleep 2
+            perl scripts/vm-guest-ui-smoke.pl theme_original
+            sleep 6
+            perl scripts/vm-monitor.pl tty7
+            sleep 30
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-original.png
+            perl scripts/vm-monitor.pl tty2
+            sleep 2
+            perl scripts/vm-guest-readonly.pl theme_current
+            sleep 5
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-original-tty.png
+            # Compare the actual Xfce wallpaper property to TitanOS's saved
+            # theme ID; a saved ID alone cannot prove the desktop repainted.
+            perl scripts/vm-guest-readonly.pl wallpaper_active
+            sleep 5
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-original-xfconf-tty.png
+            perl scripts/vm-monitor.pl tty7
+            sleep 85
+            perl scripts/vm-monitor.pl screenshot
+            cp .vm-state/screen.png .vm-state/cloud-hidpi-original-settled.png
+            /usr/bin/python3 tests/verify-live-4k-wallpaper.py \
+              .vm-state/cloud-hidpi-original-settled.png --theme original
+          fi
+          # Focused reproduction for a previously failed slow-TCG transition.
+          # This is an actual framebuffer-pixel check (not saved theme IDs)
+          # and does not weaken the existing complete six-theme sweep.
+          if [[ "$AURORA_PEARL_SMOKE" == 1 ]]; then
+            [[ "$GUEST_MODE" == 1920x1080 ]] || {
+              echo "Aurora-to-Pearl regression requires 1080p" >&2; exit 2;
+            }
+            for theme in aurora pearl; do
+              perl scripts/vm-monitor.pl tty2
+              sleep 3
+              perl scripts/vm-guest-ui-smoke.pl "theme_$theme"
+              sleep 7
+              perl scripts/vm-monitor.pl tty7
+              painted=0
+              for attempt in 1 2 3 4 5; do
+                sleep 20
+                perl scripts/vm-monitor.pl screenshot
+                cp .vm-state/screen.png ".vm-state/cloud-focused-$theme-$attempt.png"
+                if /usr/bin/python3 tests/verify-live-welcome-frame.py \
+                     ".vm-state/cloud-focused-$theme-$attempt.png" --theme "$theme"; then
+                  painted=1
+                  break
+                fi
+                echo "Focused $theme not yet visibly painted ($attempt/5)"
+              done
+              if [[ "$painted" != 1 ]]; then
+                perl scripts/vm-monitor.pl tty2
+                sleep 3
+                perl scripts/vm-guest-readonly.pl theme_current
+                sleep 6
+                perl scripts/vm-monitor.pl screenshot
+                cp .vm-state/screen.png ".vm-state/cloud-focused-$theme-failed-state.png"
+                echo "FAIL: focused $theme wallpaper did not render; actual pixel gate maintained" >&2
+                exit 1
+              fi
+            done
+            echo "PASS: actual 1080p Aurora-to-Pearl GUI palette and wallpaper transition"
+          fi
+          # Optional functional application integration on a disposable guest.
+          # These real launch targets are installed Debian packages, not
+          # visual mockups; the VM has no writable host or physical disk.
+          if [[ "$APPS_SMOKE" == 1 ]]; then
+            # Guest-mode input was already restricted above to 1080p/4K.
+            # At 4K these are real software-rendered GTK windows, not a
+            # benchmark of GPU acceleration or sustained frame rate.
+            for app in calculator image_viewer media_player calendar software_center; do
+              perl scripts/vm-monitor.pl tty2
+              sleep 2
+              perl scripts/vm-guest-ui-smoke.pl "$app"
+              sleep 5
+              perl scripts/vm-monitor.pl tty7
+              sleep 32
+              perl scripts/vm-monitor.pl screenshot
+              cp .vm-state/screen.png ".vm-state/cloud-app-$app.png"
+              perl scripts/vm-monitor.pl close-window
+              sleep 2
+            done
+            echo "Captured actual calculator, photo, media, calendar and TitanOS Software GUIs for visual review. A screenshot is not proof of functional package installation."
+          fi
+          if [[ "$THEMES_SMOKE" == 1 ]]; then
+            # One disposable live session, with the exact actual themed
+            # Xfce desktop captured after each validated user preference.
+            # Original is tested twice to catch failed restoration.
+            theme_step=0
+            for theme in original obsidian aurora pearl imperial cosmos original; do
+              theme_step=$((theme_step + 1))
+              perl scripts/vm-monitor.pl tty2
+              sleep 3
+              perl scripts/vm-guest-ui-smoke.pl "theme_$theme"
+              sleep 7
+              # Preserve the real guest terminal output: a source-level
+              # theme selection can fail before desktop repaint begins.
+              perl scripts/vm-monitor.pl screenshot
+              cp .vm-state/screen.png ".vm-state/cloud-theme-cli-${theme_step}-${theme}.png"
+              perl scripts/vm-monitor.pl tty7
+              # Visual repaint on a slow, software-rendered QEMU desktop
+              # may lag behind the successfully saved Xfce preference.
+              # Reject stale wallpaper/window frames instead of declaring
+              # success after blindly sleeping for a fixed period.
+              theme_painted=0
+              for repaint_attempt in 1 2 3 4; do
+                sleep 24
+                perl scripts/vm-monitor.pl screenshot
+                cp .vm-state/screen.png ".vm-state/cloud-theme-${theme_step}-${theme}.png"
+                if /usr/bin/python3 tests/verify-live-welcome-frame.py \
+                    ".vm-state/cloud-theme-${theme_step}-${theme}.png" --theme "$theme"; then
+                  theme_painted=1
+                  break
+                fi
+                echo "Theme $theme not yet visibly repainted (attempt $repaint_attempt/4)"
+              done
+              if [[ "$theme_painted" != 1 ]]; then
+                # Capture the full guest CLI traceback after the failure;
+                # saved theme ID alone cannot identify a repaint failure.
+                perl scripts/vm-monitor.pl tty2
+                sleep 3
+                perl scripts/vm-monitor.pl screenshot
+                cp .vm-state/screen.png ".vm-state/cloud-theme-error-${theme}-tty.png"
+                # Distinguish a stale tty2 Xfconf daemon from the actual Xfce
+                # user bus before treating a slow compositor as a theme bug.
+                perl scripts/vm-guest-readonly.pl session_bus
+                sleep 5
+                perl scripts/vm-monitor.pl screenshot
+                cp .vm-state/screen.png ".vm-state/cloud-theme-error-${theme}-bus.png"
+                perl scripts/vm-guest-readonly.pl wallpaper_session_bus
+                sleep 8
+                perl scripts/vm-monitor.pl screenshot
+                cp .vm-state/screen.png ".vm-state/cloud-theme-error-${theme}-xfconf.png"
+                echo "FAILED: theme $theme did not visibly repaint; screenshots preserved." >&2
+                exit 1
+              fi
+              perl scripts/vm-monitor.pl tty2
+              sleep 3
+              perl scripts/vm-guest-readonly.pl theme_current
+              sleep 5
+              perl scripts/vm-monitor.pl screenshot
+              cp .vm-state/screen.png ".vm-state/cloud-theme-state-${theme_step}-${theme}.png"
+            done
+            perl scripts/vm-monitor.pl tty7
+            echo "Seven source-defined theme selections captured in real 1080p Xfce."
+            echo "Saved CLI state and desktop images require independent visual review."
+          fi
+          echo "Captured guest QEMU frames. A wallpaper or EDID alone does NOT certify full GTK/HiDPI readiness."
+          echo "Inspect the actual desktop and optional tty2 scaling screenshot."
+
+      - name: Upload cloud-boot screenshot and VM diagnostics
+        if: always()
+        # Account-level Actions artifact quota is already exhausted. A
+        # framebuffer/real-GTK verification PASS must not become a misleading
+        # job FAILURE solely because screenshot storage is unavailable.
+        # The actual smoke assertions above are still strictly fatal.
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: titanos-cloud-boot-${{ github.run_number }}
+          path: |
+            .vm-state/cloud-boot-early.png
+            .vm-state/cloud-boot-middle.png
+            .vm-state/cloud-boot-*.png
+            .vm-state/cloud-hidpi-scale-tty.png
+            .vm-state/cloud-hidpi-appearance.png
+            .vm-state/cloud-hidpi-files.png
+            .vm-state/cloud-hidpi-imperial.png
+            .vm-state/cloud-hidpi-imperial-tty.png
+            .vm-state/cloud-hidpi-imperial-settled.png
+            .vm-state/cloud-hidpi-original.png
+            .vm-state/cloud-hidpi-original-tty.png
+            .vm-state/cloud-hidpi-original-xfconf-tty.png
+            .vm-state/cloud-hidpi-original-settled.png
+            .vm-state/cloud-app-*.png
+            .vm-state/cloud-theme-*.png
+            .vm-state/cloud-focused-*.png
+            .vm-state/cloud-qemu.log
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7

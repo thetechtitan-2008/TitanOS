@@ -25,6 +25,10 @@ chroot.*
 *.tmp
 .DS_Store
 
+# Python bytecode generated while validating desktop apps
+__pycache__/
+*.py[cod]
+
 # Disposable VM monitoring and firmware state
 .vm-state/
 

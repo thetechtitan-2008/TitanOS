@@ -37,9 +37,16 @@ if [[ "$ISO" == titanos-amd64.hybrid.iso && -r titanos-amd64.packages ]]; then
     echo "Checking required installed package entries in manifest..."
     required=(live-boot live-config xfce4 lightdm network-manager
         firefox-esr blueman bluez firmware-realtek xfce4-taskmanager
-        calamares calamares-settings-debian)
+        calamares calamares-settings-debian
+        gnome-software gnome-software-plugin-deb appstream packagekit
+        mesa-utils firmware-intel-graphics libgl1-mesa-dri
+        mesa-vulkan-drivers intel-media-va-driver
+        parole ristretto galculator gsimplecal)
     for package in "${required[@]}"; do
-        if ! grep -Eq "^$package[[:space:]]" "$manifest"; then
+        # Debian manifests architecture-qualify multiarch packages (e.g.
+        # libgl1-mesa-dri:amd64), while architecture-independent packages
+        # have plain names. Require an exact package name with either form.
+        if ! grep -Eq "^${package}(:[a-z0-9]+)?[[:space:]]" "$manifest"; then
             echo "FAIL: no package manifest entry for $package" >&2
             exit 1
         fi
@@ -48,8 +55,21 @@ if [[ "$ISO" == titanos-amd64.hybrid.iso && -r titanos-amd64.packages ]]; then
 else
     echo "NOTE: package manifest skipped for this file"
 fi
+if [[ "$ISO" == titanos-amd64.hybrid.iso ]]; then
+    if command -v python3 >/dev/null 2>&1; then
+        PYTHON=python3
+    elif [[ -x chroot/usr/bin/python3 ]]; then
+        PYTHON=chroot/usr/bin/python3
+    else
+        echo "FAIL: Python unavailable; cannot compare bundled graphics against source" >&2
+        exit 1
+    fi
+    command -v unsquashfs >/dev/null || { echo "FAIL: unsquashfs missing" >&2; exit 1; }
+    echo "Checking graphics assets against live filesystem..."
+    "$PYTHON" tests/verify-graphics-in-iso.py
+fi
 printf '\n'
 echo "Static ISO verification PASS."
 echo "NOT YET PROVEN: successful installation; reboot from disk; Wi-Fi/Bluetooth"
-echo "on physical hardware; release security/stability; current source vs ISO identity."
+echo "on physical hardware; release security/stability; full ISO/source reproducibility."
 echo "This script never mounts, partitions, flashes, modifies or boots an OS."

@@ -1,0 +1,33 @@
+name: TitanOS Stage 5 cloud CPU virtualization capability
+on:
+  push:
+    branches:
+      - feature/cinematic-wallpapers-and-installer-guard
+    paths:
+      - .github/workflows/stage5-cloud-kvm-probe.yml
+  workflow_dispatch:
+jobs:
+  read-only-kvm-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check disposable cloud runner for KVM without modifying it
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Ubuntu runner: $(uname -r)"
+          echo "CPU virtualization flags (presence only):"
+          grep -E -m1 -o 'vmx|svm' /proc/cpuinfo || true
+          if [[ -e /dev/kvm ]]; then
+            ls -l /dev/kvm
+          else
+            echo "No /dev/kvm on this ephemeral cloud runner"
+          fi
+          if [[ -r /dev/kvm && -w /dev/kvm ]]; then
+            echo "KVM_READY: YES — usable CPU virtualization in this cloud runner"
+          else
+            echo "KVM_READY: NO — retain existing non-GL QEMU TCG test mode"
+          fi
+          echo "No ISO, disk, host GPU driver or security configuration touched."

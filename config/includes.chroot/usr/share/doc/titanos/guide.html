@@ -1,30 +1,92 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TitanOS • Desktop guide</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TitanOS Cosmos — Desktop Guide</title>
 <style>
-body{margin:0;background:#101827;color:#e7eef8;font:17px/1.7 system-ui,sans-serif}
-main{max-width:850px;margin:auto;padding:65px 28px}small{color:#80ddd6;letter-spacing:3px}
-h1{font-size:clamp(36px,7vw,64px);line-height:1.1;margin:24px 0}h2{margin-top:42px}
-p{color:#b7c6d8}section{background:#19263a;border:1px solid #2b3c54;border-radius:16px;padding:24px;margin:25px 0}
-table{width:100%;border-collapse:collapse}td{padding:13px 0;border-bottom:1px solid #304059}
-kbd{background:#293a52;padding:4px 8px;border-radius:5px;font:14px monospace}
-a{color:#80ddd6}.note{border-left:3px solid #80ddd6;padding-left:20px}
-</style><main><small>TITAN OS / DESKTOP GUIDE</small>
-<h1>A space of your own.</h1><p>Your quick guide to the TitanOS live desktop.</p>
-<section><h2 style="margin-top:0">Find your way around</h2>
-<p>Open <strong>Titan</strong> at the top left to search applications. The top bar also holds running windows, networking, sound, battery status and the clock. Move the pointer to the bottom edge to reveal the dock.</p>
-<p>The dock opens Welcome, Files, Firefox, Terminal, Text Editor and Settings. Right-click a panel to customize its layout.</p></section>
-<h2>A few useful shortcuts</h2><table>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;color:#eaf1ff;background:linear-gradient(125deg,#080c19 10%,#15112e 65%,#070b18);font:16px/1.7 system-ui, sans-serif}
+main{max-width:980px;margin:0 auto;padding:55px 28px 100px}
+.eyebrow{font-size:12px;letter-spacing:3.8px;color:#72dbe5;font-weight:800}
+h1{font-size:clamp(36px,7vw,68px);line-height:1.1;margin:20px 0;letter-spacing:-1px}
+h2{margin:45px 0 13px;font-size:23px}
+p{color:#b3c1db;margin:10px 0}
+.section{background:linear-gradient(130deg,#151f3a,#1d1633);border:1px solid #3a3f66;border-radius:18px;padding:25px;margin:20px 0}
+.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:15px}
+.card>div{padding:19px;border:1px solid #384268;background:#121b33;border-radius:14px}
+strong{color:#edf3ff}kbd,code{background:#243654;padding:3px 7px;border-radius:6px;color:#e3ebff;font:14px monospace}
+a{color:#75dee5}.notice{border-left:4px solid #a489fa;padding-left:19px}
+table{border-collapse:collapse;width:100%;margin-top:12px}td{padding:10px 7px;border-bottom:1px solid #303b59}
+footer{margin-top:55px;border-top:1px solid #34415a;padding-top:20px;color:#8e9dbb;font-size:13px}
+</style>
+</head><body><main>
+<div class="eyebrow">TITANOS / COSMOS / LIVE ALPHA</div>
+<h1>Your universe. Your rules.</h1>
+<p>Welcome aboard TitanOS Cosmos, an experimental Debian 13-based live desktop.
+Its cosmic interface uses Xfce, open-source components, and original TitanOS artwork.</p>
+
+<div class="section">
+<h2 style="margin-top:0">Find your way around</h2>
+<p>Click <strong>Titan</strong> in the upper-left corner for the searchable launcher.
+The top panel contains networks, sound, battery and the clock. Move your
+pointer to the bottom edge to reveal the dock. Use <strong>Orbit Hub</strong>
+for quick actions and <strong>Cosmic Canvas</strong> to explore high-resolution
+space wallpapers or import your own original artwork.</p>
+</div>
+
+<div class="card">
+<div><strong>Live session authentication</strong><p>Live username: <code>titan</code>.
+Default password: <code>live</code>. This is not your Windows login or
+your Debian WSL account's password. The installed OS must use a password you create yourself.</p></div>
+<div><strong>Wi-Fi and Bluetooth</strong><p>The default QEMU VM exposes virtual Ethernet,
+not your laptop's physical Wi-Fi or Bluetooth adapters. Their settings tools can
+open even when no wireless device exists. Real hardware compatibility is not yet tested.</p></div>
+<div><strong>Experimental installer</strong><p>Only use <strong>Installer Lab</strong>
+with one disposable QEMU virtual disk. It refuses to offer installation when
+it detects real hardware or an unexpected drive layout. Its checks are an additional safeguard,
+not permission to erase any other storage.</p></div>
+</div>
+
+<h2>Useful keyboard shortcuts</h2>
+<table>
 <tr><td><kbd>Super</kbd> + <kbd>E</kbd></td><td>Open Files</td></tr>
 <tr><td><kbd>Super</kbd> + <kbd>Enter</kbd></td><td>Open Terminal</td></tr>
-<tr><td><kbd>Super</kbd> + <kbd>Space</kbd></td><td>Find an application</td></tr>
+<tr><td><kbd>Super</kbd> + <kbd>Space</kbd></td><td>Search for apps</td></tr>
 <tr><td><kbd>Alt</kbd> + <kbd>Tab</kbd></td><td>Switch windows</td></tr>
-<tr><td><kbd>Alt</kbd> + <kbd>F4</kbd></td><td>Close the current window</td></tr></table>
-<p>Super is usually the key carrying the Windows logo. A host operating system or VM may intercept some shortcuts.</p>
-<h2>Make it yours</h2><p>Open Welcome → Make it yours for appearance, wallpaper, display, sound and network tools. TitanOS applies its initial defaults once, so it does not overwrite your later choices on every login.</p>
-<h2>Connect</h2><p>Use the network icon in the top bar. QEMU's virtual wired connection can provide internet through the host; it does not prove Wi-Fi hardware compatibility. Real Wi-Fi and audio still require hardware testing.</p>
-<h2>Keep your work safe</h2><p class="note">This alpha is a live system. Files and settings in the session are temporary unless explicitly saved to another drive. No installer is included. Do not use this build as the only place you keep important work.</p>
-<h2>Testing in QEMU</h2><p>Software emulation is slow. The host launcher reports whether it uses KVM hardware acceleration or TCG software emulation. Press Ctrl + Alt + G if QEMU captures your pointer.</p>
-<h2>Built in the open</h2><p>TitanOS uses Debian GNU/Linux 13, Linux, Xfce, Firefox ESR and many other open-source projects. Package copyright and license files are available under /usr/share/doc. TitanOS is an independent customization, not an official Debian release.</p>
-<p><a href="https://www.debian.org/doc/">Debian documentation</a> · <a href="https://docs.xfce.org/">Xfce documentation</a></p>
-</main></html>
+<tr><td><kbd>Alt</kbd> + <kbd>F4</kbd></td><td>Close the current window</td></tr>
+</table>
+<p>Super is usually the Windows-logo key. Your host or virtualization software
+might intercept keyboard shortcuts.</p>
+
+<h2>Visual customization</h2>
+<p>Open <strong>Cosmic Canvas</strong> from the Titan menu or Orbit Hub to choose
+space backgrounds. Select a built-in NASA visualization or import your own PNG,
+JPEG, WebP or SVG image. These are static artworks, so they don't run continuous
+graphics effects or use extra GPU resources in the background.</p>
+<p>To preserve settings, install TitanOS on an approved, disposable virtual disk first.
+Customizations made in an ordinary live session disappear after reboot.</p>
+
+<h2>Keep your files safe</h2>
+<p class="notice"><strong>Alpha warning:</strong> The live system is for
+development and evaluation. It is not a validated daily-use release.
+Do not store important files only in the VM and do not install to any Windows disk,
+roommate's external SSD, or other physical storage. Installer success and
+independent disk boots remain unverified.</p>
+
+<h2>Performance and troubleshooting</h2>
+<p>Use <strong>TitanOS Diagnostics</strong> to inspect boot timing, CPU, memory,
+kernel, graphics and network devices without changing settings or sending telemetry.
+KVM-accelerated QEMU is much faster than software emulation, but a small
+guest-RAM budget can still make browsers and task managers sluggish.</p>
+<p>Within QEMU press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>G</kbd> to release
+the mouse if the window captures it.</p>
+
+<h2>Credits and licensing</h2>
+<p>TitanOS uses Debian GNU/Linux, Linux, Xfce, Calamares, Firefox ESR, BlueZ,
+NetworkManager and upstream themes, with their original licenses and copyrights.
+The NASA visualization wallpapers are credited to NASA's Goddard Space Flight
+Center and the relevant visualizers; visit <a href="https://svs.gsfc.nasa.gov/14146/">
+NASA Scientific Visualization Studio</a> for source information.</p>
+<footer>TitanOS Cosmos Alpha — an experimental, independently customized Debian distribution.
+Not an official Debian or NASA product.</footer>
+</main></body></html>

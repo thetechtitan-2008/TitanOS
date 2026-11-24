@@ -1,0 +1,137 @@
+# Build only on GitHub's disposable runner; never grants sudo on Windows/WSL.
+# ISO releases stay private because this repository is private.
+name: TitanOS unattended ISO build
+
+on:
+  push:
+    branches:
+      - feature/cinematic-wallpapers-and-installer-guard
+    paths:
+      - ".github/workflows/iso-build.yml"
+      - "config/**"
+      - "scripts/configure.sh"
+      - "scripts/build.sh"
+      - "scripts/rebuild.sh"
+      - "scripts/release-check.sh"
+      - "tests/verify-graphics-in-iso.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: titanos-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iso:
+    if: github.repository == 'thetechtitan-2008/TitanOS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout TitanOS without persisting credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify pre-build source assets
+        run: |
+          set -euo pipefail
+          python3 tests/validate-assets.py
+          python3 tests/test-theme-icon-families.py
+          python3 tests/validate-window-theme.py
+          python3 tests/test-vm-launch-guards.py
+
+      - name: Build and inspect ISO in isolated Debian 13 container
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Privilege exists ONLY inside GitHub's disposable hosted runner,
+          # not on the user's laptop. No host partitions are mounted.
+          docker run --rm --privileged \
+            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/titanos \
+            --workdir /titanos \
+            --env DEBIAN_FRONTEND=noninteractive \
+            debian:trixie \
+            bash -euo pipefail -c '
+              apt-get update -qq
+              apt-get install -y --no-install-recommends \
+                ca-certificates live-build debootstrap xorriso squashfs-tools \
+                syslinux-common isolinux grub-pc-bin grub-efi-amd64-bin \
+                mtools dosfstools gnupg rsync curl file python3
+              bash scripts/configure.sh
+              bash scripts/build.sh
+              bash scripts/release-check.sh
+            '
+          sha256sum -c titanos-amd64.hybrid.iso.sha256
+          test -f titanos-amd64.packages
+          # GitHub Releases allow an individual asset smaller than 2 GiB.
+          bytes="$(stat -c %s titanos-amd64.hybrid.iso)"
+          echo "ISO size: $bytes bytes"
+          test "$bytes" -lt 2147483648
+
+      # GitHub Actions artifact storage can reach its quota even when the
+      # ISO built and passed SHA-256. Never let that block an otherwise
+      # successful, verifiable private GitHub Release delivery.
+      - name: Preserve verified private ISO as workflow artifact
+        id: artifact
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: titanos-iso-${{ github.sha }}
+          path: |
+            titanos-amd64.hybrid.iso
+            titanos-amd64.hybrid.iso.sha256
+            titanos-amd64.packages
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+      - name: Publish private prerelease with checksum when permitted
+        id: publish
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="titanos-iso-${GITHUB_SHA:0:12}"
+          gh release create "$tag" \
+            titanos-amd64.hybrid.iso \
+            titanos-amd64.hybrid.iso.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "TitanOS ISO ${GITHUB_SHA:0:12}" \
+            --notes "Automated Debian 13 ISO from commit $GITHUB_SHA. SHA-256, BIOS/UEFI boot catalog, package manifest and graphics assets passed static verification. Live boot and hardware performance are NOT certified by this workflow." \
+            --prerelease
+
+      - name: Explain artifact-only release when GitHub token cannot publish
+        if: steps.publish.outcome == 'failure' && steps.artifact.outcome == 'success'
+        shell: bash
+        run: |
+          echo "::warning::Release creation was denied. The verified ISO is still preserved in the PRIVATE Actions artifact for this run."
+          {
+            echo "## TitanOS ISO ready as private Actions artifact"
+            echo "Build, SHA-256 and static ISO verification passed."
+            echo "GitHub denied prerelease creation; use private Actions artifact: titanos-iso-$GITHUB_SHA"
+            echo "No changes were made to Windows, WSL administrator permissions or physical disks."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Require at least one verified private ISO delivery
+        if: always()
+        shell: bash
+        env:
+          RELEASE_OUTCOME: ${{ steps.publish.outcome }}
+          ARTIFACT_OUTCOME: ${{ steps.artifact.outcome }}
+        run: |
+          set -euo pipefail
+          echo "Private prerelease: $RELEASE_OUTCOME"
+          echo "Actions artifact: $ARTIFACT_OUTCOME"
+          if [[ "$RELEASE_OUTCOME" == success || "$ARTIFACT_OUTCOME" == success ]]; then
+            echo "PASS: checksum-verified ISO was delivered via at least one private channel."
+          else
+            echo "::error::ISO build was not delivered: both private release and artifact failed."
+            exit 1
+          fi

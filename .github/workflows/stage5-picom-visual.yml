@@ -1,0 +1,47 @@
+name: Stage 5 Picom actual X11 shadow pixels
+on:
+  push:
+    branches: [feature/cinematic-wallpapers-and-installer-guard]
+    paths:
+      - .github/workflows/stage5-picom-visual.yml
+      - tests/test-picom-visual-x11.sh
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  effects-visual:
+    if: github.repository == 'thetechtitan-2008/TitanOS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test Picom rendering against real X11 framebuffer pixels
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/picom-effects"
+          docker run --rm \
+            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/titanos,readonly \
+            --mount type=bind,src="$RUNNER_TEMP/picom-effects",dst=/captures \
+            --env TITANOS_EFFECTS_CAPTURE=/captures \
+            --workdir /titanos debian:trixie bash -euo pipefail -c '
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends \
+                picom xvfb x11-utils x11-apps x11-xserver-utils \
+                xdotool imagemagick python3-pil
+              picom --version
+              bash tests/test-picom-visual-x11.sh
+            '
+      - uses: actions/upload-artifact@v4
+        if: always()
+        # The user's GitHub Actions artifact quota is currently exhausted.
+        # Actual Picom/X11 pixel/animation assertions above remain fatal;
+        # screenshot storage failure must not turn a real PASS into failure.
+        continue-on-error: true
+        with:
+          name: titanos-picom-frame-${{ github.run_id }}
+          path: ${{ runner.temp }}/picom-effects/*
+          if-no-files-found: warn
+          retention-days: 7

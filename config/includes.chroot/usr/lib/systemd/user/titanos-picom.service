@@ -1,0 +1,22 @@
+[Unit]
+Description=TitanOS optional Picom effects (Xfwm4 fallback)
+PartOf=graphical-session.target
+# Manual Appearance transitions can start the unit three times in one
+# 30-second period (enable, smooth, reduced). Bound the rate without
+# treating legitimate theme/motion toggles as a crash loop. Restart=no below
+# still prevents any automatic respawn after an actual compositor failure.
+StartLimitIntervalSec=30
+StartLimitBurst=6
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/python3 /usr/local/share/titanos/picom-session.py prepare
+ExecStart=/usr/bin/python3 /usr/local/share/titanos/picom-session.py launch
+ExecStopPost=/usr/bin/python3 /usr/local/share/titanos/picom-session.py restore
+Restart=no
+TimeoutStartSec=15
+TimeoutStopSec=10
+
+[Install]
+# Intentionally not auto-enabled. TitanOS Appearance opts in per user.
+WantedBy=graphical-session.target

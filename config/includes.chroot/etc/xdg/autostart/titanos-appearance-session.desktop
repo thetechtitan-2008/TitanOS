@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TitanOS Saved Appearance
+Comment=Restore explicit TitanOS appearance preferences if Xfce resets them
+Exec=/bin/sh /usr/local/share/titanos/sync-appearance.sh
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

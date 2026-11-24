@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TitanOS Graphics Qualification
+GenericName=Read-only GPU and frame-time check
+Comment=Test a real TitanOS display without changing graphics settings
+Exec=xfce4-terminal --hold --execute /usr/bin/python3 /usr/local/share/titanos/qualify-stage5-graphics.py --benchmark 20
+Icon=preferences-desktop-display
+Terminal=false
+Categories=Settings;System;
+Keywords=TitanOS;GPU;Intel;Iris;graphics;performance;4K;60fps;benchmark;
+StartupNotify=true

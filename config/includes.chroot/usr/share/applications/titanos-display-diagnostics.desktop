@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TitanOS Display Diagnostics
+GenericName=Read-only Graphics Report
+Comment=Inspect actual display resolution, scaling, renderer and compositor
+Exec=xfce4-terminal --hold --execute /bin/sh /usr/local/share/titanos/diagnose-display.sh
+Icon=preferences-desktop-display
+Terminal=false
+Categories=Settings;System;
+Keywords=TitanOS;graphics;resolution;HiDPI;display;renderer;compositor;
+StartupNotify=true

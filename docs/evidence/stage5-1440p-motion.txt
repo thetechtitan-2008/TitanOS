@@ -1,0 +1,19 @@
+Screen 0: minimum 320 x 200, current 2560 x 1440, maximum 8192 x 8192
+Virtual-1 connected 2560x1440+0+0 (normal left inverted right x axis y axis) 650mm x 365mm
+   2560x1440     75.00*+
+   5120x2160     50.00
+   4096x2160     50.00
+   3840x2160     60.00    50.00    59.94
+   1920x1440     60.00
+   2560x1080     50.00
+   1856x1392     60.00
+   1792x1344     60.00
+Startup finished in 7.173s (kernel) + 21.239s (userspace) = 28.412s
+graphical.target reached after 21.239s in userspace.
+               total        used        free      shared  buff/cache   available
+Mem:            2474        1398         450          75         842        1076
+Swap:              0           0           0
+Scale 1
+{"scale": 1, "animations_enabled": true, "logical_window": [1040, 680], "sampled_transitions": 12, "frames_per_transition": [15, 15, 11, 15, 15, 15, 15, 15, 15, 15, 14, 15], "intervals": 163, "median_ms": 16.67, "p95_ms": 16.67}
+Scale 2
+{"scale": 2, "animations_enabled": true, "logical_window": [1040, 634], "sampled_transitions": 12, "frames_per_transition": [11, 14, 14, 8, 3, 13, 14, 13, 14, 13, 12, 13], "intervals": 130, "median_ms": 16.67, "p95_ms": 50.0}
