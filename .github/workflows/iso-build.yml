@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - feature/cinematic-wallpapers-and-installer-guard
+      - feature/final-native-polish
     paths:
       - ".github/workflows/iso-build.yml"
       - "config/**"
@@ -43,6 +44,7 @@ jobs:
           python3 tests/test-theme-icon-families.py
           python3 tests/validate-window-theme.py
           python3 tests/test-vm-launch-guards.py
+          python3 tests/test-native-polish.py
 
       - name: Build and inspect ISO in isolated Debian 13 container
         shell: bash
@@ -67,6 +69,9 @@ jobs:
             '
           sha256sum -c titanos-amd64.hybrid.iso.sha256
           test -f titanos-amd64.packages
+          for pkg in libspa-0.2-bluetooth pipewire-pulse pulseaudio-utils xinput ffmpeg gdebi galculator; do
+            awk -v pkg="$pkg" '{split($1,n,":"); if(n[1]==pkg) found=1} END{exit !found}' titanos-amd64.packages
+          done
           # GitHub Releases allow an individual asset smaller than 2 GiB.
           bytes="$(stat -c %s titanos-amd64.hybrid.iso)"
           echo "ISO size: $bytes bytes"

@@ -50,7 +50,9 @@ jobs:
       - name: Install GTK3 parser for headless style checks
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 librsvg2-common xvfb xauth
+          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 librsvg2-common xvfb xauth ffmpeg x11-xserver-utils
+      - name: Real X11 screen recording encoder smoke
+        run: xvfb-run -a -s '-screen 0 1280x720x24' /usr/bin/python3 tests/test-native-capture-runtime.py
       - name: Native GTK3 CSS validation
         run: /usr/bin/python3 tests/validate-gtk-css.py
       - name: GTK3 icon-theme rasterization at multiple sizes

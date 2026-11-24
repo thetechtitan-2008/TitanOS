@@ -50,7 +50,8 @@ xml=ET.parse(CH/"etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.x
 dock=xml.find(".//property[@name='panel-2']")
 assert int(dock.find("./property[@name='icon-size']").get("value"))>=56
 assert int(dock.find("./property[@name='size']").get("value"))>=78
-assert xml.find(".//property[@name='plugin-27']/property/value").text is None or True
+assert xml.find(".//property[@name='plugin-27']/property/value").get("value") == "galculator.desktop"
+assert xml.find(".//property[@name='plugin-28']/property/value").get("value") == "titanos-capture.desktop"
 assert "galculator.desktop" in (CH/"etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml").read_text()
 assert "titanos-capture.desktop" in (CH/"etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml").read_text()
 assert "<Super>g" in (APP/"apply-desktop.sh").read_text()
