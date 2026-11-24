@@ -49,6 +49,7 @@ set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>space' string xfce
 set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>a' string 'python3 /usr/local/share/titanos/software_center.py'
 set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super><Shift>s' string xfce4-screenshooter
 set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>g' string 'python3 /usr/local/share/titanos/capture.py'
+set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super><Alt>Print' string 'python3 /usr/local/share/titanos/capture.py --screenshot'
 set_setting xfce4-keyboard-shortcuts '/commands/custom/<Super>i' string 'python3 /usr/local/share/titanos/desktop-extras.py'
 
 

@@ -156,6 +156,7 @@ def session():
     time.sleep(3)
     apply_tapping(pref("touchpad-tap"))
     set_shortcut("<Super>g", "python3 /usr/local/share/titanos/capture.py")
+    set_shortcut("<Super><Alt>Print", "python3 /usr/local/share/titanos/capture.py --screenshot")
     set_shortcut("<Super>i", "python3 /usr/local/share/titanos/desktop-extras.py")
     audio_events()
 

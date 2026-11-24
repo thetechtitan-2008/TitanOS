@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import time
+import sys
 
 def output_monitor():
     try:
@@ -25,22 +26,56 @@ def screen_dimensions():
         raise RuntimeError("Could not read the active X11 desktop dimensions")
     return int(match[1]), int(match[2])
 
-def record_command(display, width, height, path, full=False, monitor=None):
+def record_command(display, width, height, path, full=False, monitor=None, *, quality=None):
     if not display or not (64 <= width <= 8192 and 64 <= height <= 8192):
         raise ValueError("Unsupported X11 screen")
+    # Legacy calls use the old performance/high mode. New UI defaults to native.
+    quality = quality or ("native" if full else "performance")
+    if quality not in ("native", "lossless", "balanced", "performance"):
+        raise ValueError("Unsupported recording quality")
+    fps = 60 if quality in ("native", "lossless") else 30
     args = ["ffmpeg","-hide_banner","-loglevel","warning","-nostats","-n",
-            "-thread_queue_size","128","-f","x11grab","-framerate","30",
+            "-thread_queue_size","128","-f","x11grab","-framerate",str(fps),
             "-video_size",f"{width}x{height}","-draw_mouse","1","-i",display]
     if monitor:
         args += ["-thread_queue_size","128","-f","pulse","-i",monitor]
     args += ["-map","0:v:0"]
     if monitor:
-        args += ["-map","1:a:0","-c:a","aac","-b:a","128k"]
-    limit = 1080 if full else 720
-    # Preserve aspect ratio and make encoded dimensions even. Do not upscale.
-    args += ["-vf",f"scale=-2:trunc(min(ih\\,{limit})/2)*2","-c:v","libx264",
-             "-preset","ultrafast","-crf","23","-threads","2","-pix_fmt","yuv420p",str(path)]
-    return args
+        args += ["-map","1:a:0"]
+        if quality == "lossless":
+            args += ["-c:a","flac"]
+        else:
+            args += ["-c:a","aac","-b:a","320k"]
+    if quality == "lossless":
+        # FFV1 preserves RGB pixels without chroma subsampling or resizing.
+        args += ["-c:v","ffv1","-level","3","-pix_fmt","bgr0","-threads","4"]
+    else:
+        if quality == "performance":
+            args += ["-vf","scale=-2:trunc(min(ih\\,720)/2)*2",
+                     "-preset","ultrafast","-crf","23","-threads","2"]
+        else:
+            # Pad at most one pixel for 4:2:0 compatibility; do not downscale.
+            args += ["-vf","pad=ceil(iw/2)*2:ceil(ih/2)*2",
+                     "-preset","veryfast","-crf","15","-threads","4"]
+        args += ["-c:v","libx264","-pix_fmt","yuv420p"]
+    return args + [str(path)]
+
+def screenshot_command(display, width, height, path):
+    if not display or not (64 <= width <= 8192 and 64 <= height <= 8192):
+        raise ValueError("Unsupported X11 screen")
+    return ["ffmpeg","-hide_banner","-loglevel","error","-n","-f","x11grab",
+            "-video_size",f"{width}x{height}","-draw_mouse","0","-i",display,
+            "-frames:v","1","-c:v","png","-pix_fmt","rgb24","-compression_level","6",
+            "-update","1",str(path)]
+
+def screenshot():
+    width,height = screen_dimensions()
+    folder = video_folder()
+    folder.mkdir(parents=True,exist_ok=True)
+    path = folder / (datetime.datetime.now().strftime("TitanOS-%Y%m%d-%H%M%S-%f") + ".png")
+    subprocess.run(screenshot_command(os.environ.get("DISPLAY"),width,height,path),
+                   check=True,timeout=15)
+    return path
 
 def video_folder():
     try:
@@ -71,7 +106,7 @@ def main():
                 self.win.present()
                 return
             self.win = Gtk.ApplicationWindow(application=self, title="TitanOS · Capture")
-            self.win.set_default_size(590, 240)
+            self.win.set_default_size(680, 285)
             self.win.set_keep_above(True)
             self.win.set_resizable(False)
             self.win.connect("delete-event", self.close)
@@ -88,14 +123,17 @@ def main():
             outer.pack_start(self.reveal, True, True, 0)
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             self.reveal.add(box)
-            self.status = Gtk.Label(label="Win + G · Screen recording at 30 FPS")
+            self.status = Gtk.Label(label="Win + G · Native capture · 60 FPS high quality")
             self.status.set_line_wrap(True)
             self.status.set_xalign(0)
             box.pack_start(self.status, False, False, 0)
             options = Gtk.Box(spacing=8)
             self.quality = Gtk.ComboBoxText()
-            self.quality.append_text("720p · Performance")
-            self.quality.append_text("1080p · High quality")
+            self.quality_modes = ("native", "lossless", "balanced", "performance")
+            self.quality.append_text("Native resolution · 60 FPS · High quality")
+            self.quality.append_text("Native resolution · 60 FPS · Lossless RGB")
+            self.quality.append_text("Native resolution · 30 FPS · High quality")
+            self.quality.append_text("720p · 30 FPS · Performance")
             self.quality.set_active(0)
             options.pack_start(self.quality, True, True, 0)
             self.audio = Gtk.CheckButton(label="Desktop audio")
@@ -111,7 +149,9 @@ def main():
             self.stop.connect("clicked", self.end)
             folder = Gtk.Button(label="Open recordings")
             folder.connect("clicked", self.open_folder)
-            for btn in (self.start,self.stop,folder):
+            self.shot = Gtk.Button(label="PNG screenshot")
+            self.shot.connect("clicked", self.take_shot)
+            for btn in (self.start,self.stop,self.shot,folder):
                 buttons.pack_start(btn, True, True, 0)
             box.pack_start(buttons, False, False, 0)
             note = Gtk.Label(label="Live sessions are temporary. Copy recordings off TitanOS before shutdown.")
@@ -121,6 +161,18 @@ def main():
             self.win.show_all()
             self.reveal.set_reveal_child(True)
             self.win.present()
+        def take_shot(self, *_):
+            self.win.hide()
+            def capture_frame():
+                try:
+                    path = screenshot()
+                    self.status.set_text("Lossless PNG saved: " + path.name)
+                except (OSError,RuntimeError,ValueError,subprocess.SubprocessError) as exc:
+                    self.status.set_text("Screenshot failed: " + str(exc))
+                self.win.show_all()
+                self.win.present()
+                return False
+            GLib.timeout_add(300,capture_frame)
         def close(self, *_):
             if self.proc is not None or self.pending:
                 self.win.hide()
@@ -154,7 +206,7 @@ def main():
                 stem = datetime.datetime.now().strftime("TitanOS-%Y%m%d-%H%M%S") + "-" + str(os.getpid())
                 self.path = folder / (stem + ".mkv")
                 self.logpath = folder / (stem + ".log")
-                args = record_command(os.environ.get("DISPLAY"),width,height,self.path,self.quality.get_active()==1,monitor)
+                args = record_command(os.environ.get("DISPLAY"),width,height,self.path,monitor=monitor,quality=self.quality_modes[self.quality.get_active()])
                 self.log = self.logpath.open("wb")
                 self.proc = subprocess.Popen(args,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=self.log)
                 self.started = time.monotonic()
@@ -207,4 +259,7 @@ def main():
     Capture().run(None)
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--screenshot"]:
+        print(screenshot())
+    else:
+        main()

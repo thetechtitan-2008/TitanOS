@@ -35,8 +35,15 @@ video=c.record_command(":0",1920,1080,Path("/tmp/test.mkv"))
 assert "x11grab" in video and "-n" in video and "720" in video[video.index("-vf")+1]
 assert "pulse" not in video and video[-1]=="/tmp/test.mkv"
 audio=c.record_command(":0",1920,1080,Path("/tmp/test.mkv"),True,"bluez_output.AA.1.monitor")
-assert "pulse" in audio and "1:a:0" in audio and "1080" in audio[audio.index("-vf")+1]
-assert "ultrafast" in audio and audio[audio.index("-threads")+1]=="2"
+assert "pulse" in audio and "1:a:0" in audio
+assert audio[audio.index("-framerate")+1]=="60"
+assert "pad=" in audio[audio.index("-vf")+1] and "scale=" not in audio[audio.index("-vf")+1]
+assert audio[audio.index("-crf")+1]=="15"
+assert video[video.index("-threads")+1]=="2"
+lossless=c.record_command(":0",1920,1080,Path("/tmp/test.mkv"),monitor="bluez_output.AA.1.monitor",quality="lossless")
+assert "ffv1" in lossless and "bgr0" in lossless and "flac" in lossless and "-vf" not in lossless
+shot=c.screenshot_command(":0",1920,1080,Path("/tmp/test.png"))
+assert "1920x1080" in shot and "png" in shot and "rgb24" in shot and "-vf" not in shot
 try:
     c.record_command("",1920,1080,Path("/tmp/x.mkv"))
 except ValueError:
@@ -57,3 +64,15 @@ assert "titanos-capture.desktop" in (CH/"etc/skel/.config/xfce4/xfconf/xfce-perc
 assert "<Super>g" in (APP/"apply-desktop.sh").read_text()
 assert "Exec=python3 /usr/local/share/titanos/capture.py" in (CH/"usr/share/applications/titanos-capture.desktop").read_text()
 print("PASS: native polish source/mocked touchpad, event-driven Bluetooth, low-overhead capture, larger dock and packages")
+
+login=(CH/"etc/live/config.conf.d/titanos.conf").read_text()
+assert "LIVE_USERNAME=abhi" in login and 'LIVE_USER_FULLNAME="ABHI"' in login
+hook=CH/"usr/lib/live/config/0045-titanos-live-password"
+assert hook.stat().st_mode & 0o111
+text=hook.read_text()
+assert "boot=live" in text and "id -u abhi" in text and "chpasswd -e" in text and "/var/lib/live/config/user-setup" in text
+assert "Jai Hind" not in text
+assert "live-config.noautologin" in (ROOT/"scripts/configure.sh").read_text()
+assert "live-config.noautologin" in (ROOT/"config/binary").read_text()
+assert "greeter-hide-users=false" in (CH/"etc/lightdm/lightdm.conf.d/60-titanos-login.conf").read_text()
+print("PASS: ABHI live-only identity, encrypted password hook, login screen and full-resolution PNG/recording command guards")

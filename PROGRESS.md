@@ -1,5 +1,10 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 24 November 2026 — native quality capture and ABHI login candidate
+
+Source changes add native 60fps high-quality and lossless RGB/FLAC capture, lossless PNG screenshots, and a password-required ABHI live greeter with an encrypted live-only account password. Existing installed-user credentials untouched. The branch is a candidate pending fresh ISO, login and hardware validation. See `docs/NATIVE-POLISH-QUALITY-LOGIN-20261124.md`.
+
+
 ## 24 November 2026 — native desktop feedback polish candidate (source only)
 
 Owner requested faster and smoother interaction, larger icons, tap-to-click, working Bluetooth headphone output, light/dark mode, calculator, animated recording bar and downloaded-app installation. Added native session helpers, Quick Settings and Capture, larger panel/dock, explicit Bluetooth audio and GDebi/FFmpeg packages, Pearl light/dark switching and light Software Center. New tests cover command construction and mocked routing/tapping, not real hardware. **Candidate branch only**; exact previously accepted physical ISO remains unchanged until a fresh build and actual runtime verification. Details: `docs/NATIVE-POLISH-20261124.md`.

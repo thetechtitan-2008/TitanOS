@@ -13,7 +13,7 @@ my %commands = (
     display => 'DISPLAY=:0 xrandr',
     display_scale => 'xfconf-query -c xsettings -p /Gdk/WindowScalingFactor',
     renderer => 'DISPLAY=:0 glxinfo -B',
-    theme_current => 'cat /home/titan/.local/state/titanos/appearance-current.json',
+    theme_current => 'cat "$HOME/.local/state/titanos/appearance-current.json"',
     theme_assets => 'python3 /usr/local/share/titanos/appearance.py --validate',
     theme_wm => 'xfconf-query -c xfwm4 -p /general/theme',
     processes => 'ps -eo comm',

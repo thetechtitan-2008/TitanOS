@@ -25,7 +25,7 @@ lb config \
   --checksums sha256 \
   --chroot-squashfs-compression-type zstd \
   --chroot-squashfs-compression-level 5 \
-  --bootappend-live "boot=live components quiet splash" \
+  --bootappend-live "boot=live components quiet splash live-config.noautologin" \
   --iso-application "TitanOS Live" \
   --iso-publisher "TitanOS Project" \
   --iso-volume "TITANOS_LIVE" \
