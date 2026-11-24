@@ -26,8 +26,13 @@ THEME = (PLYMOUTH / "titanos.plymouth").read_text()
 
 assert SETTINGS.splitlines().count("branding: titanos") == 1
 assert "branding: debian" not in SETTINGS
+# A destructive install must retain a unique final confirmation while
+# cancellation is allowed before committing to the target disk.
+assert SETTINGS.splitlines().count("prompt-install: true") == 1
+assert "prompt-install: false" not in SETTINGS.splitlines()
 for required in ("- partition", "- mount", "- unpackfs", "- bootloader",
-                 "- users", "- initramfs", "prompt-install: false",
+                 "- users", "- initramfs", "prompt-install: true",
+                 "disable-cancel: false", "disable-cancel-during-exec: false",
                  "dont-chroot: false"):
     assert required in SETTINGS, required
 assert "componentName: titanos" in DESC
