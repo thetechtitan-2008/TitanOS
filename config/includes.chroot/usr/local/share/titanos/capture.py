@@ -251,7 +251,10 @@ def main():
                 self.log.close()
                 self.log = None
             if self.proc.stdin is not None:
-                self.proc.stdin.close()
+                try:
+                    self.proc.stdin.close()
+                except (OSError, ValueError):
+                    pass
             self.proc = None
             self.stopping = False
             self.busy(False)

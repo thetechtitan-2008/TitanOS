@@ -9,7 +9,14 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-image = root / "binary/live/filesystem.squashfs"
+import argparse
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--source-only", action="store_true")
+parser.add_argument("--filesystem", type=Path,
+                    default=root / "binary/live/filesystem.squashfs",
+                    help="Verify files from a specifically extracted ISO payload")
+args = parser.parse_args()
+image = args.filesystem
 source = root / "config/includes.chroot"
 files = [
     "usr/local/share/titanos/welcome.py",
@@ -18,6 +25,10 @@ files = [
     "usr/share/applications/titanos-capture.desktop",
     "usr/share/applications/titanos-quick-settings.desktop",
     "etc/xdg/autostart/titanos-native-devices.desktop",
+    "etc/live/config.conf.d/titanos.conf",
+    "usr/lib/live/config/0045-titanos-live-password",
+    "etc/lightdm/lightdm.conf.d/60-titanos-login.conf",
+    "etc/xdg/autostart/titanos-welcome.desktop",
     "usr/local/share/titanos/login-intro.py",
     "usr/local/share/titanos/login-intro.sh",
     "usr/share/applications/titanos-login-intro.desktop",
@@ -115,7 +126,7 @@ for variant in ("Obsidian", "Aurora", "Pearl", "Imperial"):
                  "parole", "ristretto", "galculator", "gsimplecal"):
         files.append(f"{prefix}/scalable/apps/{name}.svg")
 
-if "--source-only" in sys.argv:
+if args.source_only:
     missing = [relative for relative in files if
                (source / relative).is_symlink() or
                not (source / relative).is_file()]
