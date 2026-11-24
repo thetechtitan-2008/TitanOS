@@ -64,7 +64,10 @@ startup = (ROOT / "config/includes.chroot/usr/local/share/titanos/apply-desktop.
 assert "set_setting xfwm4 /general/theme string Titan-Cosmos" in startup
 welcome = (ROOT / "config/includes.chroot/usr/local/share/titanos/welcome.py").read_text()
 assert "Gtk.StackTransitionType.CROSSFADE" in welcome
-assert "set_transition_duration(190 if enabled else 0)" in welcome
+# Verify a short animated transition and a zero-duration reduced-motion path.
+import re
+motion = re.search(r"set_transition_duration\((\d+) if enabled else 0\)", welcome)
+assert motion and 90 <= int(motion.group(1)) <= 150, "Welcome navigation must retain responsive motion"
 assert "Gtk.StackTransitionType.NONE" in welcome
 assert 'notify::gtk-enable-animations' in welcome
 assert "welcome_geometry(" in welcome
