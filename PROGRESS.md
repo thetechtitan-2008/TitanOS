@@ -1,5 +1,10 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 24 November 2026 — Stage 6 started: exact hardened ISO baseline PASS
+
+Pinned 53a8aee ISO SHA-256 8177a89923d7b01736dc43c6ead9bff7d41ac25bea55eec6e32eb6a9146f707f. Rechecked checksum and observed actual BIOS menu, ABHI greeter and authenticated Welcome/desktop in diskless 1080p KVM. Initial APT security repository/config and SquashFS permissions reviewed; vulnerability and update transaction audits remain open. Early intro capture black, subsequent desktop successful; animation/audio not verified by this boot. Defined eight formal release checkpoints in docs/STAGE6-ACCEPTANCE.md; baseline passed, other seven open. Stage 6 checklist 12.5%, remaining 87.5%; 5/6 previous milestones complete, equally weighted 85.4%, not production readiness. No new SSD flash or real disk installation.
+
+
 ## 24 November 2026 — Stage 5 alpha milestone closed; Stage 6 ready
 
 Owner explicitly reports hardware verification complete and requests Stage 1–6 progress. Combined with earlier native 1080p Intel Iris Xe qualification, actual 39bfda1 SSD flash/readback, VM login and desktop acceptance, and local UI QA, close Stage 5 at agreed 1080p alpha scope. Owner report is not independent per-feature instrumentation. Physical 4K is excluded at owner request. Latest separate 53a8aee hardening ISO passed extracted 425-file parity, boot catalog, checksum (8177a89923d7b01736dc43c6ead9bff7d41ac25bea55eec6e32eb6a9146f707f); exact-image boot and physical deployment are unconfirmed and remain Stage 6 regression tasks. 1–5: 100% alpha milestones, 6: 0% formal release acceptance. 5/6 = 83.3% equally weighted, not production readiness. Preserve existing visual design and accepted SSD, and protect internal Windows disk.

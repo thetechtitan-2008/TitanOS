@@ -9,15 +9,15 @@ Updated: 2026-11-24. Existing TitanOS project, alpha milestone scope. Percentage
 | 3 — Visual foundations | 100% | 0% | Alpha milestone complete |
 | 4 — Applications/shortcuts | 100% | 0% | Alpha milestone complete |
 | 5 — Premium UI, persistence, performance | 100% | 0% | Agreed 1080p alpha milestone closed; owner reports hardware verification complete |
-| 6 — Final release QA/hardware/security | 0% | 100% | Ready to begin formal release acceptance |
+| 6 — Final release QA/hardware/security | 12.5% | 87.5% | Started; 1 of 8 equally counted release gates passed |
 
-**5/6 alpha milestones complete (83.3% equally weighted).** This is not production readiness.
+**5/6 alpha milestones complete; 85.4% equally weighted stage/checklist progress** (Stages 1–5 at 100%, Stage 6 at 12.5%). This is not production readiness. Stage 6 gates and exact candidate evidence: [STAGE6-ACCEPTANCE.md](STAGE6-ACCEPTANCE.md).
 
 ### Current evidence and scope
 
 - Earlier native Intel Iris Xe 1080p qualification passed, with GTK frame-clock p95 16.67 ms (not end-to-end latency or sustained 4K FPS). Owner explicitly dropped physical 4K requirement.
 - Deployed image source 39bfda1: actual SSD write/readback SHA-256 d21b55327e08c494379ae87ef3d4714087a005848a4ae8aef58869cb38bbffca; isolated login and desktop passed. Owner reports hardware verification complete; this is owner-reported acceptance, not independently observed per-device measurements.
-- Separate final hardening image from 53a8aee: assembly, extracted filesystem verification (425 critical files), BIOS/UEFI catalog and final ISO checksum passed. SHA-256 8177a89923d7b01736dc43c6ead9bff7d41ac25bea55eec6e32eb6a9146f707f. This candidate is not confirmed flashed or booted. Carry its exact-build boot and hardware regression checks into Stage 6; keep accepted SSD as fallback.
+- Separate final hardening image from 53a8aee: assembly, extracted filesystem verification (425 critical files), BIOS/UEFI catalog and final ISO checksum passed. SHA-256 8177a89923d7b01736dc43c6ead9bff7d41ac25bea55eec6e32eb6a9146f707f. Stage 6 now verified this candidate's BIOS boot and authenticated desktop in diskless KVM; physical flash and UEFI runtime remain unconfirmed. Keep accepted SSD as fallback.
 - Stage 6 covers release security, stability/endurance, hardware regression, safe persistent installation/recovery, app install/update transactions, packaging and release documentation. No claim of bug-free software, fastest OS, production-ready installer or certified physical 4K output.
 
 ### Historical Stage 5 checkpoints (superseded percentages)
