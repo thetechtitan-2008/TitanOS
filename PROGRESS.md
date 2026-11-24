@@ -1,5 +1,14 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+
+## 24 November 2026 — PHYSICAL INTEL IRIS XE GRAPHICS QUALIFICATION PASSED THE AUTOMATED NATIVE GATE
+
+- The owner booted the exact Zstd TitanOS live image from the verified 240 GB Krishna external SSD on their real HP 15s, and supplied photographs of the real Xfce desktop with original wallpaper, TitanOS Welcome, app dock and Abhi's OS / Powered by Abhiram R Ajay branding intact. **Native boot PASS**, no Windows installation is involved.
+- The owner ran the shipped **TitanOS Graphics Qualification** read-only full-screen graphics test in the native session. The terminal visibly reported **"The child process exited normally with status 0"**, which matches the qualifier returning zero only for `CANDIDATE_FOR_PHYSICAL_VISUAL_REVIEW`. Visible output included: `virtualization=none`, `glx_accelerated=true`, `pci_intel_gpu=true`, `render_node_count=1`, physical connector `card0-eDP-1`, `renderer=Mesa Intel(R) Iris(R) Xe Graphics (TGL GT2)`, `resolution=[1920,1080]`, `refresh_hz=60.02`, GTK frame-clock `median_ms=16.67`, `p95_ms=16.67`, `over_25ms_pct=0.0`. These are **real native GPU measurements**, not QEMU software VGA or WSL D3D12.
+- **Automated native GPU / GTK frame-clock acceptance PASSED** (candidate for physical visual review). This does not directly measure end-to-end input latency, sustained interactive animation performance, boot after a full installation, or physical hardware stability beyond the measured session. Next hands-on step: drag windows, open files/browser/launcher, switch theme and restore Original; report any stutter or delay. The USB-flashed image is a **live session**, so unsaved changes are ephemeral and not a persistent TitanOS installation.
+- Previous Stage 5 software and cloud acceptance remain PASS, including source tests, all six 1080p themes, installed two-login VM, and exact release SHA-256. This milestone resolves the formerly untestable **native Iris Xe acceleration and measured GTK frame-time gate**; practical interaction validation is the last qualification caveat.
+
+
 ## 24 November 2026 — PHYSICAL KRISHNA SSD FLASH SUCCESS; native Intel GPU boot still required
 
 - **Actual boot-media flash FULL PASS:** With user-confirmed erase permission, the owner ran an elevated Windows script that verified target Disk 1 (240 GB Realtek RTL9210B-CG external USB SSD), SHA-256-checked the published TitanOS Zstd live ISO, wrote exactly 2,037,972,992 raw bytes, then read back and SHA-256-verified the entire actual external SSD image. Both expected ISO and physical SSD hash are d167ee4abc5fc55c794431ccd314e734a1b3b332407dbde97e96110deed1b5ba; script reported FULL_PHYSICAL_SSD_IMAGE_VERIFIED and FLASH_SUCCESS. Independent remote post-run Windows read-back of the flash result and disk layout confirms **Disk 0 (internal Windows NVMe) online and untouched**, Disk 1 now ISO-hybrid boot media instead of the former exFAT volume.
