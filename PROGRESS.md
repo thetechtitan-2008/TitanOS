@@ -1,5 +1,11 @@
 # TitanOS / OAS — authoritative progress checkpoint
 
+## 24 November 2026 — PHYSICAL KRISHNA SSD FLASH SUCCESS; native Intel GPU boot still required
+
+- **Actual boot-media flash FULL PASS:** With user-confirmed erase permission, the owner ran an elevated Windows script that verified target Disk 1 (240 GB Realtek RTL9210B-CG external USB SSD), SHA-256-checked the published TitanOS Zstd live ISO, wrote exactly 2,037,972,992 raw bytes, then read back and SHA-256-verified the entire actual external SSD image. Both expected ISO and physical SSD hash are d167ee4abc5fc55c794431ccd314e734a1b3b332407dbde97e96110deed1b5ba; script reported FULL_PHYSICAL_SSD_IMAGE_VERIFIED and FLASH_SUCCESS. Independent remote post-run Windows read-back of the flash result and disk layout confirms **Disk 0 (internal Windows NVMe) online and untouched**, Disk 1 now ISO-hybrid boot media instead of the former exFAT volume.
+- **Pending last hardware gate:** Actual HP F9 USB UEFI boot of TitanOS Live and in-guest read-only TitanOS Graphics Qualification, Intel Iris Xe native Mesa DRM/GLX evidence, 1080p at 59+ Hz, frame-clock sampling and practical responsiveness. Windows Secure Boot is enabled; ISO shim/grub EFI components exist, but real physical Secure Boot acceptance not yet verified. No claim of native FPS or Stage 5 complete before this boot. See docs/STAGE5-PHYSICAL-USB-FLASH-VERIFIED-20261124.md.
+
+
 ## 24 November 2026 — physical Iris Xe test checked; safe native boot unavailable
 
 - **Actual Windows laptop hardware inventory:** HP 15s-fq2xxx, 8.2 GB RAM, real Intel Iris Xe GPU reported OK in Windows driver 31.0.101.5186 at 1920x1080, but Windows GPU function is NOT TitanOS hardware acceleration proof. Windows storage inventory exposes only Disk 0 internal 512 GB SK hynix NVMe, with no removable boot disk/SSD currently connected.
